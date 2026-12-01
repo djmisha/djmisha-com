@@ -3,10 +3,13 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { load } from 'cheerio';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourcePath = path.join(root, 'src/scripts/home-service-video.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
+const homeHtml = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
+const $ = load(homeHtml);
 
 function loadWeddingVideo({
   width = 375,
@@ -114,6 +117,42 @@ function loadWeddingVideo({
 }
 
 describe('homepage Wedding DJ video loading', () => {
+  it('resets scroll restoration to the top only on homepage reloads', () => {
+    const script = $('head script')
+      .toArray()
+      .map((element) => $(element).text())
+      .find((text) => text.includes('navigationEntry'));
+    expect(script).toBeTruthy();
+
+    const calls = [];
+    const listeners = [];
+    const context = {
+      window: {
+        performance: { getEntriesByType: () => [{ type: 'reload' }] },
+        history: { scrollRestoration: 'auto' },
+        scrollTo: (...args) => calls.push(args),
+        addEventListener: (...args) => listeners.push(args),
+      },
+    };
+    vm.runInContext(script, vm.createContext(context));
+    expect(context.window.history.scrollRestoration).toBe('manual');
+    expect(listeners).toHaveLength(1);
+    expect(listeners[0][0]).toBe('pageshow');
+    expect(listeners[0][2]).toEqual({ once: true });
+    listeners[0][1]();
+    expect(calls).toEqual([[0, 0]]);
+    expect(context.window.history.scrollRestoration).toBe('auto');
+
+    context.window.performance.getEntriesByType = () => [{ type: 'navigate' }];
+    context.window.history.scrollRestoration = 'auto';
+    calls.length = 0;
+    listeners.length = 0;
+    vm.runInContext(script, vm.createContext({ window: context.window }));
+    expect(context.window.history.scrollRestoration).toBe('auto');
+    expect(calls).toHaveLength(0);
+    expect(listeners).toHaveLength(0);
+  });
+
   it('observes the card with a generous root margin and only attaches on mobile intersection', () => {
     const page = loadWeddingVideo();
 
