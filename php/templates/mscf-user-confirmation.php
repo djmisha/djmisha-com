@@ -63,7 +63,8 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 <b>Expected Attendance:</b> <?= $e($data['attendance']) ?><br>
 <b>Select a service:</b> <?= $e($data['service']) ?><br>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
-<b>Message:</b> <?= $e($data['message']) ?>
+<b>Message:</b><br>
+<?= nl2br($e($data['message']), false) ?>
 </p>
 
 </body>

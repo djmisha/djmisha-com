@@ -11,6 +11,10 @@ const templatePath = path.join(
   root,
   'php/templates/mscf-user-confirmation.php',
 );
+const ownerTemplatePath = path.join(
+  root,
+  'php/templates/mscf-owner-notification.php',
+);
 const source = fs.readFileSync(templatePath, 'utf8');
 const inquiryMarker =
   '<hr style="border:none;border-top:1px solid #ddd;margin:20px 0;" />';
@@ -167,17 +171,40 @@ describe('mscf user confirmation auto-reply', () => {
       "<b>Select a service:</b> <?= $e($data['service']) ?>",
     );
     expect(source).toContain('<b>Vibes &amp; mood:</b> <?= $vibesDisplay ?>');
-    expect(source).toContain("<b>Message:</b> <?= $e($data['message']) ?>");
+    expect(source).toContain(
+      "<b>Message:</b><br>\n<?= nl2br($e($data['message']), false) ?>",
+    );
 
     const main = readMainTemplate();
     expect(main).toBeTruthy();
     const preambleLength =
       source.indexOf(preambleMarker) + preambleMarker.length;
     expect(source.slice(0, preambleLength)).toBe(main.slice(0, preambleLength));
-    expect(sectionFrom(source, inquiryMarker)).toBe(
-      sectionFrom(main, inquiryMarker),
-    );
+    expect(
+      sectionFrom(source, inquiryMarker).replace(
+        "<b>Message:</b><br>\n<?= nl2br($e($data['message']), false) ?>",
+        "<b>Message:</b> <?= $e($data['message']) ?>",
+      ),
+    ).toBe(sectionFrom(main, inquiryMarker));
   });
+
+  it.skipIf(!hasPhp())(
+    'renders message line breaks in both HTML emails without allowing markup',
+    () => {
+      const message =
+        'First line\nSecond <script>alert("x")</script>\n<b>test</b>';
+      const data = { ...sample, message };
+
+      for (const template of [ownerTemplatePath, templatePath]) {
+        const rendered = renderTemplate(template, data);
+        expect(rendered).toContain(
+          'First line<br>\nSecond &lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;<br>\n&lt;b&gt;test&lt;/b&gt;',
+        );
+        expect(rendered).not.toContain('<script>');
+        expect(rendered).not.toContain('<b>test</b>');
+      }
+    },
+  );
 
   it.skipIf(!hasPhp())(
     'renders the first name and the same inquiry section as main',
@@ -211,9 +238,12 @@ describe('mscf user confirmation auto-reply', () => {
         expect(rendered).not.toContain(
           '<a href="https://djmisha.com" target="_blank" rel="noopener" style="display:block;margin:20px 0;border:0;text-decoration:none;">',
         );
-        expect(sectionFrom(rendered, inquiryMarker)).toBe(
-          sectionFrom(mainRendered, inquiryMarker),
-        );
+        expect(
+          sectionFrom(rendered, inquiryMarker).replace(
+            '<b>Message:</b><br>\n',
+            '<b>Message:</b> ',
+          ),
+        ).toBe(sectionFrom(mainRendered, inquiryMarker));
       } finally {
         fs.unlinkSync(mainPath);
       }

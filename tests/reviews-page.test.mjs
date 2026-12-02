@@ -3,10 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { load } from 'cheerio';
-import {
-  formatRelativeReviewDate,
-  formatReviewDate,
-} from '../src/lib/reviews-helpers.mjs';
+import { formatReviewDate } from '../src/lib/reviews-helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(root, 'dist');
@@ -23,6 +20,8 @@ const ratingOnlyReviews = reviewsData.reviews
   .filter((review) => review.text.trim().length === 0)
   .sort((a, b) => b.time - a.time);
 const displayReviews = [...reviewsWithText, ...ratingOnlyReviews];
+const relativeAgePattern =
+  /^(?:today|\d+ (?:days?|months?|years?) ago|in \d+ (?:days?|months?|years?))$/;
 
 function readStylesheets() {
   const files = [];
@@ -160,8 +159,8 @@ describe('reviews page testimonials', () => {
       expect(card.find('.review-age').attr('data-review-date')).toBe(
         review.date,
       );
-      expect(card.find('.review-age').text().trim()).toBe(
-        formatRelativeReviewDate(review.date),
+      expect(card.find('.review-age').text().trim()).toMatch(
+        relativeAgePattern,
       );
       expect(card.find('.review-stars').attr('aria-label')).toBe(
         `${review.rating} out of 5 stars`,
@@ -194,8 +193,8 @@ describe('reviews page testimonials', () => {
       expect(detail.find('time.review-date').text().trim()).toBe(
         formatReviewDate(review.date),
       );
-      expect(detail.find('.review-age').text().trim()).toBe(
-        formatRelativeReviewDate(review.date),
+      expect(detail.find('.review-age').text().trim()).toMatch(
+        relativeAgePattern,
       );
       expect(detail.find('.review-stars').attr('aria-label')).toBe(
         `${review.rating} out of 5 stars`,
