@@ -3368,7 +3368,7 @@ body.landing #header {
   background-position: center center;
   background-size: cover;
   box-shadow: 0 0.25em 0.5em 0 var(--color-shadow);
-  min-height: calc(100vh + 60px);
+  min-height: 100vh;
   position: relative;
   text-align: center;
   z-index: 21;
@@ -4463,8 +4463,8 @@ body.contact-page #content > .wp-block-image {
   }
 
   #banner .content .image {
-    height: 13em;
-    width: 13em;
+    height: 12em;
+    width: 12em;
   }
 
   /* Nav */
