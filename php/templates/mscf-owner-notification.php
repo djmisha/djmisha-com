@@ -48,7 +48,7 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_repla
 <b>Select a service:</b> <?= $e($data['service']) ?><br>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
 <b>Message:</b><br>
-<?= $e($data['message']) ?>
+<?= nl2br($e($data['message']), false) ?>
 </p>
 
 <p style="margin-top:24px;">
