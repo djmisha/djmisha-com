@@ -30,20 +30,6 @@ const ogDescription = _ogDescription || description;
 const twitterDescription = _twitterDescription || description;
 
 const siteName = SITE_NAME;
-const reloadScrollResetScript = `<script>
-  const navigationEntry = window.performance.getEntriesByType('navigation')[0];
-  if (navigationEntry?.type === 'reload') {
-    window.history.scrollRestoration = 'manual';
-    window.addEventListener(
-      'pageshow',
-      () => {
-        window.scrollTo(0, 0);
-        window.history.scrollRestoration = 'auto';
-      },
-      { once: true },
-    );
-  }
-</script>`;
 
 /** Escape single quotes to &#039; and double quotes to &quot; for HTML attribute safety */
 function esc(s?: string): string {
@@ -129,8 +115,6 @@ function esc(s?: string): string {
         <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
       )
     }
-
-    {isHome && <Fragment set:html={reloadScrollResetScript} />}
 
     <link
       rel="preload"
