@@ -19,6 +19,7 @@ export interface BaseLayoutProps extends SEOProps {
   bodyClass?: string;
   isHome?: boolean;
   extraHeadContent?: string;
+  robots?: string;
   /** When true, emit a robots noindex meta tag (e.g. demo/non-canonical pages) */
   noindex?: boolean;
 }
@@ -35,6 +36,7 @@ export interface LandingLayoutProps extends SEOProps {
 export interface PageLayoutProps extends SEOProps {
   heading?: string;
   extraHeadContent?: string;
+  robots?: string;
 }
 
 /** Props for BlogLayout (uses pageHeading instead of heading) */

@@ -22,6 +22,7 @@ const {
   twitterImage,
   jsonLd,
   extraHeadContent,
+  robots,
   noindex = false,
 } = Astro.props;
 
@@ -63,8 +64,9 @@ function esc(s?: string): string {
     {/* 4. Canonical URL */}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
 
-    {/* Robots noindex (demo / non-canonical pages) */}
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {/* Robots directives */}
+    {robots && <meta name="robots" content={robots} />}
+    {noindex && !robots && <meta name="robots" content="noindex, nofollow" />}
 
     {/* 5. Open Graph meta tags */}
     <meta property="og:site_name" content={siteName} />

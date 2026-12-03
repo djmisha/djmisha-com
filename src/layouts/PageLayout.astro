@@ -23,6 +23,7 @@ const {
   twitterImage,
   jsonLd,
   extraHeadContent,
+  robots,
 } = Astro.props;
 const h1Text = heading || title;
 ---
@@ -41,6 +42,7 @@ const h1Text = heading || title;
   twitterImage={twitterImage}
   jsonLd={jsonLd}
   extraHeadContent={extraHeadContent}
+  robots={robots}
 >
   <div id="page-wrapper">
     <Navigation />
