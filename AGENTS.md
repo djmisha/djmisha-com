@@ -4,6 +4,12 @@ Rules and conventions for AI agents and contributors working on this Astro stati
 
 ---
 
+## Writing Rules
+
+Before drafting or revising any djmisha.com site copy, read [docs/writing-rules.md](docs/writing-rules.md). These writing rules take precedence over this guide when copy style or voice requirements conflict.
+
+---
+
 ## Quick Reference
 
 ```bash
