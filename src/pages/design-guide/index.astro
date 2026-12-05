@@ -1,6 +1,8 @@
 ---
 import LandingLayout from '../../layouts/LandingLayout.astro';
 import HeroSection from '../../components/HeroSection.astro';
+import CollageHero from '../../components/CollageHero.astro';
+import { saxHero } from '../../data/sax-hero';
 import CenteredTextBlock from '../../components/CenteredTextBlock.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
@@ -41,6 +43,22 @@ const navLinks = [
     <p slot="headline">The Perfect Soundtrack for Your Special Day</p>
     <h1 slot="title">Wedding DJ in San Diego</h1>
   </HeroSection>
+
+  <CollageHero
+    label={saxHero.label}
+    ambient={saxHero.ambient}
+    images={saxHero.images}
+  >
+    <h1 slot="title">DJ and Saxophone</h1>
+    <p slot="subline">
+      Live saxophone and DJ sets for weddings and private events.
+    </p>
+    <Fragment slot="caption">
+      Erika's 40th birthday celebration · photos by <a href="#"
+        >[Photographer Name]</a
+      >
+    </Fragment>
+  </CollageHero>
 
   <CenteredTextBlock id="intro" align="left">
     <h2>The Perfect Soundtrack for Your Special Day</h2>
