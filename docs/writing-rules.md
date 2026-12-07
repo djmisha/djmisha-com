@@ -6,20 +6,20 @@ Updated December 4, 2026. Applies to djmisha.com. Draft for Misha's review: comm
 
 Use these rules for every draft of site copy. They come from the human-written About page, the voice of the wedding page, and Misha's own revisions and comments. Where another guide disagrees, these rules win.
 
-When a fact is unknown (a price, a venue, a bio detail, a booking policy), stop and ask Misha what to write. Don't guess, and don't leave a [needs input] placeholder. Never invent facts, reviews, venues, clients, or prices.
+When a fact is unknown (a price, a venue, a bio detail, a booking policy) don't guess, leave a [needs input] placeholder. Never invent facts, reviews, venues, clients, or prices.
 
 Examples: “Strong” lines are quoted exactly from the live About or wedding page unless marked otherwise. “Weak” lines come from the pages, past revisions, or the Claude guide, or are marked as illustrations.
 
 ## 2. Voice
 
-| Attribute | Description |
-| --- | --- |
-| **Grounded** | A down-to-earth pro talking straight to the person hosting the event. Helpful first, promotional second. |
-| **High-end through specifics** | Polish comes from real names, real gear, and a clear process, not from luxury adjectives. |
-| **Warm and confident** | Enthusiastic without shouting. Confidence comes from proof and process. |
-| **Second-person focus** | Address the reader directly: your event, your guests, your celebration. Lead with what the client gets before what DJ Misha does. |
-| **Third-person brand voice** | Always “DJ Misha,” then “he,” “they,” or “the duo.” Never we, our, us, let's, I, or me. |
-| **Conversational but polished** | Rhetorical questions are a natural fit. Never slangy, never stiff. |
+| Attribute                       | Description                                                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **Grounded**                    | A down-to-earth pro talking straight to the person hosting the event. Helpful first, promotional second.                          |
+| **High-end through specifics**  | Polish comes from real names, real gear, and a clear process, not from luxury adjectives.                                         |
+| **Warm and confident**          | Enthusiastic without shouting. Confidence comes from proof and process.                                                           |
+| **Second-person focus**         | Address the reader directly: your event, your guests, your celebration. Lead with what the client gets before what DJ Misha does. |
+| **Third-person brand voice**    | Always “DJ Misha,” then “he,” “they,” or “the duo.” Never we, our, us, let's, I, or me.                                           |
+| **Conversational but polished** | Rhetorical questions are a natural fit. Never slangy, never stiff.                                                                |
 
 - **Client owns the vision, DJ Misha runs the flow:** Lead with what the client gets, then show how DJ Misha brings it to life.
   - Strong (Wedding page): “Whatever your vision may be, DJ Misha wants to know, and he wants to make that vision a reality for you.”
