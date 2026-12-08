@@ -5000,6 +5000,11 @@ body.contact-page #content > .wp-block-image {
   margin: 0 0 0.2em 0;
 }
 
+.service-box__title-link:hover {
+  --color-accent-hover: var(--color-text-strong);
+  border-bottom: 0;
+}
+
 .service-box--featured .service-box__title {
   font-size: 2em;
   letter-spacing: -0.025em;
