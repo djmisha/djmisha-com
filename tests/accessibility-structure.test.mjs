@@ -69,6 +69,31 @@ describe('site accessibility structure', () => {
     });
   });
 
+  it('renders the vinyl card full-width with a title link that has no hover style', () => {
+    const $ = load(
+      fs.readFileSync(path.join(distDir, 'services/index.html'), 'utf8'),
+    );
+    const titleLink = $(
+      'h3.service-box__title a.service-box__title-link[href="/services/vinyl-dj-san-diego/"]',
+    );
+    const card = titleLink.closest('.service-box');
+
+    expect(titleLink.length).toBe(1);
+    expect(titleLink.attr('href')).toBe('/services/vinyl-dj-san-diego/');
+    expect(titleLink.text()).toBe('Vinyl Record DJ Set');
+    expect(card.closest('.col-12').length).toBe(1);
+    expect(card.hasClass('service-box--featured')).toBe(true);
+    expect(card.find('.service-box__aside a.button').attr('href')).toBe(
+      '/services/vinyl-dj-san-diego/',
+    );
+    expect(siteCss).toMatch(
+      /a:hover\s*\{\s*color:\s*var\(--color-accent-hover\)\s*!important;\s*border-bottom-color:\s*transparent;/,
+    );
+    expect(siteCss).toMatch(
+      /\.service-box__title-link:hover\s*\{\s*--color-accent-hover:\s*var\(--color-text-strong\);\s*border-bottom:\s*0;/,
+    );
+  });
+
   it('uses AA contrast for footer navigation in normal and hover states', () => {
     const footerBackgroundToken = siteCss.match(
       /#footer\s*\{[^}]*background:\s*var\((--[\w-]+)\)/,
@@ -108,6 +133,31 @@ describe('site accessibility structure', () => {
     expect(mainScript).toMatch(
       /<a href="#navPanel" class="toggle" aria-label="Toggle navigation menu"><\/a>/,
     );
+  });
+
+  it('links each primary service title to its service page', () => {
+    const $ = load(
+      fs.readFileSync(path.join(distDir, 'services/index.html'), 'utf8'),
+    );
+    const titleLinks = $(
+      '#primary-services h3.service-box__title a.service-box__title-link',
+    );
+
+    expect(
+      titleLinks
+        .toArray()
+        .map((link) => [$(link).text(), $(link).attr('href')]),
+    ).toEqual([
+      ['DJ & Saxophone', '/dj-saxophone/'],
+      ['Wedding DJ', '/services/wedding-dj-in-san-diego/'],
+      ['Corporate Event DJ', '/services/corporate-event-dj-in-san-diego/'],
+      ['Party DJ', '/services/party-birthday-dj-in-san-diego/'],
+      ['Destination DJ', '/services/destination-wedding-dj/'],
+      ['Vinyl Record DJ Set', '/services/vinyl-dj-san-diego/'],
+    ]);
+    expect(
+      $('#primary-services h3.service-box__title a[rel~="nofollow"]').length,
+    ).toBe(0);
   });
 
   it('gives homepage Learn More links descriptive names', () => {
