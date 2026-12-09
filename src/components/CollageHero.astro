@@ -11,6 +11,7 @@ export interface CollageImage {
   position?: string;
   positionMobile?: string;
   priority?: boolean;
+  loading?: 'eager' | 'lazy';
   zoom?: {
     width: number;
     top: number;
@@ -89,7 +90,7 @@ function cellStyle(image: CollageImage): string {
                 width={image.width}
                 height={image.height}
                 alt={image.alt}
-                loading="eager"
+                loading={image.loading ?? 'eager'}
                 decoding="async"
                 fetchpriority={image.priority ? 'high' : undefined}
               />
@@ -106,6 +107,19 @@ function cellStyle(image: CollageImage): string {
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const hero = document.currentScript?.previousElementSibling;
+    if (!(hero instanceof HTMLElement)) {
+      throw new Error('Collage hero element was not found');
+    }
+    hero.style.setProperty(
+      '--initial-viewport-height',
+      `${window.innerHeight}px`,
+    );
+  })();
+</script>
 
 <style>
   .collage-hero {
@@ -357,7 +371,7 @@ function cellStyle(image: CollageImage): string {
   @media (max-width: 736px) {
     .collage-hero {
       --nav: 44px;
-      --vh: 100svh;
+      --vh: var(--initial-viewport-height, 100svh);
       --bottom-aspect: 1.5;
       --m: round(nearest, 4.2vw, 1px);
       --g: round(nearest, 2vw, 1px);
@@ -374,14 +388,7 @@ function cellStyle(image: CollageImage): string {
       --ch: calc(var(--r1) + var(--r2) + var(--g));
       --h1: clamp(1.7rem, 9.3vw, 2.5rem);
       --subw: 21em;
-      height: 100svh;
-    }
-
-    @supports (height: 100dvh) {
-      .collage-hero {
-        --vh: 100dvh;
-        height: 100dvh;
-      }
+      height: var(--vh);
     }
 
     .collage-hero__stage {
@@ -441,7 +448,7 @@ function cellStyle(image: CollageImage): string {
 
     .collage-hero__text {
       top: auto;
-      bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(26px + env(safe-area-max-inset-bottom, 0px));
       transform: none;
       padding: 0 var(--m);
     }

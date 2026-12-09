@@ -3,15 +3,59 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { load } from 'cheerio';
+import { JSDOM } from 'jsdom';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(
   path.join(root, 'dist/dj-saxophone/index.html'),
   'utf8',
 );
+const collageHeroStyles = fs.readFileSync(
+  path.join(root, 'src/components/CollageHero.astro'),
+  'utf8',
+);
 const $ = load(html);
 
 describe('saxophone collage hero', () => {
+  it('freezes the mobile hero height to its initial viewport size', () => {
+    expect(collageHeroStyles).toContain(
+      '--vh: var(--initial-viewport-height, 100svh);',
+    );
+    expect(collageHeroStyles).toContain('height: var(--vh);');
+    expect(collageHeroStyles).not.toMatch(/\b\d+dvh\b/);
+
+    const dom = new JSDOM(html, {
+      runScripts: 'dangerously',
+      beforeParse(window) {
+        Object.defineProperty(window, 'innerHeight', {
+          configurable: true,
+          value: 812,
+        });
+      },
+    });
+    const hero = dom.window.document.querySelector('.collage-hero');
+
+    expect(hero.style.getPropertyValue('--initial-viewport-height')).toBe(
+      '812px',
+    );
+
+    Object.defineProperty(dom.window, 'innerHeight', {
+      configurable: true,
+      value: 600,
+    });
+    dom.window.dispatchEvent(new dom.window.Event('resize'));
+
+    expect(hero.style.getPropertyValue('--initial-viewport-height')).toBe(
+      '812px',
+    );
+    dom.window.close();
+  });
+
+  it('keeps the hero title anchored to a stable safe-area inset', () => {
+    expect(collageHeroStyles).toContain('env(safe-area-max-inset-bottom, 0px)');
+    expect(collageHeroStyles).not.toContain('env(safe-area-inset-bottom');
+  });
+
   it('replaces the page header with one collage hero and the approved copy', () => {
     expect($('section.collage-hero')).toHaveLength(1);
     expect($('section.collage-hero').attr('aria-label')).toBe('DJ + Saxophone');
@@ -32,7 +76,7 @@ describe('saxophone collage hero', () => {
     expect($('#content h2').first().text()).toContain('The Top Party DJ');
   });
 
-  it('serves the four cells as eager WebP pictures with the approved alt text', () => {
+  it('serves the four cells as responsive WebP pictures with approved alt text', () => {
     const alts = [
       'DJ Misha mixing at the decks in red headphones',
       'Guests dancing with their arms up at a private party',
@@ -44,7 +88,6 @@ describe('saxophone collage hero', () => {
     images.each((index, image) => {
       const el = $(image);
       expect(el.attr('alt')).toBe(alts[index]);
-      expect(el.attr('loading')).toBe('eager');
       expect(el.attr('decoding')).toBe('async');
       expect(el.attr('src')).toMatch(/\.jpg$/);
       expect(el.attr('srcset')).toMatch(/\.jpg /);
@@ -59,9 +102,14 @@ describe('saxophone collage hero', () => {
       .get();
     expect(high).toEqual([
       'DJ Misha mixing at the decks in red headphones',
-      'Guests dancing with their arms up at a private party',
+      'Live saxophonist playing at a private party',
     ]);
-    expect($('section.collage-hero img[loading="lazy"]')).toHaveLength(0);
+    expect($('.collage-hero__cell--dance-a img[loading="lazy"]')).toHaveLength(
+      1,
+    );
+    expect(
+      $('section.collage-hero .collage-hero__cell img[loading="eager"]'),
+    ).toHaveLength(3);
     expect($('section.collage-hero .collage-hero__bg img')).toHaveLength(0);
     expect($('.collage-hero__cell--dance-b').attr('style')).toContain(
       '--group-w:2080',

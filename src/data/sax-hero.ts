@@ -54,7 +54,7 @@ export const saxHero = {
       alt: 'Guests dancing with their arms up at a private party',
       position: '50% 0%',
       positionMobile: '50% 0%',
-      priority: true,
+      loading: 'lazy',
     },
     danceB: {
       ...danceB,
@@ -76,6 +76,7 @@ export const saxHero = {
       alt: 'Live saxophonist playing at a private party',
       position: '50% 50%',
       positionMobile: '50% 8%',
+      priority: true,
     },
   },
 };
