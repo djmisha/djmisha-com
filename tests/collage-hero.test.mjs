@@ -14,18 +14,21 @@ const $ = load(html);
 describe('saxophone collage hero', () => {
   it('replaces the page header with one collage hero and the approved copy', () => {
     expect($('section.collage-hero')).toHaveLength(1);
-    expect($('section.collage-hero').attr('aria-label')).toBe(
-      'DJ and Saxophone',
-    );
+    expect($('section.collage-hero').attr('aria-label')).toBe('DJ + Saxophone');
+    expect($('section.collage-hero').attr('class')).toBe('collage-hero');
     expect($('h1')).toHaveLength(1);
-    expect($('h1').text()).toBe('DJ and Saxophone');
+    expect($('h1').text()).toBe('DJ + Saxophone');
     expect($('.collage-hero__subline').text().replace(/\s+/g, ' ').trim()).toBe(
       'Live saxophone and DJ sets for weddings and private events.',
     );
     expect($('.collage-hero__caption').text().replace(/\s+/g, ' ').trim()).toBe(
-      "Erika's 40th birthday celebration · photos by [Photographer Name]",
+      "Erika's 40th birthday celebration · photos by BE Studios",
     );
-    expect($('.collage-hero__caption a').attr('href')).toBe('#');
+    expect($('.collage-hero__caption a').attr('href')).toBe(
+      'https://bestudios.me',
+    );
+    expect($('.collage-hero__caption a').attr('target')).toBe('_blank');
+    expect($('.collage-hero__caption a').attr('rel')).toBe('noopener');
     expect($('#content h2').first().text()).toContain('The Top Party DJ');
   });
 
@@ -59,11 +62,18 @@ describe('saxophone collage hero', () => {
       'Guests dancing with their arms up at a private party',
     ]);
     expect($('section.collage-hero img[loading="lazy"]')).toHaveLength(0);
-    expect($('section.collage-hero .collage-hero__bg img').attr('src')).toMatch(
-      /\.webp$/,
+    expect($('section.collage-hero .collage-hero__bg img')).toHaveLength(0);
+    expect($('.collage-hero__cell--dance-b').attr('style')).toContain(
+      '--group-w:2080',
     );
-    expect($('section.collage-hero .collage-hero__bg img').attr('alt')).toBe(
-      '',
+    expect($('.collage-hero__cell--sax').attr('style')).toContain(
+      '--pos-mobile:50% 8%',
+    );
+    expect($('.collage-hero__cell--dj source').attr('sizes')).toBe(
+      '(max-width: 736px) 46vw, 30vw',
+    );
+    expect($('.collage-hero__cell--dance-b source').attr('sizes')).toBe(
+      '(max-width: 736px) 92vw, 36vw',
     );
   });
 

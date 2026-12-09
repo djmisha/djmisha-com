@@ -14,13 +14,16 @@ export interface CollageImage {
   zoom?: {
     width: number;
     top: number;
-    topMobile: number;
+    srcW: number;
+    srcH: number;
+    hair: number;
+    room: number;
+    groupW: number;
   };
 }
 
 export interface Props {
   label: string;
-  ambient: string;
   images: {
     dj: CollageImage;
     danceA: CollageImage;
@@ -29,7 +32,7 @@ export interface Props {
   };
 }
 
-const { label, ambient, images } = Astro.props;
+const { label, images } = Astro.props;
 
 const cells = [
   { modifier: 'dj', image: images.dj },
@@ -46,7 +49,11 @@ function cellStyle(image: CollageImage): string {
     parts.push(
       `--zoom-width:${image.zoom.width}`,
       `--zoom-top:${image.zoom.top}`,
-      `--zoom-top-mobile:${image.zoom.topMobile}`,
+      `--src-w:${image.zoom.srcW}`,
+      `--src-h:${image.zoom.srcH}`,
+      `--hair:${image.zoom.hair}`,
+      `--room:${image.zoom.room}px`,
+      `--group-w:${image.zoom.groupW}`,
     );
   }
   return parts.join(';');
@@ -54,9 +61,7 @@ function cellStyle(image: CollageImage): string {
 ---
 
 <section class="collage-hero" aria-label={label}>
-  <div class="collage-hero__bg" aria-hidden="true">
-    <img src={ambient} alt="" width="960" height="674" decoding="async" />
-  </div>
+  <div class="collage-hero__bg" aria-hidden="true"></div>
   <div class="collage-hero__stage">
     <div class="collage-hero__grid">
       {
@@ -136,30 +141,6 @@ function cellStyle(image: CollageImage): string {
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-  }
-
-  .collage-hero__bg img {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 150%;
-    height: 150%;
-    transform: translateX(-50%);
-    object-fit: cover;
-    object-position: 50% 30%;
-    filter: blur(70px) saturate(1.15) brightness(0.5);
-    opacity: 0.34;
-  }
-
-  .collage-hero__bg::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      ellipse 80% 80% at 50% 40%,
-      rgba(28, 29, 38, 0.35) 0%,
-      rgba(28, 29, 38, 0.88) 100%
-    );
   }
 
   .collage-hero__bg::after {
@@ -371,19 +352,26 @@ function cellStyle(image: CollageImage): string {
     text-shadow: inherit;
   }
 
-  @media (max-width: 600px) {
+  /* #titleBar is position:fixed through 736px, and this layout has no top padding.
+     The mobile collage, including the 44px offset, covers that whole band. */
+  @media (max-width: 736px) {
     .collage-hero {
+      --nav: 44px;
       --vh: 100svh;
+      --bottom-aspect: 1.5;
       --m: round(nearest, 4.2vw, 1px);
       --g: round(nearest, 2vw, 1px);
       --mt: round(nearest, 4.2vw, 1px);
-      --bb: 176px;
+      --bb: 168px;
       --colw: round(down, calc((100vw - 2 * var(--m) - var(--g)) / 2), 1px);
       --cw: calc(2 * var(--colw) + var(--g));
-      --avail: calc(var(--vh) - var(--mt) - var(--bb) - 2 * var(--g));
-      --r1: round(nearest, calc(var(--avail) * 0.4), 1px);
-      --r2: round(down, calc((var(--avail) - var(--r1)) / 2), 1px);
-      --ch: calc(var(--r1) + 2 * var(--r2) + 2 * var(--g));
+      --avail: calc(var(--vh) - var(--nav) - var(--mt) - var(--bb) - var(--g));
+      --r1-min: round(nearest, calc(var(--colw) * 3 / 2), 1px);
+      --r2-want: round(nearest, calc(var(--cw) / var(--bottom-aspect)), 1px);
+      --r2-max: round(down, calc(var(--avail) - var(--r1-min)), 1px);
+      --r2: min(var(--r2-want), var(--r2-max));
+      --r1: round(down, calc(var(--avail) - var(--r2)), 1px);
+      --ch: calc(var(--r1) + var(--r2) + var(--g));
       --h1: clamp(1.7rem, 9.3vw, 2.5rem);
       --subw: 21em;
       height: 100svh;
@@ -406,28 +394,46 @@ function cellStyle(image: CollageImage): string {
 
     .collage-hero__grid {
       left: round(down, calc((100% - var(--cw)) / 2), 1px);
+      top: calc(var(--nav) + var(--mt));
       width: var(--cw);
       grid-template-columns: var(--colw) var(--colw);
-      grid-template-rows: var(--r1) var(--r2) var(--r2);
+      grid-template-rows: var(--r1) var(--r2);
       grid-template-areas:
         'dj sax'
-        'a a'
         'b b';
     }
 
-    .collage-hero__cell--zoom img {
-      top: calc(var(--cw) * var(--zoom-top-mobile) * -1);
-      width: calc(var(--zoom-width) * 1%);
+    .collage-hero__cell--dance-a {
+      display: none;
     }
 
     .collage-hero__cell img {
       object-position: var(--pos-mobile, var(--pos, center));
     }
 
+    .collage-hero__cell--zoom img {
+      --h-full: calc(var(--cw) * var(--src-h) / var(--src-w));
+      --h-pin: calc(
+        (100% - var(--room)) * var(--src-h) / (var(--src-h) - var(--hair))
+      );
+      --h-cap: calc(var(--cw) * var(--src-h) / var(--group-w));
+      --img-h: min(max(var(--h-full), var(--h-pin)), var(--h-cap));
+      inset: auto;
+      left: 0;
+      top: max(
+        calc(-1 * var(--img-h) * var(--hair) / var(--src-h) + var(--room)),
+        calc(100% - var(--img-h))
+      );
+      width: auto;
+      height: var(--img-h);
+      max-width: none;
+      object-fit: initial;
+    }
+
     .collage-hero__caption {
       left: round(down, calc((100% - var(--cw)) / 2), 1px);
       width: var(--cw);
-      top: calc(var(--mt) + var(--ch) + 8px);
+      top: calc(var(--nav) + var(--mt) + var(--ch) + 8px);
       font-size: min(10px, 2.55vw);
       letter-spacing: 0.03em;
       white-space: nowrap;
@@ -456,34 +462,41 @@ function cellStyle(image: CollageImage): string {
   }
 
   @supports not (width: round(nearest, 1px, 1px)) {
-    .collage-hero {
-      --g: calc(var(--u) * 1.2);
-      --m: calc(var(--u) * 3);
-      --mt: calc(var(--u) * 2.5);
-      --sw: calc(var(--u) * 100);
-      --sh: calc(var(--u) * 62.5);
-      --ch: calc(var(--u) * 43.5);
-      --caption-gap: calc(var(--u) * 0.9);
+    @media (min-width: 737px) {
+      .collage-hero {
+        --g: calc(var(--u) * 1.2);
+        --m: calc(var(--u) * 3);
+        --mt: calc(var(--u) * 2.5);
+        --sw: calc(var(--u) * 100);
+        --sh: calc(var(--u) * 62.5);
+        --ch: calc(var(--u) * 43.5);
+        --caption-gap: calc(var(--u) * 0.9);
+      }
+
+      .collage-hero__grid {
+        grid-template-columns: calc(var(--u) * 29) 1fr calc(var(--u) * 29);
+        grid-template-rows: 1fr 1fr;
+      }
     }
 
-    .collage-hero__grid {
-      grid-template-columns: calc(var(--u) * 29) 1fr calc(var(--u) * 29);
-      grid-template-rows: 1fr 1fr;
-    }
-
-    @media (max-width: 600px) {
+    @media (max-width: 736px) {
       .collage-hero {
         --m: 4.2vw;
         --g: 2vw;
         --mt: 4.2vw;
         --colw: calc((100vw - 2 * var(--m) - var(--g)) / 2);
-        --r1: calc(var(--avail) * 0.4);
-        --r2: calc((var(--avail) - var(--r1)) / 2);
+        --r1-min: calc(var(--colw) * 3 / 2);
+        --r2-want: calc(var(--cw) / var(--bottom-aspect));
+        --r2-max: calc(var(--avail) - var(--r1-min));
+        --r2: min(var(--r2-want), var(--r2-max));
+        --r1: calc(var(--avail) - var(--r2));
+        --ch: calc(var(--r1) + var(--r2) + var(--g));
       }
 
       .collage-hero__grid {
         left: calc((100% - var(--cw)) / 2);
-        grid-template-rows: 4fr 3fr 3fr;
+        grid-template-columns: var(--colw) var(--colw);
+        grid-template-rows: var(--r1) var(--r2);
       }
 
       .collage-hero__caption {

@@ -1,7 +1,6 @@
-const portraitSizes = '(max-width: 600px) 46vw, 30vw';
-const danceSizes = '(max-width: 600px) 92vw, 36vw';
-/* dance-b is drawn at 118.5% of the cell, so its slot is wider than the cell. */
-const danceZoomSizes = '(max-width: 600px) 112vw, 43vw';
+/* 736px is where #titleBar is shown (site.css). The hero uses the mobile collage there. */
+const portraitSizes = '(max-width: 736px) 46vw, 30vw';
+const danceSizes = '(max-width: 736px) 92vw, 36vw';
 
 function portrait(name: string) {
   const widths = [600, 900, 1200, 1600];
@@ -39,8 +38,7 @@ const danceA = landscape('dance-01', 2280);
 const danceB = landscape('dance-06', 2256);
 
 export const saxHero = {
-  label: 'DJ and Saxophone',
-  ambient: '/images/sax-hero/dance-01-ambient.webp',
+  label: 'DJ + Saxophone',
   images: {
     dj: {
       ...dj,
@@ -60,16 +58,24 @@ export const saxHero = {
     },
     danceB: {
       ...danceB,
-      sizes: danceZoomSizes,
+      sizes: danceSizes,
       alt: 'Guests dancing while a saxophonist plays behind them',
-      zoom: { width: 118.5, top: 21.55, topMobile: 0.135 },
+      zoom: {
+        width: 118.5,
+        top: 21.55,
+        srcW: 2256,
+        srcH: 1600,
+        hair: 300,
+        room: 6,
+        groupW: 2080,
+      },
     },
     sax: {
       ...sax,
       sizes: portraitSizes,
       alt: 'Live saxophonist playing at a private party',
       position: '50% 50%',
-      positionMobile: '50% 12%',
+      positionMobile: '50% 8%',
     },
   },
 };
