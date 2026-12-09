@@ -3,6 +3,7 @@ import '../styles/site.css';
 import '../styles/jquery.fancybox.min.css';
 import { SITE_NAME } from '../data/schema';
 import type { BaseLayoutProps } from '../types';
+import ThirdPartyScripts from '../components/ThirdPartyScripts.astro';
 
 export type Props = BaseLayoutProps;
 
@@ -136,5 +137,6 @@ function esc(s?: string): string {
   </head>
   <body class={bodyClass}>
     <slot />
+    <ThirdPartyScripts />
   </body>
 </html>
