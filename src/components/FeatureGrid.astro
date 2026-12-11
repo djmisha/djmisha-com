@@ -52,6 +52,10 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
     margin: 0 auto;
   }
 
+  .feature-grid--horizontal .feature-grid__inner {
+    max-width: 78em;
+  }
+
   .feature-grid__intro {
     max-width: var(--section-text-measure);
     margin: 0 auto var(--section-heading-gap, 2.5rem);
@@ -74,9 +78,19 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
   }
 
   .feature-grid--horizontal .feature-grid__items {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-    max-width: 70rem;
-    margin-inline: auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 980px) {
+    .feature-grid--horizontal .feature-grid__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 736px) {
+    .feature-grid--horizontal .feature-grid__items {
+      grid-template-columns: 1fr;
+    }
   }
 
   .feature-grid--horizontal

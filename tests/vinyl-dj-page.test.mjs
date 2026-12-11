@@ -38,7 +38,13 @@ describe('vinyl DJ service page', () => {
       /\.feature-grid--horizontal[^{}]*\.feature-card__icon svg\{[^}]*width:3em;height:3em/,
     );
     expect(componentCss).toMatch(
-      /\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,18rem\),1fr\)\);max-width:70rem;margin-inline:auto/,
+      /\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    );
+    expect(componentCss).toMatch(
+      /@media \(width<=980px\)\{[^}]*\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
+    );
+    expect(componentCss).toMatch(
+      /@media \(width<=736px\)\{[^}]*\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:1fr/,
     );
   });
 
