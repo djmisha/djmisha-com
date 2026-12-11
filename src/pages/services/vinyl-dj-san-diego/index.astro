@@ -1,15 +1,29 @@
 ---
-import Icon from '../../../components/Icon.astro';
-import PageLayout from '../../../layouts/PageLayout.astro';
+import CtaBanner from '../../../components/CtaBanner.astro';
+import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
+import FaqItem from '../../../components/FaqItem.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import FeatureCard from '../../../components/FeatureCard.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import HeroSection from '../../../components/HeroSection.astro';
+import HighlightPanel from '../../../components/HighlightPanel.astro';
+import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import LandingLayout from '../../../layouts/LandingLayout.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import ChecklistSection from '../../../components/ChecklistSection.astro';
+import TestimonialSlideshow from '../../../components/TestimonialSlideshow.astro';
+import TimelineItem from '../../../components/TimelineItem.astro';
+import TimelineSection from '../../../components/TimelineSection.astro';
 import { buildJsonLd } from '../../../data/schema';
 import { GOOGLE_REVIEW_URL, SITE_URL } from '../../../data/config';
 import reviews from '../../../data/reviews.json';
 
-const title = 'Vinyl DJ San Diego | Vinyl Record Only DJ Sets – DJ Misha';
+const title = 'Vinyl DJ San Diego - Vinyl Record Only DJ Sets – DJ Misha';
 const description =
   'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, no laptop. Weddings, parties and events. Check your date.';
 const canonicalUrl = `${SITE_URL}/services/vinyl-dj-san-diego/`;
-const ogImage = `${SITE_URL}/images/05-i-dsccmdj-l.jpg`;
+const ogImage = `${SITE_URL}/images/vinyl-records-page/hero-vinyl.webp`;
+const reviewIds = ['c83dba55', 'fcb52150', '94fe245a'];
 
 const faqItems = [
   {
@@ -122,11 +136,23 @@ const jsonLd = buildJsonLd(
     })),
   },
 );
+
+const navLinks = [
+  { label: 'Why Hire a Vinyl DJ', href: '#why-hire-a-vinyl-dj' },
+  { label: 'Meet DJ Misha', href: '#meet-dj-misha' },
+  { label: 'The Music', href: '#the-music' },
+  { label: 'What Vinyl-Only Means', href: '#vinyl-only' },
+  { label: 'How We Plan Your Set', href: '#plan-your-set' },
+  { label: 'What You Need', href: '#what-you-need' },
+  { label: 'Where We Play', href: '#where-we-play' },
+  { label: 'How Booking Works', href: '#how-booking-works' },
+  { label: 'FAQ', href: '#frequently-asked-questions' },
+  { label: 'Inquire Now', href: '#inquire-now' },
+];
 ---
 
-<PageLayout
+<LandingLayout
   title={title}
-  heading="Vinyl Record DJ in San Diego"
   description={description}
   canonicalUrl={canonicalUrl}
   ogTitle={title}
@@ -139,370 +165,362 @@ const jsonLd = buildJsonLd(
   twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <h2 class="wp-block-heading">Real Records. Real Dance Floor. No Laptop.</h2>
+  <HeroSection
+    backgroundImage="/images/vinyl-records-page/hero-vinyl.webp"
+    alt="DJ Misha performing at a DJ booth with two turntables"
+    scrollTarget="#intro"
+  >
+    <p slot="headline">Real Records. Real Dance Floor. No Laptop.</p>
+    <h1 slot="title">Vinyl Record DJ in San Diego</h1>
+  </HeroSection>
 
-  <p>
-    DJ Misha is a San Diego DJ for weddings, parties and corporate events who
-    also offers a vinyl-only DJ set as a separate, special-request service. When
-    you book it, the entire night is mixed live on two turntables from a
-    hand-picked collection of vinyl records, with no laptop, no playlist and no
-    digital files. This page covers that vinyl-only service. For a standard DJ
-    set, see our <a href="/services/">San Diego DJ services</a>.
-  </p>
+  <CenteredTextBlock id="intro" align="left">
+    <p>
+      DJ Misha is a San Diego DJ for weddings, parties and corporate events who
+      also offers a vinyl-only DJ set as a separate, special-request service.
+      When you book it, the entire night is mixed live on two turntables from a
+      hand-picked collection of vinyl records, with no laptop, no playlist and
+      no digital files. This page covers that vinyl-only service. For a standard
+      DJ set, see our <a href="/services/">San Diego DJ services</a>.
+    </p>
+  </CenteredTextBlock>
 
-  <div class="wp-block-image">
-    <figure class="alignright size-full is-resized">
-      <img
-        fetchpriority="high"
-        decoding="async"
-        width="800"
-        height="534"
-        src="/images/05-i-dsccmdj-l.jpg"
-        alt="Spinning records at a birthday party"
-        class="wp-image-1935"
-        style="width:358px;height:239px"
-        srcset="/images/05-i-dsccmdj-l.jpg 800w, /images/05-i-dsccmdj-l-300x200.jpg 300w, /images/05-i-dsccmdj-l-768x513.jpg 768w"
-        sizes="(max-width: 800px) 100vw, 800px"
-      /><figcaption class="wp-element-caption">
-        Spinning records at a birthday party
-      </figcaption>
-    </figure>
-  </div>
+  <SectionNav links={navLinks} />
 
-  <nav aria-label="On this page">
-    <ul>
-      <li><a href="#why-hire-a-vinyl-dj">Why Hire a Vinyl DJ</a></li>
-      <li><a href="#meet-dj-misha">Meet DJ Misha</a></li>
-      <li><a href="#the-music">The Music</a></li>
-      <li><a href="#vinyl-only">What Vinyl-Only Means</a></li>
-      <li><a href="#plan-your-set">How We Plan Your Set</a></li>
-      <li><a href="#what-you-need">What You Need</a></li>
-      <li><a href="#where-we-play">Where We Play</a></li>
-      <li><a href="#how-booking-works">How Booking Works</a></li>
-      <li><a href="#frequently-asked-questions">FAQ</a></li>
-      <li><a href="#inquire-now">Inquire Now</a></li>
+  <FeatureGrid
+    id="why-hire-a-vinyl-dj"
+    eyebrow="The Vinyl Experience"
+    heading="Why Hire a Vinyl DJ for Your Event?"
+    layout="horizontal"
+  >
+    <p slot="intro">
+      Vinyl has made a real comeback, and guests feel the difference the moment
+      they see two turntables and a crate of records. Here is why hosts choose a
+      vinyl record only DJ set:
+    </p>
+    <FeatureCard title="A show, not just sound." icon="turntable-sparkle">
+      <p>
+        Guests watch records get cued and blended live. The turntables become a
+        focal point and a conversation starter.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Warm, full analog sound." icon="music-heart">
+      <p>Real records, played through a high quality sound system.</p>
+    </FeatureCard>
+    <FeatureCard title="Curated, not generic." icon="star">
+      <p>Every record in the collection was chosen for the dance floor.</p>
+    </FeatureCard>
+    <FeatureCard title="A party that stands out." icon="sparkle-burst">
+      <p>Your night won&apos;t sound like every other laptop set.</p>
+    </FeatureCard>
+    <FeatureCard title="Built to make people dance." icon="music-heart">
+      <p>
+        Dance music is DJ Misha&apos;s specialty, and he has the collection and
+        the mixing experience to fill a dance floor.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="A DJ you can trust with the room." icon="check">
+      <p>
+        You choose the sound, and DJ Misha chooses the records. Handing over
+        that control is what makes a vinyl-only set feel the way it does.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
+
+  <TestimonialSlideshow
+    reviewIds={reviewIds}
+    eyebrow="From the Dance Floor"
+    heading="What Clients Say"
+  />
+
+  <ImageTextSplit
+    id="meet-dj-misha"
+    image="/images/vinyl-records-page/dj-misha-at-turntables.webp"
+    alt="DJ Misha mixing at two turntables during a vinyl DJ set"
+  >
+    <h2>Meet DJ Misha: Vinyl Collector, Dance Music DJ</h2>
+    <p>
+      I&apos;ve collected enough vinyl to make a dance party all on its own, and
+      I have a lot of experience mixing records. I know what a great vinyl DJ
+      set sounds like, and as a dance music DJ first, I know how to make a room
+      move. That is why a vinyl records set from me fills the dance floor
+      instead of just looking cool.
+    </p>
+    <p>
+      Learn more on{' '}
+      <a href="/about/">About DJ Misha</a>{' '}
+      page, read{' '}
+      <a href="/reviews/">client reviews</a>, and{' '}
+      <a href="/music/">listen to DJ Misha&apos;s mixes</a>.
+    </p>
+    <p>
+      <a href={GOOGLE_REVIEW_URL} rel="nofollow noopener" target="_blank">
+        DJ Misha is Rated {reviews.totalRating}/5 stars based on
+        {' '}{reviews.totalReviews} reviews
+      </a>
+    </p>
+  </ImageTextSplit>
+
+  <ChecklistSection
+    id="the-music"
+    eyebrow="Records Across Generations"
+    heading="What Music Does a Vinyl Records DJ Play?"
+  >
+    <p slot="intro">
+      Vinyl-only doesn&apos;t mean a narrow sound. Records from every generation
+      fill the collection. Tell us which of these you love, and DJ Misha will
+      build the night from the records in the collection.
+    </p>
+    <ul class="wp-block-list">
+      <li>
+        <strong>Disco and Nu-Disco Classics.</strong> The records that built the dance
+        floor.
+      </li>
+      <li>
+        <strong>80s Hits and New Wave.</strong> The singalongs everyone knows.
+      </li>
+      <li>
+        <strong>Glam Rock Floor-Fillers.</strong> Big, loud and fun.
+      </li>
+      <li>
+        <strong>Pop Hits Through the Decades.</strong> The songs your guests will
+        sing along with.
+      </li>
+      <li>
+        <strong>2000s-Era Dance and Pop Records.</strong> Throwback favorites from
+        the early 2000s dance floor.
+      </li>
+      <li>
+        <strong>Deep House.</strong> Smooth, warm grooves for cocktail hour and late-night
+        sets.
+      </li>
+      <li>
+        <strong>Vocal House Jams.</strong> Soulful vocals over a four-on-the-floor
+        beat.
+      </li>
+      <li>
+        <strong>Disco House and Funky House.</strong> Where the night peaks.
+      </li>
+      <li>And so much more...</li>
     </ul>
-  </nav>
+  </ChecklistSection>
 
-  <h2 class="wp-block-heading" id="why-hire-a-vinyl-dj">
-    Why Hire a Vinyl DJ for Your Event?
-  </h2>
+  <ImageTextSplit
+    id="vinyl-only"
+    image="/images/vinyl-records-page/vinyl-record-spinning-on-turntable.webp"
+    alt="A vinyl record spinning on a turntable at a party"
+  >
+    <h2>What Does It Mean to Be a Vinyl-Only DJ?</h2>
+    <p>
+      A vinyl DJ doesn&apos;t have an unlimited music library, and that is the
+      point. DJ Misha brings a hand-picked collection of records and builds your
+      night from it. Deciding what earns a place in the collection, then
+      sequencing it so the energy never drops, is a skill, an art and a science.
+      It is the opposite of a laptop DJ set.
+    </p>
+    <p>
+      Limitation drives intention. Each track earns its place over a long
+      collection, and that is the whole experience.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    Vinyl has made a real comeback, and guests feel the difference the moment
-    they see two turntables and a crate of records. Here is why hosts choose a
-    vinyl record only DJ set:
-  </p>
+  <HighlightPanel id="plan-your-set" heading="Plan Your Set, Then Trust the DJ">
+    <p>
+      Every vinyl set starts with a consultation. We talk through your event,
+      your guests and the genres and eras you love, and we look at which of them
+      live in the collection.
+    </p>
+    <p>
+      Then you hand the night over to DJ Misha. That handoff is the heart of a
+      vinyl-only set. You are booking a selector, not a playlist. He chooses
+      each record from the collection he brings, one at a time, and reads the
+      room as the night unfolds. That is why there are no song-by-song requests
+      on the night. Guests who book this experience are choosing exactly that: a
+      night shaped by the DJ&apos;s taste, skill and instinct, with the sound
+      you love as the starting point.
+    </p>
+    <p>You choose the sound. DJ Misha chooses the records.</p>
+  </HighlightPanel>
 
-  <ul class="wp-block-list">
-    <li>
-      <strong>A show, not just sound.</strong> Guests watch records get cued and blended
-      live. The turntables become a focal point and a conversation starter.
-    </li>
-    <li>
-      <strong>Warm, full analog sound.</strong> Real records, played through a high
-      quality sound system.
-    </li>
-    <li>
-      <strong>Curated, not generic.</strong> Every record in the collection was chosen
-      for the dance floor.
-    </li>
-    <li>
-      <strong>A party that stands out.</strong> Your night won&apos;t sound like every
-      other laptop set.
-    </li>
-    <li>
-      <strong>Built to make people dance.</strong> Dance music is DJ Misha&apos;s
-      specialty, and he has the collection and the mixing experience to fill a dance
-      floor.
-    </li>
-    <li>
-      <strong>A DJ you can trust with the room.</strong> You choose the sound, and
-      DJ Misha chooses the records. Handing over that control is what makes a vinyl-only
-      set feel the way it does.
-    </li>
-  </ul>
-
-  <div class="home-testi testi-full">
-    <center>
+  <ChecklistSection
+    id="what-you-need"
+    eyebrow="The Gear Behind the DJ Set"
+    heading="What It Takes to Hire a Vinyl DJ"
+  >
+    <div slot="intro">
       <p>
-        His music got everyone on the dance floor, and we were there for hours!
-        It was so much fun!
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Jennifer. via Google
+        A vinyl record only DJ set needs real DJ hardware, and a turntable setup
+        isn&apos;t easy to arrange these days. DJ Misha has all of the equipment
+        and brings it to your event. If someone else is providing the equipment,
+        we work directly with that vendor.
       </p>
-    </center>
-  </div>
+      <p>The minimum for a vinyl set:</p>
+    </div>
+    <ul class="wp-block-list">
+      <li>Two turntables</li>
+      <li>Vinyl records</li>
+      <li>Needles</li>
+      <li>Professional DJ mixer</li>
+      <li>Powerful high quality sound system</li>
+      <li>Unique party or event</li>
+    </ul>
+  </ChecklistSection>
 
-  <h2 class="wp-block-heading" id="meet-dj-misha">
-    Meet DJ Misha: Vinyl Collector, Dance Music DJ
-  </h2>
+  <ImageTextSplit
+    id="where-we-play"
+    image="/images/vinyl-records-page/vinyl-dj-turntables-mixer.webp"
+    alt="Two turntables, a mixer and headphones viewed from above"
+    caption="Two turntables and a mixer at a vinyl DJ performance."
+  >
+    <h2>Where We Play: San Diego, Southern California and Destinations</h2>
+    <p>
+      DJ Misha is based in San Diego and plays across the county, including
+      downtown, La Jolla, Coronado, Del Mar, Encinitas, Carlsbad, Oceanside and
+      Temecula. We also travel throughout Southern California, including Orange
+      County, Los Angeles and Palm Springs, and to destination events anywhere.
+      Records travel too, and for destination events we plan the equipment
+      details with your venue or planner ahead of time. Learn more about our{
+        ' '
+      }
+      <a href="/services/destination-wedding-dj/">destination wedding DJ</a>{
+        ' '
+      }
+      services.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    I&apos;ve collected enough vinyl to make a dance party all on its own, and I
-    have a lot of experience mixing records. I know what a great vinyl DJ set
-    sounds like, and as a dance music DJ first, I know how to make a room move.
-    That is why a vinyl records set from me fills the dance floor instead of
-    just looking cool.
-  </p>
-
-  <p>
-    Learn more on{' '}
-    <a href="/about/">About DJ Misha</a>{' '}
-    page, read{' '}
-    <a href="/reviews/">client reviews</a>, and{' '}
-    <a href="/music/">listen to DJ Misha&apos;s mixes</a>.
-  </p>
-
-  <p>
-    <a href={GOOGLE_REVIEW_URL} rel="nofollow noopener" target="_blank">
-      DJ Misha is Rated {reviews.totalRating}/5 stars based on
-      {' '}{reviews.totalReviews} reviews
-    </a>
-  </p>
-
-  <h2 class="wp-block-heading" id="the-music">
-    What Music Does a Vinyl Records DJ Play?
-  </h2>
-
-  <p>
-    Vinyl-only doesn&apos;t mean a narrow sound. Records from every generation
-    fill the collection:
-  </p>
-
-  <ul class="wp-block-list">
-    <li>
-      <strong>Disco and Nu-Disco Classics.</strong> The records that built the dance
-      floor.
-    </li>
-    <li>
-      <strong>80s Hits and New Wave.</strong> The singalongs everyone knows.
-    </li>
-    <li>
-      <strong>Glam Rock Floor-Fillers.</strong> Big, loud and fun.
-    </li>
-    <li>
-      <strong>Pop Hits Through the Decades.</strong> The songs your guests actually
-      want to hear.
-    </li>
-    <li>
-      <strong>2000s-Era Dance and Pop Records.</strong> Throwback favorites from the
-      early 2000s dance floor.
-    </li>
-    <li>
-      <strong>Deep House.</strong> Smooth, warm grooves for cocktail hour and late-night
-      sets.
-    </li>
-    <li>
-      <strong>Vocal House Jams.</strong> Soulful vocals over a four-on-the-floor beat.
-    </li>
-    <li>
-      <strong>Disco House and Funky House.</strong> Where the night peaks.
-    </li>
-
-    <li>And so much more...</li>
-  </ul>
-
-  <p>
-    Tell us which of these you love, and DJ Misha will build the night from the
-    records in the collection.
-  </p>
-
-  <h2 class="wp-block-heading" id="vinyl-only">
-    What Does It Mean to Be a Vinyl-Only DJ?
-  </h2>
-
-  <p>
-    A vinyl DJ doesn&apos;t have an unlimited music library, and that is the
-    point. DJ Misha brings a hand-picked collection of records and builds your
-    night from it. Deciding what earns a place in the collection, then
-    sequencing it so the energy never drops, is a skill, an art and a science.
-    It is the opposite of a laptop DJ set.
-  </p>
-
-  <p>
-    Limitation drives intention. Each track earns its place over a long
-    collection, and that is the whole experience.
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
+  <FeatureGrid
+    id="events-that-suit"
+    layout="horizontal"
+    eyebrow="A Fit for the Format"
+    heading="Events That Suit a Vinyl Set"
+  >
+    <FeatureCard title="Weddings" icon="music-heart">
       <p>
-        Misha was great to work with. We told him the vibe we were looking for
-        and then we played an amazing 4 hour set without any direction needed
-        from us. Had all the people dancing. 10/10
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Quinn T. via Google
+        Some weddings are a natural fit for vinyl. If you care about
+        high-fidelity sound and a thoughtfully chosen record collection, DJ
+        Misha can build a vinyl-only DJ set for your reception.
       </p>
-    </center>
+      <p>
+        Learn more about the <a href="/services/wedding-dj-in-san-diego/"
+          >wedding DJ in San Diego</a
+        > service.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Business and Brand Events" icon="lightbulb">
+      <p>
+        DJ Misha draws from his hand-picked record collection to build a
+        vinyl-only DJ set around the event&apos;s character, giving corporate
+        events, product launches and brand activations a distinctive sound of
+        their own.
+      </p>
+      <p>
+        Learn more about the <a
+          href="/services/corporate-event-dj-in-san-diego/"
+          >corporate event DJ</a
+        > service.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Parties and Gatherings" icon="sparkle-burst">
+      <p>
+        Birthdays and milestone parties, especially 40th and 50th celebrations
+        with 80s and disco. Plus cocktail hours, rooftop parties and brunches.
+      </p>
+      <p>
+        Learn more about the <a href="/services/party-birthday-dj-in-san-diego/"
+          >party and birthday DJ</a
+        > service.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
+
+  <TimelineSection
+    id="how-booking-works"
+    eyebrow="From Consultation to Showtime"
+    heading="How Booking Works"
+  >
+    <TimelineItem title="Step 1: Tell us about your event.">
+      <p>Date, venue, guest count and vibe.</p>
+    </TimelineItem>
+    <TimelineItem title="Step 2: Consultation.">
+      <p>
+        We go over the genres and eras you love and which records in the
+        collection fit your event.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Step 3: Confirm the gear.">
+      <p>
+        DJ Misha brings the full setup, or we coordinate with your venue or
+        vendor.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Step 4: Showtime.">
+      <p>DJ Misha arrives early, sets up and takes the night from there.</p>
+    </TimelineItem>
+  </TimelineSection>
+
+  <FaqSection
+    id="frequently-asked-questions"
+    eyebrow="Before You Book"
+    heading="Frequently Asked Questions"
+  >
+    <FaqItem question="What is a vinyl DJ?">
+      <p>{faqItems[0].answer}</p>
+    </FaqItem>
+    <FaqItem question="What does a vinyl record only DJ set mean?">
+      <p>{faqItems[1].answer}</p>
+    </FaqItem>
+    <FaqItem question="What music does DJ Misha play on vinyl?">
+      <p>{faqItems[2].answer}</p>
+    </FaqItem>
+    <FaqItem question="Can I make song requests?">
+      <p>{faqItems[3].answer}</p>
+    </FaqItem>
+    <FaqItem question="Who chooses the music at a vinyl DJ set?">
+      <p>{faqItems[4].answer}</p>
+    </FaqItem>
+    <FaqItem question="Is every DJ Misha set vinyl-only?">
+      <p>
+        No. Vinyl-only is a separate service available by special request, so
+        let us know you want it when you inquire. When you book it, every set is
+        100% vinyl, with no laptop, no streaming and no digital files. If you
+        would rather have a full digital library and live requests, our standard{
+          ' '
+        }
+        <a href="/services/">San Diego DJ services</a> are the better fit.
+      </p>
+    </FaqItem>
+    <FaqItem question="What equipment does DJ Misha bring?">
+      <p>{faqItems[6].answer}</p>
+    </FaqItem>
+    <FaqItem question="What does the venue need to provide?">
+      <p>{faqItems[7].answer}</p>
+    </FaqItem>
+    <FaqItem question="Will the record skip?">
+      <p>{faqItems[8].answer}</p>
+    </FaqItem>
+    <FaqItem question="Do you travel for destination events?">
+      <p>
+        Yes. See our{' '}
+        <a href="/services/destination-wedding-dj/">destination wedding DJ</a>{
+          ' '
+        }
+        page for how planning and travel work.
+      </p>
+    </FaqItem>
+    <FaqItem question="How far ahead should I book?">
+      <p>{faqItems[10].answer}</p>
+    </FaqItem>
+  </FaqSection>
+
+  <div id="inquire-now">
+    <CtaBanner href="/contact/" buttonLabel="Reserve Your Date">
+      <h2>Ready for a Vinyl-Only Night?</h2>
+      <p>
+        Tell us about your event and DJ Misha will let you know if your date is
+        open. If handing the night to a vinyl selector sounds like your kind of
+        party, we would love to hear from you.
+      </p>
+    </CtaBanner>
   </div>
-
-  <h2 class="wp-block-heading" id="plan-your-set">
-    Plan Your Set, Then Trust the DJ
-  </h2>
-
-  <p>
-    Every vinyl set starts with a consultation. We talk through your event, your
-    guests and the genres and eras you love, and we look at which of them live
-    in the collection.
-  </p>
-
-  <p>
-    Then you hand the night over to DJ Misha. That handoff is the heart of a
-    vinyl-only set. You are booking a selector, not a playlist. He chooses each
-    record from the collection he brings, one at a time, and reads the room as
-    the night unfolds. That is why there are no song-by-song requests on the
-    night. Guests who book this experience are choosing exactly that: a night
-    shaped by the DJ&apos;s taste, skill and instinct, with the sound you love
-    as the starting point.
-  </p>
-
-  <p>You choose the sound. DJ Misha chooses the records.</p>
-
-  <h2 class="wp-block-heading" id="what-you-need">
-    What It Takes to Hire a Vinyl DJ
-  </h2>
-
-  <p>
-    A vinyl record only DJ set needs real DJ hardware, and a turntable setup
-    isn&apos;t easy to arrange these days. DJ Misha has all of the equipment and
-    brings it to your event. If someone else is providing the equipment, we work
-    directly with that vendor.
-  </p>
-
-  <p>The minimum for a vinyl set:</p>
-
-  <ul class="wp-block-list">
-    <li>A powerful sound system that really bumps</li>
-    <li>Two turntables</li>
-    <li>A solid DJ mixer</li>
-    <li>Needles</li>
-    <li>
-      A sturdy, level table away from the speakers (bass vibration is what makes
-      records skip, so we confirm the setup with you during planning)
-    </li>
-  </ul>
-
-  <h2 class="wp-block-heading" id="where-we-play">
-    Where We Play: San Diego, Southern California and Destinations
-  </h2>
-
-  <p>
-    DJ Misha is based in San Diego and plays across the county, including
-    downtown, La Jolla, Coronado, Del Mar, Encinitas, Carlsbad, Oceanside and
-    Temecula. We also travel throughout Southern California, including Orange
-    County, Los Angeles and Palm Springs, and to destination events anywhere.
-    Records travel too, and for destination events we plan the equipment details
-    with your venue or planner ahead of time. Learn more about our{' '}
-    <a href="/services/destination-wedding-dj/">destination wedding DJ</a>{' '}
-    services.
-  </p>
-
-  <h2 class="wp-block-heading">Events That Suit a Vinyl Set</h2>
-
-  <ul class="wp-block-list">
-    <li>
-      Weddings —{' '}
-      <a href="/services/wedding-dj-in-san-diego/">wedding DJ in San Diego</a>
-    </li>
-    <li>
-      Corporate events, product launches and brand activations —{' '}
-      <a href="/services/corporate-event-dj-in-san-diego/">corporate event DJ</a
-      >
-    </li>
-    <li>
-      Birthdays and milestone parties, especially 40th and 50th with 80s and
-      disco —{' '}
-      <a href="/services/party-birthday-dj-in-san-diego/"
-        >party and birthday DJ</a
-      >
-    </li>
-    <li>Cocktail hours, rooftop parties and brunches</li>
-  </ul>
-
-  <h2 class="wp-block-heading" id="how-booking-works">How Booking Works</h2>
-
-  <ol class="wp-block-list">
-    <li>
-      <strong>Step 1: Tell us about your event.</strong> Date, venue, guest count
-      and vibe.
-    </li>
-    <li>
-      <strong>Step 2: Consultation.</strong> We go over the genres and eras you love
-      and which records in the collection fit your event.
-    </li>
-    <li>
-      <strong>Step 3: Confirm the gear.</strong> DJ Misha brings the full setup, or
-      we coordinate with your venue or vendor.
-    </li>
-    <li>
-      <strong>Step 4: Showtime.</strong> DJ Misha arrives early, sets up and takes
-      the night from there.
-    </li>
-  </ol>
-
-  <h2 class="wp-block-heading" id="frequently-asked-questions">
-    Frequently Asked Questions
-  </h2>
-
-  <h3 class="wp-block-heading">What is a vinyl DJ?</h3>
-  <p>{faqItems[0].answer}</p>
-
-  <h3 class="wp-block-heading">What does a vinyl record only DJ set mean?</h3>
-  <p>{faqItems[1].answer}</p>
-
-  <h3 class="wp-block-heading">What music does DJ Misha play on vinyl?</h3>
-  <p>{faqItems[2].answer}</p>
-
-  <h3 class="wp-block-heading">Can I make song requests?</h3>
-  <p>{faqItems[3].answer}</p>
-
-  <h3 class="wp-block-heading">Who chooses the music at a vinyl DJ set?</h3>
-  <p>{faqItems[4].answer}</p>
-
-  <h3 class="wp-block-heading">Is every DJ Misha set vinyl-only?</h3>
-  <p>
-    No. Vinyl-only is a separate service available by special request, so let us
-    know you want it when you inquire. When you book it, every set is 100%
-    vinyl, with no laptop, no streaming and no digital files. If you would
-    rather have a full digital library and live requests, our standard{' '}
-    <a href="/services/">San Diego DJ services</a> are the better fit.
-  </p>
-
-  <h3 class="wp-block-heading">What equipment does DJ Misha bring?</h3>
-  <p>{faqItems[6].answer}</p>
-
-  <h3 class="wp-block-heading">What does the venue need to provide?</h3>
-  <p>{faqItems[7].answer}</p>
-
-  <h3 class="wp-block-heading">Will the record skip?</h3>
-  <p>{faqItems[8].answer}</p>
-
-  <h3 class="wp-block-heading">Do you travel for destination events?</h3>
-  <p>
-    Yes. See our{' '}
-    <a href="/services/destination-wedding-dj/">destination wedding DJ</a>{' '}
-    page for how planning and travel work.
-  </p>
-
-  <h3 class="wp-block-heading">How far ahead should I book?</h3>
-  <p>{faqItems[10].answer}</p>
-
-  <h2 class="wp-block-heading" id="inquire-now">
-    Ready for a Vinyl-Only Night?
-  </h2>
-
-  <p>
-    Tell us about your event and DJ Misha will let you know if your date is
-    open. If handing the night to a vinyl selector sounds like your kind of
-    party, we would love to hear from you.
-  </p>
-
-  <p>
-    <a class="button primary" href="/contact/">Reserve Your Date</a>
-  </p>
-</PageLayout>
-
-<script>
-  import '../../../scripts/testimonial-teasers.js';
-</script>
+</LandingLayout>
