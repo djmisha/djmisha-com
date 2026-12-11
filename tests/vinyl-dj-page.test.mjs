@@ -9,9 +9,9 @@ const pagePath = path.join(root, 'dist/services/vinyl-dj-san-diego/index.html');
 const html = fs.readFileSync(pagePath, 'utf8');
 const $ = load(html);
 const canonicalUrl = 'https://djmisha.com/services/vinyl-dj-san-diego/';
-const title = 'Vinyl DJ San Diego - Vinyl Record Only DJ Sets – DJ Misha';
+const title = 'Vinyl DJ San Diego: Vinyl Record Only DJ Sets by DJ Misha';
 const description =
-  'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, no laptop. Weddings, parties and events. Check your date.';
+  'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, mixed live by hand. Weddings, parties and events. Check your date.';
 const reviews = JSON.parse(
   fs.readFileSync(path.join(root, 'src/data/reviews.json'), 'utf8'),
 );
@@ -52,7 +52,7 @@ describe('vinyl DJ service page', () => {
     expect($('title').text()).toBe(title);
     expect(title).toHaveLength(57);
     expect($('meta[name="description"]').attr('content')).toBe(description);
-    expect(description).toHaveLength(146);
+    expect(description).toHaveLength(155);
     expect($('link[rel="canonical"]').attr('href')).toBe(canonicalUrl);
 
     expect($('meta[property="og:title"]').attr('content')).toBe(title);
@@ -84,9 +84,7 @@ describe('vinyl DJ service page', () => {
     expect($('.hero-section').attr('style')).toContain(
       '/images/vinyl-records-page/hero-vinyl.webp',
     );
-    expect($('.hero-headline').text()).toBe(
-      'Real Records. Real Dance Floor. No Laptop.',
-    );
+    expect($('.hero-headline').text()).toBe('Every Song, Played by Hand.');
     expect($('h1')).toHaveLength(1);
     expect($('h1').text()).toBe('Vinyl Record DJ in San Diego');
 
@@ -158,7 +156,7 @@ describe('vinyl DJ service page', () => {
       'Two turntables and a mixer at a vinyl DJ performance.',
     );
     expect(section.find('h2').text()).toBe(
-      'Where We Play: San Diego, Southern California and Destinations',
+      'Where DJ Misha Plays: San Diego, Southern California and Destinations',
     );
     expect(section.text()).toContain(
       'DJ Misha is based in San Diego and plays across the county',
@@ -180,7 +178,6 @@ describe('vinyl DJ service page', () => {
     expect(meetSection.find('h2').text()).toBe(
       'Meet DJ Misha: Vinyl Collector, Dance Music DJ',
     );
-
     const vinylOnlySection = $('.image-text-split#vinyl-only');
     expect(vinylOnlySection.find('img').attr('src')).toBe(
       '/images/vinyl-records-page/vinyl-record-spinning-on-turntable.webp',
@@ -264,12 +261,10 @@ describe('vinyl DJ service page', () => {
         .text(),
     ).toBe('party and birthday DJ');
     const pageText = $('main').text();
-    expect(pageText).toContain('Real Records. Real Dance Floor. No Laptop.');
+    expect(pageText).toContain('Every Song, Played by Hand.');
+    expect(pageText).toContain('A vinyl DJ works from a collection with edges.');
     expect(pageText).toContain(
-      "A vinyl DJ doesn't have an unlimited music library, and that is the point.",
-    );
-    expect(pageText).toContain(
-      'Tell us which of these you love, and DJ Misha will build the night from the records in the collection.',
+      'Tell DJ Misha which of these you love, and he will build the night from the records he brings.',
     );
   });
 
