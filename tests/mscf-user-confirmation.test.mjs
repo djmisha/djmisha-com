@@ -180,12 +180,9 @@ describe('mscf user confirmation auto-reply', () => {
     const preambleLength =
       source.indexOf(preambleMarker) + preambleMarker.length;
     expect(source.slice(0, preambleLength)).toBe(main.slice(0, preambleLength));
-    expect(
-      sectionFrom(source, inquiryMarker).replace(
-        "<b>Message:</b><br>\n<?= nl2br($e($data['message']), false) ?>",
-        "<b>Message:</b> <?= $e($data['message']) ?>",
-      ),
-    ).toBe(sectionFrom(main, inquiryMarker));
+    expect(sectionFrom(source, inquiryMarker)).toBe(
+      sectionFrom(main, inquiryMarker),
+    );
   });
 
   it.skipIf(!hasPhp())(
@@ -238,12 +235,9 @@ describe('mscf user confirmation auto-reply', () => {
         expect(rendered).not.toContain(
           '<a href="https://djmisha.com" target="_blank" rel="noopener" style="display:block;margin:20px 0;border:0;text-decoration:none;">',
         );
-        expect(
-          sectionFrom(rendered, inquiryMarker).replace(
-            '<b>Message:</b><br>\n',
-            '<b>Message:</b> ',
-          ),
-        ).toBe(sectionFrom(mainRendered, inquiryMarker));
+        expect(sectionFrom(rendered, inquiryMarker)).toBe(
+          sectionFrom(mainRendered, inquiryMarker),
+        );
       } finally {
         fs.unlinkSync(mainPath);
       }

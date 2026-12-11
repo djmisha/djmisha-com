@@ -9,7 +9,7 @@ const pagePath = path.join(root, 'dist/services/vinyl-dj-san-diego/index.html');
 const html = fs.readFileSync(pagePath, 'utf8');
 const $ = load(html);
 const canonicalUrl = 'https://djmisha.com/services/vinyl-dj-san-diego/';
-const title = 'Vinyl DJ San Diego | Vinyl Record Only DJ Sets – DJ Misha';
+const title = 'Vinyl DJ San Diego - Vinyl Record Only DJ Sets – DJ Misha';
 const description =
   'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, no laptop. Weddings, parties and events. Check your date.';
 const reviews = JSON.parse(
@@ -21,6 +21,33 @@ function normalizeText(text) {
 }
 
 describe('vinyl DJ service page', () => {
+  it('limits horizontal grids to three columns and enlarges stacked icons', () => {
+    const componentCss = $('link[rel="stylesheet"]')
+      .map((_, link) => $(link).attr('href'))
+      .get()
+      .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'))
+      .map((href) =>
+        fs.readFileSync(path.join(root, 'dist', href.slice(1)), 'utf8'),
+      )
+      .join('');
+
+    expect(componentCss).toMatch(
+      /\.feature-grid--horizontal[^{}]*\.feature-card__header\{[^}]*flex-direction:column/,
+    );
+    expect(componentCss).toMatch(
+      /\.feature-grid--horizontal[^{}]*\.feature-card__icon svg\{[^}]*width:3em;height:3em/,
+    );
+    expect(componentCss).toMatch(
+      /\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,
+    );
+    expect(componentCss).toMatch(
+      /@media \(width<=980px\)\{[^}]*\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/,
+    );
+    expect(componentCss).toMatch(
+      /@media \(width<=736px\)\{[^}]*\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:1fr/,
+    );
+  });
+
   it('renders the required title, description, canonical, Open Graph, and Twitter tags', () => {
     expect($('title').text()).toBe(title);
     expect(title).toHaveLength(57);
@@ -35,7 +62,7 @@ describe('vinyl DJ service page', () => {
     expect($('meta[property="og:url"]').attr('content')).toBe(canonicalUrl);
     expect($('meta[property="og:type"]').attr('content')).toBe('website');
     expect($('meta[property="og:image"]').attr('content')).toBe(
-      'https://djmisha.com/images/05-i-dsccmdj-l.jpg',
+      'https://djmisha.com/images/vinyl-records-page/hero-vinyl.webp',
     );
 
     expect($('meta[name="twitter:card"]').attr('content')).toBe(
@@ -47,11 +74,23 @@ describe('vinyl DJ service page', () => {
     );
   });
 
-  it('uses one H1 and a continuous heading hierarchy', () => {
+  it('uses the landing layout, standard hero, and a continuous heading hierarchy', () => {
+    expect($('body').hasClass('landing')).toBe(true);
+    expect($('#sidebar')).toHaveLength(0);
+    expect($('.hero-section')).toHaveLength(1);
+    expect($('.hero-section').attr('aria-label')).toBe(
+      'DJ Misha performing at a DJ booth with two turntables',
+    );
+    expect($('.hero-section').attr('style')).toContain(
+      '/images/vinyl-records-page/hero-vinyl.webp',
+    );
+    expect($('.hero-headline').text()).toBe(
+      'Real Records. Real Dance Floor. No Laptop.',
+    );
     expect($('h1')).toHaveLength(1);
     expect($('h1').text()).toBe('Vinyl Record DJ in San Diego');
 
-    const headings = $('header.major h1, #content h2, #content h3')
+    const headings = $('main h1, main h2, main h3')
       .toArray()
       .map((heading) => Number(heading.tagName.slice(1)));
     expect(headings[0]).toBe(1);
@@ -61,14 +100,14 @@ describe('vinyl DJ service page', () => {
       ),
     ).toBe(true);
 
-    for (const href of $('#content a[href^="#"]')
+    for (const href of $('main a[href^="#"]')
       .map((_, link) => $(link).attr('href'))
       .get()) {
-      expect($(`#content ${href}`)).toHaveLength(1);
+      expect($(`main ${href}`)).toHaveLength(1);
     }
   });
 
-  it('emits parseable service, breadcrumb, and matching visible FAQ structured data', () => {
+  it('emits parseable service, breadcrumb, and matching accordion FAQ structured data', () => {
     const schemas = JSON.parse($('script[type="application/ld+json"]').html());
     const service = schemas.find((schema) => schema['@type'] === 'Service');
     const breadcrumbs = schemas.find(
@@ -81,73 +120,221 @@ describe('vinyl DJ service page', () => {
     expect(breadcrumbs.itemListElement).toHaveLength(3);
     expect(breadcrumbs.itemListElement[2].item).toBe(canonicalUrl);
     expect(faq.mainEntity).toHaveLength(11);
+    expect($('.faq-section .faq-item')).toHaveLength(11);
 
     for (const { name, acceptedAnswer } of faq.mainEntity) {
-      const question = $('#content h3').filter(
+      const question = $('.faq-question-text').filter(
         (_, heading) =>
           normalizeText($(heading).text()).replace(/\?$/, '') ===
           normalizeText(name).replace(/\?$/, ''),
       );
       expect(question).toHaveLength(1);
       expect(
-        normalizeText(question.next('p').text()).replace(
-          'San Diego DJ services',
-          'DJ services',
-        ),
+        question
+          .closest('.faq-item')
+          .find('.faq-question')
+          .attr('aria-expanded'),
+      ).toBe('false');
+      expect(
+        normalizeText(
+          question.closest('.faq-item').find('.faq-answer').text(),
+        ).replace('San Diego DJ services', 'DJ services'),
       ).toBe(acceptedAnswer.text);
     }
   });
 
-  it('renders the Birthday Party DJ image and caption with matching markup', () => {
-    const image = $('#content .wp-block-image img');
+  it('renders the captioned image beside the Where We Play copy', () => {
+    const section = $('.image-text-split#where-we-play');
+    const image = section.find('img');
 
-    expect(image).toHaveLength(1);
-    expect(image.attr('src')).toBe('/images/05-i-dsccmdj-l.jpg');
-    expect(image.attr('alt')).toBe('Spinning records at a birthday party');
-    expect(image.attr('width')).toBe('800');
-    expect(image.attr('height')).toBe('534');
-    expect(image.attr('style')).toBe('width:358px;height:239px');
-    expect(image.attr('srcset')).toBe(
-      '/images/05-i-dsccmdj-l.jpg 800w, /images/05-i-dsccmdj-l-300x200.jpg 300w, /images/05-i-dsccmdj-l-768x513.jpg 768w',
+    expect(section).toHaveLength(1);
+    expect(image.attr('src')).toBe(
+      '/images/vinyl-records-page/vinyl-dj-turntables-mixer.webp',
     );
-    expect($('#content figcaption').text().trim()).toBe(
-      'Spinning records at a birthday party',
+    expect(image.attr('alt')).toBe(
+      'Two turntables, a mixer and headphones viewed from above',
+    );
+    expect(section.find('figcaption').text()).toBe(
+      'Two turntables and a mixer at a vinyl DJ performance.',
+    );
+    expect(section.find('h2').text()).toBe(
+      'Where We Play: San Diego, Southern California and Destinations',
+    );
+    expect(section.text()).toContain(
+      'DJ Misha is based in San Diego and plays across the county',
+    );
+    expect($('#intro').text()).toContain(
+      'DJ Misha is a San Diego DJ for weddings, parties and corporate events',
+    );
+    expect($('.hero-section').attr('style')).toContain(
+      '/images/vinyl-records-page/hero-vinyl.webp',
+    );
+
+    const meetSection = $('.image-text-split#meet-dj-misha');
+    expect(meetSection.find('img').attr('src')).toBe(
+      '/images/vinyl-records-page/dj-misha-at-turntables.webp',
+    );
+    expect(meetSection.find('img').attr('alt')).toBe(
+      'DJ Misha mixing at two turntables during a vinyl DJ set',
+    );
+    expect(meetSection.find('h2').text()).toBe(
+      'Meet DJ Misha: Vinyl Collector, Dance Music DJ',
+    );
+
+    const vinylOnlySection = $('.image-text-split#vinyl-only');
+    expect(vinylOnlySection.find('img').attr('src')).toBe(
+      '/images/vinyl-records-page/vinyl-record-spinning-on-turntable.webp',
+    );
+    expect(vinylOnlySection.find('img').attr('alt')).toBe(
+      'A vinyl record spinning on a turntable at a party',
+    );
+    expect(vinylOnlySection.find('.image-text-split__text h2').text()).toBe(
+      'What Does It Mean to Be a Vinyl-Only DJ?',
+    );
+
+    expect($('.feature-grid')).toHaveLength(2);
+    expect(
+      $('.feature-grid#why-hire-a-vinyl-dj').hasClass(
+        'feature-grid--horizontal',
+      ),
+    ).toBe(true);
+    expect(
+      $('.feature-grid#events-that-suit').hasClass('feature-grid--horizontal'),
+    ).toBe(true);
+    expect($('.feature-card')).toHaveLength(9);
+    expect($('.feature-card__icon svg')).toHaveLength(9);
+    expect($('.checklist-section')).toHaveLength(2);
+    expect($('.timeline-section .timeline-item')).toHaveLength(4);
+    expect(
+      $('.feature-grid#why-hire-a-vinyl-dj .section-heading__eyebrow').text(),
+    ).toBe('The Vinyl Experience');
+    expect($('.testimonial-slideshow .section-heading__eyebrow').text()).toBe(
+      'From the Dance Floor',
+    );
+    expect(
+      $('.checklist-section#the-music .section-heading__eyebrow').text(),
+    ).toBe('Records Across Generations');
+    expect(
+      $('.checklist-section#what-you-need .section-heading__eyebrow').text(),
+    ).toBe('The Gear Behind the DJ Set');
+    expect(
+      $('.feature-grid#events-that-suit .section-heading__eyebrow').text(),
+    ).toBe('A Fit for the Format');
+    expect($('.timeline-section .section-heading__eyebrow').text()).toBe(
+      'From Consultation to Showtime',
+    );
+    expect($('.faq-section .section-heading__eyebrow').text()).toBe(
+      'Before You Book',
+    );
+    expect($('.cta-banner a[href="/contact/"]').text()).toBe(
+      'Reserve Your Date',
+    );
+    const eventCards = $('#events-that-suit .feature-card');
+    expect(eventCards).toHaveLength(3);
+    expect(eventCards.eq(0).find('h3').text()).toBe('Weddings');
+    expect(eventCards.eq(0).text()).toContain(
+      'high-fidelity sound and a thoughtfully chosen record collection',
+    );
+    expect(
+      eventCards
+        .eq(0)
+        .find('a[href="/services/wedding-dj-in-san-diego/"]')
+        .text(),
+    ).toBe('wedding DJ in San Diego');
+    expect(eventCards.eq(1).find('h3').text()).toBe(
+      'Business and Brand Events',
+    );
+    expect(eventCards.eq(1).text()).toContain(
+      'a distinctive sound of their own',
+    );
+    expect(
+      eventCards
+        .eq(1)
+        .find('a[href="/services/corporate-event-dj-in-san-diego/"]')
+        .text(),
+    ).toBe('corporate event DJ');
+    expect(eventCards.eq(2).find('h3').text()).toBe('Parties and Gatherings');
+    expect(eventCards.eq(2).text()).toContain(
+      'Plus cocktail hours, rooftop parties and brunches.',
+    );
+    expect(
+      eventCards
+        .eq(2)
+        .find('a[href="/services/party-birthday-dj-in-san-diego/"]')
+        .text(),
+    ).toBe('party and birthday DJ');
+    const pageText = $('main').text();
+    expect(pageText).toContain('Real Records. Real Dance Floor. No Laptop.');
+    expect(pageText).toContain(
+      "A vinyl DJ doesn't have an unlimited music library, and that is the point.",
+    );
+    expect(pageText).toContain(
+      'Tell us which of these you love, and DJ Misha will build the night from the records in the collection.',
     );
   });
 
   it('keeps the page free of prohibited copy', () => {
-    expect($('#content video, #content iframe')).toHaveLength(0);
+    expect($('main video, main iframe')).toHaveLength(0);
 
-    const pageText = $('#content').text().toLowerCase();
+    const pageText = $('main').text().toLowerCase();
     expect(pageText).not.toMatch(
       /microphone|\bmic\b|modern|today.?s|current hits/,
     );
   });
 
-  it('renders the two current vinyl service review excerpts', () => {
-    const testimonials = $('#content .home-testi p')
+  it('loads the three selected testimonials dynamically from reviews.json', () => {
+    const selectedIds = ['c83dba55', 'fcb52150', '94fe245a'];
+    const expectedReviews = selectedIds.map((id) =>
+      reviews.reviews.find((review) => review.id === id),
+    );
+    const renderedReviews = $('.testimonial-slideshow .embla__slide')
       .toArray()
-      .map((testimonial) => normalizeText($(testimonial).text()));
+      .map((slide) => ({
+        text: normalizeText($(slide).find('.testimonial-text').text()),
+        author: normalizeText(
+          $(slide).find('.testimonial-author').text(),
+        ).replace(/^—\s*/, ''),
+      }));
 
-    expect(testimonials).toEqual([
-      'His music got everyone on the dance floor, and we were there for hours! It was so much fun! Jennifer. via Google',
-      'Misha was great to work with. We told him the vibe we were looking for and then we played an amazing 4 hour set without any direction needed from us. Had all the people dancing. 10/10 Quinn T. via Google',
-    ]);
+    expect(expectedReviews.every(Boolean)).toBe(true);
+    expect(renderedReviews).toEqual(
+      expectedReviews.map((review) => ({
+        text: normalizeText(review.text),
+        author: review.author,
+      })),
+    );
+  });
+
+  it('keeps the wedding page feature grids on their default vertical layout', () => {
+    const weddingPage = load(
+      fs.readFileSync(
+        path.join(root, 'dist/services/wedding-dj-in-san-diego/index.html'),
+        'utf8',
+      ),
+    );
+    const weddingGrids = weddingPage('.feature-grid');
+
+    expect(weddingGrids).toHaveLength(2);
+    weddingGrids.each((_, grid) => {
+      expect(weddingPage(grid).hasClass('feature-grid--horizontal')).toBe(
+        false,
+      );
+    });
   });
 
   it('preserves spaces around the inline links in the DJ Misha and review copy', () => {
-    const aboutLinksParagraph = $('#content a[href="/about/"]').parent();
+    const aboutLinksParagraph = $('main a[href="/about/"]').parent();
 
     expect(normalizeText(aboutLinksParagraph.text())).toBe(
       "Learn more on About DJ Misha page, read client reviews, and listen to DJ Misha's mixes.",
     );
     expect(
-      normalizeText($('#content a[href^="https://www.google.com"]').text()),
+      normalizeText($('main a[href^="https://www.google.com"]').text()),
     ).toContain(`based on ${reviews.totalReviews} reviews`);
   });
 
   it('links every page-body destination and lists the route in both sitemaps and the footer', () => {
-    const internalLinks = $('#content a[href^="/"]')
+    const internalLinks = $('main a[href^="/"]')
       .map((_, link) => $(link).attr('href'))
       .get()
       .filter((href) => !href.startsWith('#'));

@@ -1,8 +1,8 @@
 ---
 /**
  * FeatureGrid — vertically stacked container for FeatureCard items.
- * Optional eyebrow/heading via SectionHeading. Use `.section--alt` band by
- * passing alt={true}.
+ * Vertical is the default; set `layout="horizontal"` for up to three columns.
+ * Optional eyebrow/heading via SectionHeading; `alt={true}` adds `.section--alt`.
  */
 import SectionHeading from './SectionHeading.astro';
 
@@ -11,12 +11,22 @@ export interface Props {
   heading?: string;
   alt?: boolean;
   id?: string;
+  layout?: 'vertical' | 'horizontal';
 }
 
-const { eyebrow, heading, alt = false, id } = Astro.props;
+const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
 ---
 
-<section id={id} class:list={['feature-grid', { 'section--alt': alt }]}>
+<section
+  id={id}
+  class:list={[
+    'feature-grid',
+    {
+      'section--alt': alt,
+      'feature-grid--horizontal': layout === 'horizontal',
+    },
+  ]}
+>
   <div class="feature-grid__inner">
     {heading && <SectionHeading eyebrow={eyebrow} title={heading} />}
     {
@@ -42,6 +52,10 @@ const { eyebrow, heading, alt = false, id } = Astro.props;
     margin: 0 auto;
   }
 
+  .feature-grid--horizontal .feature-grid__inner {
+    max-width: 78em;
+  }
+
   .feature-grid__intro {
     max-width: var(--section-text-measure);
     margin: 0 auto var(--section-heading-gap, 2.5rem);
@@ -61,5 +75,37 @@ const { eyebrow, heading, alt = false, id } = Astro.props;
     display: grid;
     grid-template-columns: 1fr;
     gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .feature-grid--horizontal .feature-grid__items {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @media (max-width: 980px) {
+    .feature-grid--horizontal .feature-grid__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 736px) {
+    .feature-grid--horizontal .feature-grid__items {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .feature-grid--horizontal
+    .feature-grid__items
+    :global(.feature-card__header) {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    text-align: center;
+  }
+
+  .feature-grid--horizontal
+    .feature-grid__items
+    :global(.feature-card__icon svg) {
+    width: 3em;
+    height: 3em;
   }
 </style>
