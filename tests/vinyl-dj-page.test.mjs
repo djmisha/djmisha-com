@@ -21,7 +21,7 @@ function normalizeText(text) {
 }
 
 describe('vinyl DJ service page', () => {
-  it('stacks and enlarges icons within the horizontal feature cards', () => {
+  it('limits horizontal grids to three columns and enlarges stacked icons', () => {
     const componentCss = $('link[rel="stylesheet"]')
       .map((_, link) => $(link).attr('href'))
       .get()
@@ -36,6 +36,9 @@ describe('vinyl DJ service page', () => {
     );
     expect(componentCss).toMatch(
       /\.feature-grid--horizontal[^{}]*\.feature-card__icon svg\{[^}]*width:3em;height:3em/,
+    );
+    expect(componentCss).toMatch(
+      /\.feature-grid--horizontal[^{}]*\.feature-grid__items[^{}]*\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,18rem\),1fr\)\);max-width:70rem;margin-inline:auto/,
     );
   });
 

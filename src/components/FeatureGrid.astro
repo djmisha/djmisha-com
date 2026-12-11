@@ -1,7 +1,7 @@
 ---
 /**
  * FeatureGrid — vertically stacked container for FeatureCard items.
- * Vertical is the default; set `layout="horizontal"` for responsive columns.
+ * Vertical is the default; set `layout="horizontal"` for up to three columns.
  * Optional eyebrow/heading via SectionHeading; `alt={true}` adds `.section--alt`.
  */
 import SectionHeading from './SectionHeading.astro';
@@ -75,6 +75,8 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
 
   .feature-grid--horizontal .feature-grid__items {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    max-width: 70rem;
+    margin-inline: auto;
   }
 
   .feature-grid--horizontal
