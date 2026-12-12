@@ -9,7 +9,7 @@ const pagePath = path.join(root, 'dist/services/vinyl-dj-san-diego/index.html');
 const html = fs.readFileSync(pagePath, 'utf8');
 const $ = load(html);
 const canonicalUrl = 'https://djmisha.com/services/vinyl-dj-san-diego/';
-const title = 'Vinyl DJ San Diego: Vinyl Record Only DJ Sets by DJ Misha';
+const title = 'Vinyl DJ San Diego - Vinyl Record Only DJ Sets by DJ Misha';
 const description =
   'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, mixed live by hand. Weddings, parties and events. Check your date.';
 const reviews = JSON.parse(
@@ -50,7 +50,7 @@ describe('vinyl DJ service page', () => {
 
   it('renders the required title, description, canonical, Open Graph, and Twitter tags', () => {
     expect($('title').text()).toBe(title);
-    expect(title).toHaveLength(57);
+    expect(title).toHaveLength(58);
     expect($('meta[name="description"]').attr('content')).toBe(description);
     expect(description).toHaveLength(155);
     expect($('link[rel="canonical"]').attr('href')).toBe(canonicalUrl);
