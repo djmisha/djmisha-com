@@ -3,7 +3,7 @@ import PageLayout from '../../../layouts/PageLayout.astro';
 import Icon from '../../../components/Icon.astro';
 import { buildJsonLd } from '../../../data/schema';
 const desc =
-  'Hire DJ Misha, a top destination wedding DJ for luxury events worldwide. Offering expert DJ & live sax services for a curated, unforgettable musical experience. Book now.';
+  'Destination wedding DJ in the United States and worldwide. DJ Misha brings live DJ sets and DJ and saxophone performances to any celebration.';
 const jsonLd = buildJsonLd(
   {
     '@context': 'http://schema.org/',
@@ -18,10 +18,10 @@ const jsonLd = buildJsonLd(
     mainEntity: [
       {
         '@type': 'Question',
-        name: 'Do you travel anywhere in the world? ',
+        name: 'Do you travel anywhere in the world?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Yes! While we have extensive experience throughout the US, Mexico, and the Caribbean, and we are available for celebrations worldwide. Let us know where you're headed, and we'll start a conversation.",
+          text: 'Yes. DJ Misha has performed in Hawaii, Montana, Mexico and the Caribbean and is available for celebrations worldwide. Tell him where you are headed and he will start the conversation.',
         },
       },
       {
@@ -29,23 +29,23 @@ const jsonLd = buildJsonLd(
         name: 'How does the planning process work from a distance?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Our process is designed to make planning feel easy and effortless for you. We use video calls, shared planning documents, and constant communication to ensure we are perfectly aligned on your vision, timeline, and musical preferences. It's a collaborative and stress-free experience.",
+          text: 'DJ Misha has a clear process that makes planning easy from a distance. Video calls, shared planning documents and regular communication keep him aligned with your vision, timeline and musical preferences. It is a collaborative and stress-free experience.',
         },
       },
       {
         '@type': 'Question',
-        name: 'Who is responsible for booking flights and hotels? ',
+        name: 'Who is responsible for booking flights and hotels?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'We can handle booking our own travel to ensure it aligns with our technical and travel needs, with the costs billed to you. Alternatively, if you have a wedding planner or are using hotel blocks, we can coordinate directly with them. We are flexible to what works best.',
+          text: 'DJ Misha can book his own travel so it aligns with his technical and travel needs, with the costs billed to you. If you have a wedding planner or are using hotel blocks, he can coordinate with them directly. He is flexible about what works best.',
         },
       },
       {
         '@type': 'Question',
-        name: 'What happens if your flight is delayed or canceled? ',
+        name: 'What happens if your flight is delayed or canceled?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'This is exactly why we require a 2-night stay. By arriving at the destination a full day before the event, we build a critical buffer to mitigate nearly all travel risks, ensuring we are on-site and ready for your big day.',
+          text: 'This is why DJ Misha requires a two-night stay. Arriving a full day before the event builds a buffer against travel delays and ensures he is on site and ready for your big day.',
         },
       },
       {
@@ -53,7 +53,7 @@ const jsonLd = buildJsonLd(
         name: 'Can you provide references?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes! We can give you direct access to some of our satisfied clients so you can get answers first hand. Additionally be sure to check out our reviews page for more information and satisfied customers.',
+          text: 'Yes. DJ Misha can connect you with past clients so you can hear about their experience firsthand. You can also read more on the reviews page.',
         },
       },
       {
@@ -61,7 +61,7 @@ const jsonLd = buildJsonLd(
         name: 'Do you have business liability insurance?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes, we are fully insured. We can provide a certificate of insurance to your venue upon request, giving you and your entire vendor team peace of mind.',
+          text: 'Yes, DJ Misha is fully insured. He can provide a certificate of insurance to your venue on request, giving you and your vendor team peace of mind.',
         },
       },
     ],
@@ -70,15 +70,15 @@ const jsonLd = buildJsonLd(
 ---
 
 <PageLayout
-  title="Destination Wedding DJ for Luxury Events - DJ Misha"
+  title="Destination Wedding DJ in the US and Worldwide - DJ Misha"
   heading="Destination Wedding DJ"
   description={desc}
   canonicalUrl="https://djmisha.com/services/destination-wedding-dj/"
-  ogTitle="Destination Wedding DJ for Luxury Events - DJ Misha"
+  ogTitle="Destination Wedding DJ in the US and Worldwide - DJ Misha"
   ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
   ogUrl="https://djmisha.com/services/destination-wedding-dj/"
   ogType="website"
-  twitterTitle="Destination Wedding DJ for Luxury Events - DJ Misha"
+  twitterTitle="Destination Wedding DJ in the US and Worldwide - DJ Misha"
   twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
   jsonLd={jsonLd}
 >
@@ -87,10 +87,10 @@ const jsonLd = buildJsonLd(
   </h2>
 
   <p>
-    Your celebration deserves an unforgettable soundtrack, no matter where you
-    are in the world. Bring the energy, professionalism, and personalized
-    musical experience of DJ Misha to your destination wedding for a party that
-    you and your guests will remember for a lifetime.
+    Your celebration deserves a soundtrack that fits the setting, wherever in
+    the world it takes place. DJ Misha brings the same energy and personalized
+    music to a destination wedding that he brings to every event, so you and
+    your guests get a party worth the trip.
   </p>
 
   <nav aria-label="On this page">
@@ -104,9 +104,7 @@ const jsonLd = buildJsonLd(
         >
       </li>
       <li>
-        <a href="#Our-Seamless-Planning-Journey"
-          >Our Seamless Planning Journey</a
-        >
+        <a href="#planning-journey">How Planning Works</a>
       </li>
       <li>
         <a href="#Featured-Destination-Wedding-Client-Testimonials"
@@ -125,30 +123,31 @@ const jsonLd = buildJsonLd(
     </ul>
   </nav>
 
-  <h3 class="wp-block-heading" id="meet-dj-misha">Meet DJ Misha</h3>
+  <h2 class="wp-block-heading" id="meet-dj-misha">Meet DJ Misha</h2>
 
   <div class="wp-block-image">
     <figure class="alignright size-large">
-      <img decoding="async" src="/images/expert.png" alt="" />
+      <img
+        decoding="async"
+        src="/images/expert.png"
+        alt="DJ Misha mixing a record on a turntable"
+      />
     </figure>
   </div>
 
   <p>
-    Hello! I&#8217;m DJ Misha, a top rated professional DJ with a passion for
-    creating unforgettable atmospheres through music. <br /><br />For me, a
-    wedding isn&#8217;t just another event — it&#8217;s the pinnacle of a
-    couple&#8217;s story, and the music needs to reflect that. My philosophy is
-    simple: listen carefully, plan mindfully, and perform with energy and
-    precision.
+    DJ Misha is a professional DJ with a passion for building atmosphere through
+    music. <br /><br />For him, a wedding is the pinnacle of a couple&#8217;s
+    story, and the music has to reflect that. His approach is simple: listen
+    carefully, plan mindfully, and perform with energy and precision.
   </p>
 
   <p>
-    Combining my love for music with a passion for delivering curated
-    experiences has led me to some of the most beautiful wedding destinations
-    imaginable. <br /><br />I believe that no matter the location, your music
-    should feel personal, authentic, and completely &#8220;you.&#8221; I&#8217;m
-    dedicated to being more than just your DJ; I&#8217;m your partner in
-    creating the perfect vibe for your celebration.
+    That love of music, paired with a focus on well-chosen DJ sets, has taken
+    him to weddings in Hawaii and Montana and to destinations around the world. <br
+    /><br />He believes that, no matter the location, your music should feel
+    personal, authentic and completely your own. He works as a partner in
+    shaping the sound of your celebration.
   </p>
 
   <h2 class="wp-block-heading" id="Why-You-Need-a-Destination-Wedding-DJ">
@@ -156,64 +155,60 @@ const jsonLd = buildJsonLd(
   </h2>
 
   <p>
-    You&#8217;re planning an epic wedding in a <a
-      href="https://www.flatheadlakelodge.com/"
-      target="_blank"
-      rel="noopener"
-      title="">breathtaking location</a
-    >. The venue is set, the views are stunning, but what about the music? In
-    many exotic or remote destinations, finding top-tier, professional DJ talent
-    that understands your specific style can be a challenge. <br /><br />You
-    shouldn&#8217;t have to compromise on the most memorable party of your life.
+    You are planning a wedding in a{' '}
+    <a href="https://www.flatheadlakelodge.com/" target="_blank" rel="noopener"
+      >breathtaking location</a
+    >. The venue is set and the views are stunning, but what about the music? In
+    many remote destinations, finding a professional DJ who understands your
+    style can be a challenge. <br /><br />You should have a DJ who can deliver
+    the party you are picturing.
   </p>
 
   <p>
-    Hiring a destination wedding DJ means you are not leaving your celebration
-    to chance. <br /><br />You are investing in a proven professional who can
-    deliver the exact atmosphere you envision, ensuring the music is as
-    spectacular as the setting.
+    Hiring a destination wedding DJ puts your celebration in experienced hands.
+    <br /><br />You are investing in a professional who can deliver the
+    atmosphere you envision, with music that matches the setting.
   </p>
 
-  <h2 class="wp-block-heading" id="Our-Seamless-Planning-Journey">
-    <strong>Our Seamless Planning Journey</strong>
+  <h2 class="wp-block-heading" id="planning-journey">
+    <strong>How Planning Works</strong>
   </h2>
 
   <p>
-    Planning a wedding from afar can be stressful, but your entertainment
-    experience won&#8217;t be. We've perfected a seamless process to make
-    planning your music easy, collaborative, and fun.
+    Planning a wedding from afar takes care, and the music should not add to the
+    load. DJ Misha follows a clear process that makes planning your music easy
+    and collaborative.
   </p>
 
   <ul class="wp-block-list">
     <li>
-      <strong>Step 1: Consultation &amp; Vision:</strong> We start with a video call
-      to get to know you, your musical tastes, and the vision you have for your wedding
+      <strong>Step 1: Consultation and Vision:</strong> The process starts with a
+      video call to learn your musical tastes and the vision you have for your wedding
       day.
     </li>
     <li>
-      <strong>Step 2: Secure Your Date:</strong> We make it official with a simple
-      contract and deposit process, locking in DJ Misha for your celebration.
+      <strong>Step 2: Secure Your Date:</strong> A simple contract and deposit make
+      it official and lock in DJ Misha for your celebration.
     </li>
     <li>
       <strong>Step 3: The Music Deep Dive:</strong> Using an online music service,
-      you can build your perfect playlist, note your must-plays, and map out the soundtrack
-      for every key moment.
+      you build your playlist, note your must-plays, and map out the soundtrack for
+      every key moment.
     </li>
     <li>
-      <strong>Step 4: Flawless Logistics:</strong> We handle our travel arrangements
-      and coordinate directly with your wedding planner and venue. We provide them
-      with a detailed technical rider to ensure all sound and equipment needs are
-      flawlessly executed by local vendors.
+      <strong>Step 4: Travel and Logistics:</strong> DJ Misha handles his own travel
+      arrangements and coordinates directly with your wedding planner and venue. He
+      provides a detailed technical rider so local vendors deliver all sound and equipment
+      needs as specified.
     </li>
     <li>
       <strong>Step 5: The Final Sync:</strong> About a month before your wedding,
-      we have a final planning call to walk through the entire timeline and musical
-      flow, ensuring every detail is perfect.
+      DJ Misha holds a final planning call to walk through the entire timeline and
+      musical flow and confirm every detail.
     </li>
     <li>
-      <strong>Step 6: Showtime:</strong> We arrive at your destination with plenty
-      of time to ensure every detail, set up, and deliver the unforgettable musical
-      experience you&#8217;ve been dreaming of.
+      <strong>Step 6: Showtime:</strong> DJ Misha arrives at your destination with
+      time to set up and deliver the DJ set you have been planning.
     </li>
   </ul>
 
@@ -315,9 +310,8 @@ const jsonLd = buildJsonLd(
   </h2>
 
   <p class="has-text-align-left">
-    We&#8217;ve had the honor of performing at stunning locations across the
-    globe. See how we&#8217;ve helped other couples bring their musical vision
-    to life.
+    DJ Misha has performed at stunning locations across the globe. Here is how
+    he has helped other couples bring their musical vision to life.
   </p>
 
   <p class="has-text-align-center">
@@ -374,20 +368,17 @@ const jsonLd = buildJsonLd(
   </p>
 
   <h2 class="wp-block-heading" id="dj-sax">
-    <strong>Elevate the Vibe: The DJ &amp; Saxophone Duo</strong>
+    <strong>The DJ + Saxophone Duo</strong>
   </h2>
 
   <p>
-    Looking for that &#8220;wow&#8221; factor? The dynamic pairing of a skilled
-    DJ with a live saxophonist is a guaranteed way to create an electric
-    atmosphere. As one of the original pioneers of the <a
-      href="/dj-saxophone/"
-      title="DJ and Saxophone">DJ and sax</a
-    > duo, we have perfected this fusion of live energy and flawless mixing. <br
-    /><br />It&#8217;s a sophisticated, high-energy experience that consistently
-    captivates guests and never disappoints. Whether you envision our acclaimed
-    duo or a standout solo DJ performance, we have the talent and experience to
-    elevate your event.
+    The pairing of a skilled DJ with a live saxophonist brings a striking energy
+    to a wedding. DJ Misha has long performed the{' '}
+    <a href="/dj-saxophone/" title="DJ and Saxophone">DJ and saxophone</a> duo, blending
+    live saxophone with his DJ sets. <br /><br />It is a high-energy experience
+    that keeps guests on the dance floor. You can choose the duo or a solo DJ
+    performance, and DJ Misha brings the talent and experience to match your
+    celebration.
   </p>
 
   <h2 class="wp-block-heading" id="How-to-Budget-for-Destination-Music">
@@ -432,8 +423,8 @@ const jsonLd = buildJsonLd(
     </li>
     <li>
       <em
-        >Estimated Travel Costs: Typically range from $2,000 &#8211; $2,500 for
-        two artists, but can vary based on the destination and time of year.</em
+        >Estimated Travel Costs: Typically range from $2,000 to $2,500 for two
+        artists, but can vary based on the destination and time of year.</em
       >
     </li>
   </ul>
@@ -441,8 +432,8 @@ const jsonLd = buildJsonLd(
   <p>
     <strong>3. Local Sound &amp; Equipment Rentals:</strong> To perform, the artists
     require a professional sound system, DJ equipment, and potentially lighting with
-    delivery and setup. We handle all the technical planning for you, providing a
-    detailed rider to a local production company. You simply cover the rental cost.
+    delivery and setup. DJ Misha handles all the technical planning, providing a detailed
+    rider to a local production company. You simply cover the rental cost.
   </p>
 
   <ul class="wp-block-list">
@@ -462,17 +453,15 @@ const jsonLd = buildJsonLd(
   </p>
 
   <h2 class="wp-block-heading" id="tech-standard">
-    <strong>Our Technical Standard of Excellence</strong>
+    <strong>The Technical Standard</strong>
   </h2>
 
   <p>
-    Amazing music deserves amazing sound. We are committed to ensuring the audio
-    quality at your event is crystal-clear, rich, and immersive. We don't leave
-    this to chance. <br /><br />By providing a detailed technical rider to our
-    trusted local partners, we specify the exact professional-grade speakers,
-    subwoofers, and DJ equipment required for a flawless production. <br /><br
-    />This guarantees that from the ceremony vows to the final dance track, the
-    sound is nothing short of perfect.
+    Great music deserves great sound. DJ Misha makes sure the audio at your
+    event is clear and full. <br /><br />He sends trusted local partners a
+    detailed technical rider that lists the speakers, subwoofers and DJ
+    equipment the event needs. <br /><br />From the ceremony vows to the final
+    dance track, the sound is set up to carry the room.
   </p>
 
   <h2 class="wp-block-heading" id="Frequently-Asked-Questions">
@@ -484,9 +473,9 @@ const jsonLd = buildJsonLd(
   </h3>
 
   <p>
-    Yes! While we have extensive experience throughout the US, Mexico, and the
-    Caribbean, and we are available for celebrations worldwide. Let us know
-    where you&#8217;re headed, and we&#8217;ll start a conversation.
+    Yes. DJ Misha has performed in Hawaii, Montana, Mexico and the Caribbean and
+    is available for celebrations worldwide. Tell him where you are headed and
+    he will start the conversation.
   </p>
 
   <h3 class="wp-block-heading">
@@ -494,10 +483,10 @@ const jsonLd = buildJsonLd(
   </h3>
 
   <p>
-    Our process is designed to make planning feel easy and effortless for you.
-    We use video calls, shared planning documents, and constant communication to
-    ensure we are perfectly aligned on your vision, timeline, and musical
-    preferences. It&#8217;s a collaborative and stress-free experience.
+    DJ Misha has a clear process that makes planning easy from a distance. Video
+    calls, shared planning documents and regular communication keep him aligned
+    with your vision, timeline and musical preferences. It is a collaborative
+    and stress-free experience.
   </p>
 
   <h3 class="wp-block-heading">
@@ -505,10 +494,10 @@ const jsonLd = buildJsonLd(
   </h3>
 
   <p>
-    We can handle booking our own travel to ensure it aligns with our technical
-    and travel needs, with the costs billed to you. Alternatively, if you have a
-    wedding planner or are using hotel blocks, we can coordinate directly with
-    them. We are flexible to what works best.
+    DJ Misha can book his own travel so it aligns with his technical and travel
+    needs, with the costs billed to you. If you have a wedding planner or are
+    using hotel blocks, he can coordinate with them directly. He is flexible
+    about what works best.
   </p>
 
   <h3 class="wp-block-heading">
@@ -516,18 +505,16 @@ const jsonLd = buildJsonLd(
   </h3>
 
   <p>
-    This is exactly why we require a 2-night stay. By arriving at the
-    destination a full day before the event, we build a critical buffer to
-    mitigate nearly all travel risks, ensuring we are on-site and ready for your
-    big day.
+    This is why DJ Misha requires a two-night stay. Arriving a full day before
+    the event builds a buffer against travel delays and ensures he is on site
+    and ready for your big day.
   </p>
 
   <h3 class="wp-block-heading"><strong>Can you provide references?</strong></h3>
 
   <p>
-    Yes! We can give you direct access to some of our satisfied clients so you
-    can get answers first hand. Additionally be sure to check out our reviews
-    page for more information and satisfied customers.
+    Yes. DJ Misha can connect you with past clients so you can hear about their
+    experience firsthand. You can also read more on the reviews page.
   </p>
 
   <h3 class="wp-block-heading">
@@ -535,18 +522,17 @@ const jsonLd = buildJsonLd(
   </h3>
 
   <p>
-    Yes, we are fully insured. We can provide a certificate of insurance to your
-    venue upon request, giving you and your entire vendor team peace of mind.
+    Yes, DJ Misha is fully insured. He can provide a certificate of insurance to
+    your venue on request, giving you and your vendor team peace of mind.
   </p>
 
   <h2 class="wp-block-heading" id="contact">
-    Ready to Create Your Unforgettable Soundtrack?
+    Ready to Plan Your Destination Soundtrack?
   </h2>
 
   <p>
-    Your wedding is a once-in-a-lifetime event. Let&#8217;s work together to
-    make the music as breathtaking as the destination. Reach out today to check
-    availability and start planning the party of your dreams.
+    Your wedding deserves music that matches the destination. Reach out today to
+    check availability and start planning the music for your celebration.
   </p>
 
   <p>
