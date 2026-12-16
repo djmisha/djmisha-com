@@ -1,4 +1,5 @@
 ---
+import SectionHeading from './SectionHeading.astro';
 import { GOOGLE_REVIEW_URL } from '../data/config';
 import reviewsData from '../data/reviews.json';
 import {
@@ -7,7 +8,21 @@ import {
   formatReviewDate,
 } from '../lib/reviews-helpers.mjs';
 
-export interface Props {}
+export interface Props {
+  eyebrow?: string;
+  headline?: string;
+  desktopCardCount?: number;
+}
+
+const {
+  eyebrow,
+  headline = 'Top Rated DJ Services',
+  desktopCardCount = 6,
+} = Astro.props;
+
+if (!Number.isInteger(desktopCardCount) || desktopCardCount < 1) {
+  throw new RangeError('desktopCardCount must be a positive integer');
+}
 
 const eligibleReviewIds = [
   '4f8d5396',
@@ -57,17 +72,29 @@ for (let i = initialReviews.length - 1; i > 0; i -= 1) {
   ];
 }
 const initialSelected = new Set(
-  initialReviews.slice(0, 6).map((review) => review.id),
+  initialReviews.slice(0, desktopCardCount).map((review) => review.id),
 );
 const initialMobileSelected = new Set(
-  initialReviews.slice(0, 3).map((review) => review.id),
+  initialReviews
+    .slice(0, Math.min(3, desktopCardCount))
+    .map((review) => review.id),
 );
 ---
 
-<section id="six" class="homepage-testimonials wrapper style1 special fade">
+<section
+  id="six"
+  class="homepage-testimonials wrapper style1 special fade"
+  data-desktop-card-count={desktopCardCount}
+>
   <div class="container">
     <header class="homepage-testimonials__header">
-      <h2>Top Rated DJ Services</h2>
+      {
+        eyebrow ? (
+          <SectionHeading eyebrow={eyebrow} title={headline} />
+        ) : (
+          <h2>{headline}</h2>
+        )
+      }
       <p class="homepage-testimonials__rating">
         <a
           class="ratings"
@@ -275,17 +302,25 @@ const initialMobileSelected = new Set(
   document.documentElement.classList.add('homepage-reviews-js');
 
   (function () {
-    var candidates = Array.prototype.slice.call(
-      document.querySelectorAll('.homepage-review-candidate'),
+    var section = document.querySelector('.homepage-testimonials');
+    if (!section) {
+      throw new Error('Homepage testimonials section was not found');
+    }
+    var selectedCardCount = Math.min(
+      Number(section.getAttribute('data-desktop-card-count')) || 6,
+      section.querySelectorAll('.homepage-review-candidate').length,
     );
-    if (candidates.length > 6) {
+    var candidates = Array.prototype.slice.call(
+      section.querySelectorAll('.homepage-review-candidate'),
+    );
+    if (candidates.length > selectedCardCount) {
       for (var i = candidates.length - 1; i > 0; i -= 1) {
         var j = Math.floor(Math.random() * (i + 1));
         var temporary = candidates[i];
         candidates[i] = candidates[j];
         candidates[j] = temporary;
       }
-      applySelection(candidates.slice(0, 6));
+      applySelection(candidates.slice(0, selectedCardCount));
     } else {
       candidates.forEach(function (card) {
         card.classList.add('homepage-review-selected');
@@ -300,27 +335,32 @@ const initialMobileSelected = new Set(
       selectedCards.forEach(function (card) {
         card.classList.add('homepage-review-selected');
       });
-      selectedCards.slice(0, 3).forEach(function (card) {
-        card.classList.add('homepage-review-mobile-first');
-      });
+      selectedCards
+        .slice(0, Math.min(3, selectedCardCount))
+        .forEach(function (card) {
+          card.classList.add('homepage-review-mobile-first');
+        });
     }
 
     var cards = Array.prototype.slice.call(
-      document.querySelectorAll('.homepage-review-selected'),
+      section.querySelectorAll('.homepage-review-selected'),
     );
     var scheduled = false;
 
-    var rotateButton = document.querySelector('.homepage-review-rotate');
+    var rotateButton = section.querySelector('.homepage-review-rotate');
     var visibleSelectionOffset = 0;
 
     if (rotateButton) {
       rotateButton.addEventListener('click', function () {
-        if (candidates.length <= 6) return;
+        if (candidates.length <= selectedCardCount) return;
 
         visibleSelectionOffset =
-          (visibleSelectionOffset + 6) % candidates.length;
+          (visibleSelectionOffset + selectedCardCount) % candidates.length;
         var shuffled = candidates.slice();
-        if (visibleSelectionOffset === 0 && shuffled.length > 6) {
+        if (
+          visibleSelectionOffset === 0 &&
+          shuffled.length > selectedCardCount
+        ) {
           for (var i = shuffled.length - 1; i > 0; i -= 1) {
             var j = Math.floor(Math.random() * (i + 1));
             var temporary = shuffled[i];
@@ -330,11 +370,11 @@ const initialMobileSelected = new Set(
         }
         var selectedCards = shuffled.slice(
           visibleSelectionOffset,
-          visibleSelectionOffset + 6,
+          visibleSelectionOffset + selectedCardCount,
         );
-        if (selectedCards.length < 6) {
+        if (selectedCards.length < selectedCardCount) {
           selectedCards = selectedCards.concat(
-            shuffled.slice(0, 6 - selectedCards.length),
+            shuffled.slice(0, selectedCardCount - selectedCards.length),
           );
         }
 
@@ -395,7 +435,7 @@ const initialMobileSelected = new Set(
 
     window.addEventListener('resize', scheduleOverflow);
     if (window.ResizeObserver) {
-      var grid = document.querySelector('.homepage-reviews-grid');
+      var grid = section.querySelector('.homepage-reviews-grid');
       if (grid) new ResizeObserver(scheduleOverflow).observe(grid);
     }
     if (document.fonts && document.fonts.ready) {

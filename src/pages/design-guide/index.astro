@@ -7,6 +7,7 @@ import CenteredTextBlock from '../../components/CenteredTextBlock.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
 import TestimonialSlideshow from '../../components/TestimonialSlideshow.astro';
+import HomepageTestimonials from '../../components/HomepageTestimonials.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import FeatureGrid from '../../components/FeatureGrid.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
@@ -352,6 +353,12 @@ const navLinks = [
     reviewIds={reviewIds}
     eyebrow="Kind words"
     heading="What Clients Say"
+  />
+
+  <HomepageTestimonials
+    eyebrow="Kind words"
+    headline="What Clients Say"
+    desktopCardCount={3}
   />
 
   <CtaBanner href="/contact/" buttonLabel="Book Your Date">
