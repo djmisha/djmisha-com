@@ -205,8 +205,16 @@ describe('vinyl DJ service page', () => {
     expect(
       $('.feature-grid#why-hire-a-vinyl-dj .section-heading__eyebrow').text(),
     ).toBe('The Vinyl Experience');
-    expect($('.testimonial-slideshow .section-heading__eyebrow').text()).toBe(
-      'From the Dance Floor',
+    expect($('.homepage-testimonials')).toHaveLength(1);
+    expect($('.testimonial-slideshow')).toHaveLength(0);
+    expect($('.homepage-testimonials').attr('data-desktop-card-count')).toBe(
+      '3',
+    );
+    expect($('.homepage-testimonials .section-heading__eyebrow').text()).toBe(
+      'Kind words',
+    );
+    expect($('.homepage-testimonials .section-heading__title').text()).toBe(
+      'What Clients Say',
     );
     expect(
       $('.checklist-section#the-music .section-heading__eyebrow').text(),
@@ -262,7 +270,9 @@ describe('vinyl DJ service page', () => {
     ).toBe('party and birthday DJ');
     const pageText = $('main').text();
     expect(pageText).toContain('Every Song, Played by Hand.');
-    expect(pageText).toContain('A vinyl DJ works from a collection with edges.');
+    expect(pageText).toContain(
+      'A vinyl DJ works from a collection with edges.',
+    );
     expect(pageText).toContain(
       'Tell DJ Misha which of these you love, and he will build the night from the records he brings.',
     );
@@ -277,26 +287,27 @@ describe('vinyl DJ service page', () => {
     );
   });
 
-  it('loads the three selected testimonials dynamically from reviews.json', () => {
-    const selectedIds = ['c83dba55', 'fcb52150', '94fe245a'];
-    const expectedReviews = selectedIds.map((id) =>
-      reviews.reviews.find((review) => review.id === id),
-    );
-    const renderedReviews = $('.testimonial-slideshow .embla__slide')
-      .toArray()
-      .map((slide) => ({
-        text: normalizeText($(slide).find('.testimonial-text').text()),
-        author: normalizeText(
-          $(slide).find('.testimonial-author').text(),
-        ).replace(/^—\s*/, ''),
-      }));
+  it('uses the same three dynamic homepage testimonials from reviews.json', () => {
+    const selectedCards = $('.homepage-review-selected');
+    expect(selectedCards).toHaveLength(3);
 
-    expect(expectedReviews.every(Boolean)).toBe(true);
-    expect(renderedReviews).toEqual(
-      expectedReviews.map((review) => ({
-        text: normalizeText(review.text),
-        author: review.author,
-      })),
+    const renderedReviews = selectedCards.toArray().map((card) => ({
+      id: $(card).attr('data-review-id'),
+      text: normalizeText($(card).find('.homepage-review-text').text()),
+      author: normalizeText($(card).find('.homepage-review-author').text()),
+    }));
+
+    expect(new Set(renderedReviews.map((review) => review.id)).size).toBe(3);
+    renderedReviews.forEach((rendered) => {
+      const review = reviews.reviews.find((item) => item.id === rendered.id);
+      expect(review).toBeTruthy();
+      expect(rendered.author).toBe(review.author);
+      expect(rendered.text).toBe(normalizeText(review.text));
+      expect(review.text.trim().length).toBeGreaterThan(300);
+    });
+    expect($('.homepage-review-rotate')).toHaveLength(1);
+    expect($('.homepage-testimonials__rating a').text()).toContain(
+      `from ${reviews.totalReviews} Google reviews`,
     );
   });
 

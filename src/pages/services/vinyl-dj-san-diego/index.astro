@@ -11,7 +11,7 @@ import ImageTextSplit from '../../../components/ImageTextSplit.astro';
 import LandingLayout from '../../../layouts/LandingLayout.astro';
 import SectionNav from '../../../components/SectionNav.astro';
 import ChecklistSection from '../../../components/ChecklistSection.astro';
-import TestimonialSlideshow from '../../../components/TestimonialSlideshow.astro';
+import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
 import TimelineItem from '../../../components/TimelineItem.astro';
 import TimelineSection from '../../../components/TimelineSection.astro';
 import { buildJsonLd } from '../../../data/schema';
@@ -23,7 +23,6 @@ const description =
   'Hire DJ Misha for a vinyl record only DJ set in San Diego. Two turntables, real records, mixed live by hand. Weddings, parties and events. Check your date.';
 const canonicalUrl = `${SITE_URL}/services/vinyl-dj-san-diego/`;
 const ogImage = `${SITE_URL}/images/vinyl-records-page/hero-vinyl.webp`;
-const reviewIds = ['c83dba55', 'fcb52150', '94fe245a'];
 
 const faqItems = [
   {
@@ -242,10 +241,10 @@ const navLinks = [
     </FeatureCard>
   </FeatureGrid>
 
-  <TestimonialSlideshow
-    reviewIds={reviewIds}
-    eyebrow="From the Dance Floor"
-    heading="What Clients Say"
+  <HomepageTestimonials
+    eyebrow="Kind words"
+    headline="What Clients Say"
+    desktopCardCount={3}
   />
 
   <ImageTextSplit
