@@ -7,6 +7,11 @@ import { load } from 'cheerio';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8');
 const $ = load(html);
+const designGuideHtml = fs.readFileSync(
+  path.join(root, 'dist/design-guide/index.html'),
+  'utf8',
+);
+const designGuide = load(designGuideHtml);
 const reviewsData = JSON.parse(
   fs.readFileSync(path.join(root, 'src/data/reviews.json'), 'utf8'),
 );
@@ -40,6 +45,36 @@ describe('homepage testimonial row', () => {
       );
       expect($(card).find('.homepage-review-text').text()).toBe(review.text);
     });
+  });
+
+  it('keeps the homepage defaults and renders a three-card design-guide example', () => {
+    const homepageTestimonials = $('.homepage-testimonials');
+    expect(homepageTestimonials.attr('data-desktop-card-count')).toBe('6');
+    expect(
+      homepageTestimonials.find('.homepage-testimonials__header h2').text(),
+    ).toBe('Top Rated DJ Services');
+
+    const guideTestimonials = designGuide('.homepage-testimonials');
+    expect(guideTestimonials).toHaveLength(1);
+    expect(guideTestimonials.attr('data-desktop-card-count')).toBe('3');
+    expect(guideTestimonials.find('.section-heading__eyebrow').text()).toBe(
+      'Kind words',
+    );
+    expect(guideTestimonials.find('.section-heading__title').text()).toBe(
+      'What Clients Say',
+    );
+    expect(guideTestimonials.find('.homepage-review-selected')).toHaveLength(3);
+    expect(
+      guideTestimonials.find('.homepage-review-mobile-first'),
+    ).toHaveLength(3);
+    expect(guideTestimonials.find('.homepage-review-rotate')).toHaveLength(1);
+    const guideRating = guideTestimonials.find(
+      '.homepage-testimonials__rating',
+    );
+    expect(guideRating).toHaveLength(1);
+    expect(guideRating.text().replace(/\s+/g, ' ')).toContain(
+      `DJ Misha is rated ${reviewsData.totalRating} out of 5 stars from ${reviewsData.totalReviews} Google reviews`,
+    );
   });
 
   it('uses a three-card desktop grid with six cards and three on mobile', () => {
