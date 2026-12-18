@@ -18,7 +18,7 @@ const attachVideo = () => {
 
     function createVideoMarkup(item) {
       const videoMarkup =
-        '<video playsinline autoplay muted loop poster="/images/home-video-first-frame.webp" class="bgvid"><source src="https://grooverooster.com/images/djmisha/' +
+        '<video playsinline autoplay muted loop poster="/images/home-video-first-frame.webp" class="bgvid"><source src="https://images.grooverooster.com/videos/' +
         item +
         '" type="video/mp4"></video>';
       return videoMarkup;
