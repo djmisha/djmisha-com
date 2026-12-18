@@ -167,11 +167,8 @@ const navLinks = [
     alt="Turntables and mixer on a DJ booth lit in blue"
     scrollTarget="#intro"
   >
-    <h1 slot="headline">Corporate Event DJ in San Diego</h1>
-    <p slot="title">
-      Modern dance music, custom sound and AV production, and optional live sax
-      for company parties and brand events.
-    </p>
+    <p slot="headline">Modern Dance Music for Your Company Event</p>
+    <h1 slot="title">Corporate Event DJ in San Diego</h1>
   </HeroSection>
 
   <CenteredTextBlock id="intro" align="left">
@@ -219,7 +216,7 @@ const navLinks = [
     </FeatureCard>
     <FeatureCard
       title="Galas & Awards Dinners"
-      icon="sparkle-burst"
+      icon="mirror-ball"
       iconSize="3em"
     >
       <p>
@@ -230,7 +227,7 @@ const navLinks = [
     </FeatureCard>
     <FeatureCard
       title="Brand Activations & Retail Launches"
-      icon="mirror-ball"
+      icon="sparkle-burst"
       iconSize="3em"
     >
       <p>
@@ -245,13 +242,17 @@ const navLinks = [
   <VideoSection
     id="watch-live"
     heading="See DJ Misha Live"
-    eyebrow="watch live"
+    eyebrow="in action"
     videoId="TJjdCK0Qq1c"
     title="DJ Misha performing live for Banana Republic"
     alt={true}
   />
 
-  <HomepageTestimonials headline="What Clients Say" desktopCardCount={3} />
+  <HomepageTestimonials
+    headline="What Clients Say"
+    desktopCardCount={3}
+    reviewIds={['d54907f0', '769c6686', '6795daa5', '20d7acbc']}
+  />
 
   <ImageTextSplit
     id="live-sax"

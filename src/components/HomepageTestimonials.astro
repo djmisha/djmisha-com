@@ -12,12 +12,18 @@ export interface Props {
   eyebrow?: string;
   headline?: string;
   desktopCardCount?: number;
+  /**
+   * Show these reviews, in this order, instead of the default homepage pool.
+   * Omit it to keep the shuffled default on every other page.
+   */
+  reviewIds?: string[];
 }
 
 const {
   eyebrow,
   headline = 'Top Rated DJ Services',
   desktopCardCount = 6,
+  reviewIds,
 } = Astro.props;
 
 if (!Number.isInteger(desktopCardCount) || desktopCardCount < 1) {
@@ -50,26 +56,33 @@ const eligibleReviewIds = [
 const cutoffDate = new Date();
 cutoffDate.setFullYear(cutoffDate.getFullYear() - 2);
 
-const eligibleReviews = eligibleReviewIds
-  .map((id) => reviewsData.reviews.find((review) => review.id === id))
-  .filter((review): review is (typeof reviewsData.reviews)[number] => {
-    if (!review) return false;
-    const reviewDate = new Date(`${review.date}T00:00:00`);
-    return (
-      !!review.text &&
-      review.text.trim().length > 300 &&
-      !Number.isNaN(reviewDate.getTime()) &&
-      reviewDate >= cutoffDate
-    );
-  });
+const eligibleReviews = reviewIds
+  ? reviewIds.flatMap((id) => {
+      const review = reviewsData.reviews.find((item) => item.id === id);
+      return review && review.text.trim() ? [review] : [];
+    })
+  : eligibleReviewIds
+      .map((id) => reviewsData.reviews.find((review) => review.id === id))
+      .filter((review): review is (typeof reviewsData.reviews)[number] => {
+        if (!review) return false;
+        const reviewDate = new Date(`${review.date}T00:00:00`);
+        return (
+          !!review.text &&
+          review.text.trim().length > 300 &&
+          !Number.isNaN(reviewDate.getTime()) &&
+          reviewDate >= cutoffDate
+        );
+      });
 
 const initialReviews = [...eligibleReviews];
-for (let i = initialReviews.length - 1; i > 0; i -= 1) {
-  const j = Math.floor(Math.random() * (i + 1));
-  [initialReviews[i], initialReviews[j]] = [
-    initialReviews[j],
-    initialReviews[i],
-  ];
+if (!reviewIds) {
+  for (let i = initialReviews.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [initialReviews[i], initialReviews[j]] = [
+      initialReviews[j],
+      initialReviews[i],
+    ];
+  }
 }
 const initialSelected = new Set(
   initialReviews.slice(0, desktopCardCount).map((review) => review.id),

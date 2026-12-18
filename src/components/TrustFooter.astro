@@ -58,24 +58,41 @@ const reviewRating = reviews.totalRating;
 </footer>
 
 <style>
-  /* #footer in site.css sets 3em–6em padding. The id selector wins over a class, so this compounds it. */
+  /* #footer in site.css sets 3em–6em padding. The id selector wins over a class, so this replaces it. */
   #footer.trust-footer {
     background: var(--color-bg-secondary);
     color: var(--color-text-muted);
     font-size: 0.8em;
     text-align: center;
-    padding: 1em 1em;
+    padding: 2em 1em;
   }
 
-  /* Match the ratings link inside the full footer, which inherits muted text and has no underline. */
+  /* The global ratings line is inline-block with a taller line box, which
+     leaves extra space under the text. Flex plus zero vertical margin and
+     padding keeps the padding above and below the line equal. */
+  #footer.trust-footer .ratings,
+  #footer.trust-footer .ratings a,
+  #footer.trust-footer .ratings__text,
+  #footer.trust-footer .ratings__stars,
+  #footer.trust-footer .ratings__star {
+    margin-top: 0;
+    margin-bottom: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
   #footer.trust-footer .ratings a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 15px;
     color: inherit;
     border-bottom: none;
   }
 
   @media screen and (min-width: 737px) {
     #footer.trust-footer {
-      padding: 1.5em 1em;
+      padding: 3em 1em;
     }
   }
 </style>

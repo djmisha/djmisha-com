@@ -116,14 +116,12 @@ describe('corporate event DJ page', () => {
     ]);
   });
 
-  it('keeps one H1 in the hero headline slot and the approved sub-line', () => {
+  it('matches the wedding hero slot order', () => {
     expect($('h1')).toHaveLength(1);
-    expect($('.hero-headline h1').text()).toBe(
-      'Corporate Event DJ in San Diego',
+    expect($('.hero-headline p').text()).toBe(
+      'Modern Dance Music for Your Company Event',
     );
-    expect(normalizeText($('.hero-title').text())).toBe(
-      'Modern dance music, custom sound and AV production, and optional live sax for company parties and brand events.',
-    );
+    expect($('.hero-title h1').text()).toBe('Corporate Event DJ in San Diego');
     expect($('.hero-scroll-indicator').attr('href')).toBe('#intro');
     expect($('.hero-section').attr('aria-label')).toBe(
       'Turntables and mixer on a DJ booth lit in blue',
@@ -152,7 +150,7 @@ describe('corporate event DJ page', () => {
     expect(video.find('.section-heading__title').text()).toBe(
       'See DJ Misha Live',
     );
-    expect(video.find('.section-heading__eyebrow').text()).toBe('watch live');
+    expect(video.find('.section-heading__eyebrow').text()).toBe('in action');
     expect(video.hasClass('section--alt')).toBe(true);
     expect(video.find('.video-facade').attr('data-video-id')).toBe(
       'TJjdCK0Qq1c',
@@ -226,6 +224,39 @@ describe('corporate event DJ page', () => {
     expect($('#footer.trust-footer').text()).toContain(
       '5 Stars from 92 Reviews',
     );
+    expect(
+      $('#six .homepage-review-candidate .review-author')
+        .map((_, el) => $(el).text().trim())
+        .get(),
+    ).toEqual(['Rose Y', 'Rebecca Troyan', 'Alexandra Myers', 'Eva Hum']);
+    expect(
+      $('#six .homepage-review-selected .review-author')
+        .map((_, el) => $(el).text().trim())
+        .get(),
+    ).toEqual(['Rose Y', 'Rebecca Troyan', 'Alexandra Myers']);
+    expect(
+      $('#events .feature-card')
+        .map((_, card) => {
+          const title = $(card).find('.feature-card__title').text().trim();
+          const icon = $(card).find('path[d="M30 4V15"]').length
+            ? 'mirror-ball'
+            : $(card).find('path[d^="M31 8c2.5"]').length
+              ? 'sparkle-burst'
+              : $(card).find('g[transform="translate(18 57) rotate(12)"]')
+                    .length
+                ? 'champagne-toast'
+                : $(card).find('path[d="M8 10H56V46H30L18 58V46H8Z"]').length
+                  ? 'speech-note'
+                  : 'other';
+          return `${title} ${icon}`;
+        })
+        .get(),
+    ).toEqual([
+      'Company Holiday Parties champagne-toast',
+      'Conferences & Conventions speech-note',
+      'Galas & Awards Dinners mirror-ball',
+      'Brand Activations & Retail Launches sparkle-burst',
+    ]);
   });
 
   it('publishes FAQPage, Service, and BreadcrumbList without a price or offer', () => {
