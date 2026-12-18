@@ -100,7 +100,8 @@ describe('Astro-managed application scripts', () => {
     expect(reviewsModules).not.toContain('video-mobile.mp4');
     expect(contactModules).toContain('mscf-input-name');
     expect(contactModules).not.toContain('review-card-hidden');
-    expect(testimonialModules).toContain('.home-testi');
+    expect(testimonialModules).toContain('.homepage-review-candidate');
+    expect(testimonialModules).not.toContain('.home-testi');
   });
 
   it('keeps the standalone wedding-planning script isolated', () => {

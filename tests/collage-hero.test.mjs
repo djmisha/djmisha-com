@@ -73,7 +73,9 @@ describe('saxophone collage hero', () => {
     );
     expect($('.collage-hero__caption a').attr('target')).toBe('_blank');
     expect($('.collage-hero__caption a').attr('rel')).toBe('noopener');
-    expect($('#content h2').first().text()).toContain('The Top Party DJ');
+    expect($('h2').first().text().replace(/\s+/g, ' ').trim()).toBe(
+      'A DJ and a Live Saxophonist on the Same Dance Floor',
+    );
   });
 
   it('serves the four cells as responsive WebP pictures with approved alt text', () => {
@@ -125,15 +127,15 @@ describe('saxophone collage hero', () => {
     );
   });
 
-  it('keeps the existing SEO tags', () => {
+  it('uses the approved SEO tags', () => {
     expect($('title').text()).toBe(
-      'DJ and Saxophone Player Performances for Your Event - DJ Misha',
+      'DJ and Saxophone in San Diego for Weddings and Events',
     );
     expect($('link[rel="canonical"]').attr('href')).toBe(
       'https://djmisha.com/dj-saxophone/',
     );
     expect($('meta[name="description"]').attr('content')).toBe(
-      'Energetic electronic dance music performances become unforgettable when paired with a live saxophone player. Book your DJ and saxophone performance today.',
+      'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. Check your date today.',
     );
   });
 });
