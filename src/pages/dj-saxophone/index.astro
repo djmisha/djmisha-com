@@ -5,12 +5,9 @@ import CenteredTextBlock from '../../components/CenteredTextBlock.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import VideoSection from '../../components/VideoSection.astro';
 import ImageTextSplit from '../../components/ImageTextSplit.astro';
-import TimelineSection from '../../components/TimelineSection.astro';
-import TimelineItem from '../../components/TimelineItem.astro';
 import FeatureGrid from '../../components/FeatureGrid.astro';
 import FeatureCard from '../../components/FeatureCard.astro';
 import HomepageTestimonials from '../../components/HomepageTestimonials.astro';
-import PricingCallout from '../../components/PricingCallout.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
 import CtaBanner from '../../components/CtaBanner.astro';
@@ -20,7 +17,7 @@ import { SITE_URL } from '../../data/config';
 
 const title = 'DJ and Saxophone in San Diego for Weddings and Events';
 const description =
-  'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. From $4,000. Check your date today.';
+  'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. Check your date today.';
 const canonicalUrl = `${SITE_URL}/dj-saxophone/`;
 const ogImage = `${SITE_URL}/images/Best-San-Diego-DJ-djmisha.com-12.jpg`;
 
@@ -128,26 +125,13 @@ const jsonLd = buildJsonLd(
 );
 
 const navLinks = [
-  { label: 'See and Hear It Live', href: '#see-and-hear-it-live' },
-  {
-    label: 'How a DJ and Saxophone Set Works',
-    href: '#how-a-dj-and-saxophone-set-works',
-  },
-  { label: 'Where the Sax Fits In', href: '#where-the-sax-fits-in' },
-  {
-    label: 'DJ and Sax for Weddings, Company Parties and Private Events',
-    href: '#dj-and-sax-for-weddings-company-parties-and-private-events',
-  },
-  { label: 'What Clients Say', href: '#six' },
-  {
-    label: 'The Experience Behind the Duo',
-    href: '#the-experience-behind-the-duo',
-  },
-  {
-    label: 'DJ and Sax Packages and Pricing',
-    href: '#dj-and-sax-packages-and-pricing',
-  },
-  { label: 'DJ and Saxophone FAQs', href: '#dj-and-saxophone-faqs' },
+  { label: 'Watch Live', href: '#see-and-hear-it-live' },
+  { label: 'Reviews', href: '#six' },
+  { label: 'How It Works', href: '#how-a-dj-and-saxophone-set-works' },
+  { label: 'Events', href: '#events' },
+  { label: 'The Duo', href: '#the-experience-behind-the-duo' },
+  { label: 'Booking', href: '#how-booking-works' },
+  { label: 'FAQs', href: '#dj-and-saxophone-faqs' },
 ];
 ---
 
@@ -194,9 +178,8 @@ const navLinks = [
     </p>
     <p>
       This saxophone DJ duo has been doing it together since the mid-2000s.
-      Planning a corporate event or birthday instead? <a
-        href="#dj-and-sax-for-weddings-company-parties-and-private-events"
-        >See the occasions below</a
+      Planning a corporate event or private party too? See the <a href="#events"
+        >events we play below</a
       >.
     </p>
   </CenteredTextBlock>
@@ -212,10 +195,17 @@ const navLinks = [
     alt={true}
   />
 
+  <HomepageTestimonials
+    eyebrow="reviews"
+    headline="What Clients Say"
+    desktopCardCount={3}
+  />
+
   <ImageTextSplit
     id="how-a-dj-and-saxophone-set-works"
     image="/images/sax-page-mock/sax-fireplace-0322.webp"
     alt="Saxophonist Jason Whitmore playing by a candlelit fireplace"
+    alt_bg={true}
   >
     <h2>How a DJ and Saxophone Set Works</h2>
     <p>
@@ -241,50 +231,10 @@ const navLinks = [
     </p>
   </ImageTextSplit>
 
-  <TimelineSection
-    id="where-the-sax-fits-in"
-    heading="Where the Sax Fits In"
-    eyebrow="through the night"
-    alt={true}
-  >
-    <p slot="intro">
-      The saxophone can be arranged for any part of the day. Here's where
-      couples and hosts love to bring it in.
-    </p>
-    <TimelineItem title="Ceremony">
-      <p>
-        Live sax for the walk down the aisle sets a warm, personal tone before
-        the celebration even starts. Pair it with DJ Misha as your <a
-          href="/services/wedding-dj-in-san-diego/">San Diego wedding DJ</a
-        >, and one team carries the music from the first note to the last dance.
-      </p>
-    </TimelineItem>
-    <TimelineItem title="Cocktail hour">
-      <p>
-        While guests mingle, the sax plays over relaxed, groovy dance music. It
-        gives the room a buzz and starts building the energy toward the
-        reception or the main event.
-      </p>
-    </TimelineItem>
-    <TimelineItem title="Dinner">
-      <p>
-        During dinner, the sax stays smooth and melodic so conversation flows.
-        At corporate events and holiday parties, this is the easy stretch before
-        the speeches wrap up and the music turns up.
-      </p>
-    </TimelineItem>
-    <TimelineItem title="Dance floor">
-      <p>
-        This is where the duo lives. DJ Misha mixes, the sax comes in on the
-        build, and the dance floor goes off for the rest of the night.
-      </p>
-    </TimelineItem>
-  </TimelineSection>
-
   <FeatureGrid
-    id="dj-and-sax-for-weddings-company-parties-and-private-events"
+    id="events"
     layout="horizontal"
-    eyebrow="occasions"
+    eyebrow="events"
     heading="DJ and Sax for Weddings, Company Parties and Private Events"
   >
     <FeatureCard title="Weddings" icon="music-heart" iconSize="3em">
@@ -326,17 +276,12 @@ const navLinks = [
     </FeatureCard>
   </FeatureGrid>
 
-  <HomepageTestimonials
-    eyebrow="reviews"
-    headline="What Clients Say"
-    desktopCardCount={3}
-  />
-
   <ImageTextSplit
     id="the-experience-behind-the-duo"
     image="/images/sax-page-mock/duo-decks-0122.webp"
     alt="DJ Misha and saxophonist Jason Whitmore behind the DJ decks"
     reverse={true}
+    alt_bg={true}
   >
     <h2>The Experience Behind the Duo</h2>
     <p>
@@ -356,46 +301,18 @@ const navLinks = [
     </p>
   </ImageTextSplit>
 
-  <PricingCallout
-    id="dj-and-sax-packages-and-pricing"
-    heading="DJ and Sax Packages and Pricing"
-    eyebrow="packages"
-    price="$4,000"
-    caption="for four hours"
-    alt={true}
-  >
-    <p>
-      DJ and saxophone packages start from $4,000 for four hours. That covers DJ
-      Misha, a live saxophonist and a full professional sound system, with setup
-      and breakdown included.
-    </p>
-    <p>
-      This sax DJ package is built for one thing: a packed dance floor with live
-      music on top.
-    </p>
-    <p>
-      Your quote depends on the length of your event, the date and any travel.
-      For the bigger picture on <a
-        href="/blog/prices-rates-and-average-cost-for-hiring-a-dj/"
-        >how much a DJ costs</a
-      >, see the pricing guide.
-    </p>
-  </PricingCallout>
-
   <ImageTextSplit
     id="how-booking-works"
     image="/images/sax-page-mock/sax-room-0117-notv.webp"
     alt="Saxophonist Jason Whitmore playing live"
   >
-    <h3>How booking works</h3>
-    <ol>
-      <li>
-        Reach out by text, call or the <a href="/contact/">contact form</a>.
-      </li>
-      <li>Get a quote for your date.</li>
-      <li>Confirm with a retainer, and you're booked.</li>
-    </ol>
-    <p>It's easy, and it can all be done online in minutes.</p>
+    <h2>How Booking Works</h2>
+    <p>
+      Booking is super easy. Reach out with your event details, we'll confirm
+      your date and put together a quote, and once you lock it in with a
+      retainer, your date is booked. Everything can be handled online in
+      minutes.
+    </p>
   </ImageTextSplit>
 
   <FaqSection

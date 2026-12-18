@@ -12,7 +12,7 @@ const $ = load(html);
 
 const title = 'DJ and Saxophone in San Diego for Weddings and Events';
 const description =
-  'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. From $4,000. Check your date today.';
+  'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. Check your date today.';
 const canonicalUrl = 'https://djmisha.com/dj-saxophone/';
 
 function normalizeText(text) {
@@ -89,7 +89,7 @@ describe('saxophone page body', () => {
     expect($('title').text()).toBe(title);
     expect(title).toHaveLength(53);
     expect($('meta[name="description"]').attr('content')).toBe(description);
-    expect(description).toHaveLength(152);
+    expect(description).toHaveLength(139);
     expect($('link[rel="canonical"]').attr('href')).toBe(canonicalUrl);
     expect($('meta[property="og:title"]').attr('content')).toBe(title);
     expect($('meta[property="og:description"]').attr('content')).toBe(
@@ -119,20 +119,14 @@ describe('saxophone page body', () => {
       'H1 DJ + Saxophone',
       'H2 A DJ and a Live Saxophonist on the Same Dance Floor',
       'H2 See and Hear It Live',
+      'H2 What Clients Say',
       'H2 How a DJ and Saxophone Set Works',
-      'H2 Where the Sax Fits In',
-      'H3 Ceremony',
-      'H3 Cocktail hour',
-      'H3 Dinner',
-      'H3 Dance floor',
       'H2 DJ and Sax for Weddings, Company Parties and Private Events',
       'H3 Weddings',
       'H3 Company and holiday parties',
       'H3 Birthdays and private parties',
-      'H2 What Clients Say',
       'H2 The Experience Behind the Duo',
-      'H2 DJ and Sax Packages and Pricing',
-      'H3 How booking works',
+      'H2 How Booking Works',
       'H2 DJ and Saxophone FAQs',
       ...faqItems.map(({ question }) => `H3 ${question}`),
       'H2 Check Your Date',
@@ -148,25 +142,34 @@ describe('saxophone page body', () => {
       .map((link) => [normalizeText($(link).text()), $(link).attr('href')]);
 
     expect(links).toEqual([
-      ['See and Hear It Live', '#see-and-hear-it-live'],
-      ['How a DJ and Saxophone Set Works', '#how-a-dj-and-saxophone-set-works'],
-      ['Where the Sax Fits In', '#where-the-sax-fits-in'],
-      [
-        'DJ and Sax for Weddings, Company Parties and Private Events',
-        '#dj-and-sax-for-weddings-company-parties-and-private-events',
-      ],
-      ['What Clients Say', '#six'],
-      ['The Experience Behind the Duo', '#the-experience-behind-the-duo'],
-      ['DJ and Sax Packages and Pricing', '#dj-and-sax-packages-and-pricing'],
-      ['DJ and Saxophone FAQs', '#dj-and-saxophone-faqs'],
+      ['Watch Live', '#see-and-hear-it-live'],
+      ['Reviews', '#six'],
+      ['How It Works', '#how-a-dj-and-saxophone-set-works'],
+      ['Events', '#events'],
+      ['The Duo', '#the-experience-behind-the-duo'],
+      ['Booking', '#how-booking-works'],
+      ['FAQs', '#dj-and-saxophone-faqs'],
     ]);
     expect($('#six')).toHaveLength(1);
     expect($('#six.homepage-testimonials')).toHaveLength(1);
+    expect($('#intro a[href="#events"]').text()).toBe('events we play below');
+    expect($('#events')).toHaveLength(1);
+    expect($('#events').attr('class')).toContain('feature-grid');
+    const sectionIds = [
+      'intro',
+      'see-and-hear-it-live',
+      'six',
+      'how-a-dj-and-saxophone-set-works',
+      'events',
+      'the-experience-behind-the-duo',
+      'how-booking-works',
+      'dj-and-saxophone-faqs',
+    ];
+    const positions = sectionIds.map((id) => html.indexOf(`id="${id}"`));
+    expect(positions.every((index) => index >= 0)).toBe(true);
     expect(
-      $(
-        '#intro a[href="#dj-and-sax-for-weddings-company-parties-and-private-events"]',
-      ).text(),
-    ).toBe('See the occasions below');
+      positions.every((index, i) => i === 0 || index > positions[i - 1]),
+    ).toBe(true);
   });
 
   it('uses the approved body photo alt text on WebP images', async () => {
@@ -265,33 +268,23 @@ describe('saxophone page body', () => {
     ).toBe('destination wedding DJ');
   });
 
-  it('keeps the approved links, price, reviews block, and final CTA', () => {
+  it('keeps the approved links, reviews block, booking copy, and final CTA', () => {
     expect(
-      $(
-        '#where-the-sax-fits-in a[href="/services/wedding-dj-in-san-diego/"]',
-      ).text(),
+      $('#events a[href="/services/wedding-dj-in-san-diego/"]').text(),
     ).toBe('San Diego wedding DJ');
     expect(
-      $(
-        '#dj-and-sax-for-weddings-company-parties-and-private-events a[href="/services/corporate-event-dj-in-san-diego/"]',
-      ).text(),
+      $('#events a[href="/services/corporate-event-dj-in-san-diego/"]').text(),
     ).toBe('corporate event DJ in San Diego');
     expect(
-      $(
-        '#dj-and-sax-for-weddings-company-parties-and-private-events a[href="/services/party-birthday-dj-in-san-diego/"]',
-      ).text(),
+      $('#events a[href="/services/party-birthday-dj-in-san-diego/"]').text(),
     ).toBe('birthday and private party DJ');
-    expect(
-      $(
-        '#dj-and-sax-packages-and-pricing a[href="/blog/prices-rates-and-average-cost-for-hiring-a-dj/"]',
-      ).text(),
-    ).toBe('how much a DJ costs');
-    expect($('#how-booking-works a[href="/contact/"]').text()).toBe(
-      'contact form',
+    expect($('.pricing-callout')).toHaveLength(0);
+    expect($('.timeline-section')).toHaveLength(0);
+    expect($('#how-booking-works a')).toHaveLength(0);
+    expect($('#how-booking-works ol')).toHaveLength(0);
+    expect(normalizeText($('#how-booking-works p').text())).toBe(
+      "Booking is super easy. Reach out with your event details, we'll confirm your date and put together a quote, and once you lock it in with a retainer, your date is booked. Everything can be handled online in minutes.",
     );
-    expect($('#how-booking-works ol li')).toHaveLength(3);
-    expect($('.pricing-callout__price').text()).toBe('$4,000');
-    expect($('.pricing-callout__caption').text()).toBe('for four hours');
     expect($('.homepage-testimonials').attr('data-desktop-card-count')).toBe(
       '3',
     );

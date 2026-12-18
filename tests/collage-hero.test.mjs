@@ -135,7 +135,7 @@ describe('saxophone collage hero', () => {
       'https://djmisha.com/dj-saxophone/',
     );
     expect($('meta[name="description"]').attr('content')).toBe(
-      'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. From $4,000. Check your date today.',
+      'DJ and saxophone for weddings, holiday parties and private events in San Diego with DJ Misha and a live saxophonist. Check your date today.',
     );
   });
 });
