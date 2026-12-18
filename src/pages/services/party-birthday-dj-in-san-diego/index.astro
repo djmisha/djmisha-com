@@ -5,6 +5,9 @@ import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
 import SectionNav from '../../../components/SectionNav.astro';
 import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
 import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import HighlightPanel from '../../../components/HighlightPanel.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import FeatureCard from '../../../components/FeatureCard.astro';
 import FaqSection from '../../../components/FaqSection.astro';
 import FaqItem from '../../../components/FaqItem.astro';
 import CallToAction from '../../../components/CallToAction.astro';
@@ -114,8 +117,8 @@ const navLinks = [
   { label: 'Why DJ Misha', href: '#why-dj-misha' },
   { label: 'What to Expect', href: '#what-the-dj-does' },
   { label: 'Reviews', href: '#six' },
-  { label: "What's Included", href: '#whats-included' },
   { label: 'The Music', href: '#the-music' },
+  { label: "What's Included", href: '#whats-included' },
   { label: 'FAQs', href: '#party-dj-faqs' },
 ];
 ---
@@ -147,7 +150,7 @@ const navLinks = [
   <CenteredTextBlock id="intro" align="left">
     <h2>A San Diego DJ for Private Parties and Birthdays</h2>
     <p>
-      Planning a party in San Diego or the surrounding area? DJ Misha is a
+      Planning a birthday party or private event in San Diego? DJ Misha is a
       professional birthday party DJ for private parties and special events. He
       brings a professional sound system and a DJ set built around your guests,
       from the first song to the last. For a milestone birthday, an anniversary
@@ -172,8 +175,10 @@ const navLinks = [
     </p>
   </ImageTextSplit>
 
-  <CenteredTextBlock id="what-the-dj-does">
-    <h2>What the DJ Does at Your Party</h2>
+  <HighlightPanel
+    id="what-the-dj-does"
+    heading="What the DJ Does at Your Party"
+  >
     <p>
       A DJ brings two things to your party. He has a wide collection of music to
       mix into a DJ set that carries the room. He also reads the crowd and
@@ -183,9 +188,10 @@ const navLinks = [
       DJing is its own craft, with styles and nuances that take time to learn.
       DJ Misha cares about both the art and the technique behind a great DJ set.
     </p>
-  </CenteredTextBlock>
+  </HighlightPanel>
 
   <HomepageTestimonials
+    eyebrow="reviews"
     headline="What Clients Say"
     desktopCardCount={3}
     reviewIds={[
@@ -197,22 +203,6 @@ const navLinks = [
       'eaa53c5d',
     ]}
   />
-
-  <CenteredTextBlock id="whats-included">
-    <h2>What's Included When You Book DJ Misha</h2>
-    <p>
-      When you book DJ Misha for your party, a professional sound system is
-      included, along with a sound check and the right volume for the room.
-    </p>
-    <p>
-      He plays and mixes music through your event and handles the setup and
-      breakdown of the equipment.
-    </p>
-    <p>
-      DJ Misha arrives about an hour before the start to load in, set up the DJ
-      area and run a sound check, so the music sounds right for the space.
-    </p>
-  </CenteredTextBlock>
 
   <ImageTextSplit
     id="the-music"
@@ -239,7 +229,45 @@ const navLinks = [
     </p>
   </ImageTextSplit>
 
-  <FaqSection id="party-dj-faqs">
+  <FeatureGrid
+    id="whats-included"
+    heading="What's Included When You Book DJ Misha"
+    layout="horizontal"
+    alt={true}
+  >
+    <FeatureCard
+      title="Professional Sound System"
+      icon="speaker"
+      iconSize="3em"
+    >
+      <p>
+        When you book DJ Misha for your party, a professional sound system is
+        included, along with a sound check and the right volume for the room.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Music, Setup, and Breakdown"
+      icon="mirror-ball"
+      iconSize="3em"
+    >
+      <p>
+        He plays and mixes music through your event and handles the setup and
+        breakdown of the equipment.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Early Arrival and Sound Check"
+      icon="speech-note"
+      iconSize="3em"
+    >
+      <p>
+        DJ Misha arrives about an hour before the start to load in, set up the
+        DJ area and run a sound check, so the music sounds right for the space.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
+
+  <FaqSection id="party-dj-faqs" eyebrow="faqs" heading="Party DJ FAQs">
     <FaqItem question={faqItems[0].question}>
       <p>
         Yes. DJ Misha wants to know the music you and your guests love. With

@@ -96,8 +96,8 @@ describe('party and birthday DJ page', () => {
       '#why-dj-misha',
       '#what-the-dj-does',
       '#six',
-      '#whats-included',
       '#the-music',
+      '#whats-included',
       '#party-dj-faqs',
       'cta',
     ]);
@@ -118,7 +118,7 @@ describe('party and birthday DJ page', () => {
 
   it('keeps the surgical intro sentence and live body copy', () => {
     expect(normalizeText($('#intro p').first().text())).toContain(
-      'DJ Misha is a professional birthday party DJ for private parties and special events.',
+      'Planning a birthday party or private event in San Diego? DJ Misha is a professional birthday party DJ for private parties and special events.',
     );
     expect($('#intro h2').text()).toBe(
       'A San Diego DJ for Private Parties and Birthdays',
@@ -126,11 +126,30 @@ describe('party and birthday DJ page', () => {
     expect($('#why-dj-misha h2').text()).toBe(
       'Why Hire DJ Misha for Your Party',
     );
+    expect($('#what-the-dj-does').hasClass('highlight-panel')).toBe(true);
     expect($('#what-the-dj-does h2').text()).toBe(
       'What the DJ Does at Your Party',
     );
+    expect($('#whats-included').hasClass('feature-grid--horizontal')).toBe(
+      true,
+    );
+    expect($('#whats-included').hasClass('section--alt')).toBe(true);
     expect($('#whats-included h2').text()).toBe(
       "What's Included When You Book DJ Misha",
+    );
+    expect(
+      $('#whats-included .feature-card__title')
+        .map((_, el) => $(el).text().trim())
+        .get(),
+    ).toEqual([
+      'Professional Sound System',
+      'Music, Setup, and Breakdown',
+      'Early Arrival and Sound Check',
+    ]);
+    expect($('#six .section-heading__eyebrow').text()).toBe('reviews');
+    expect($('#party-dj-faqs .section-heading__eyebrow').text()).toBe('faqs');
+    expect($('#party-dj-faqs .section-heading__title').text()).toBe(
+      'Party DJ FAQs',
     );
     expect($('#the-music h2').text()).toBe('The Music DJ Misha Plays');
     expect($('#the-music a[href="/dj-saxophone/"]').text()).toBe(
@@ -148,8 +167,8 @@ describe('party and birthday DJ page', () => {
       'Why DJ Misha #why-dj-misha',
       'What to Expect #what-the-dj-does',
       'Reviews #six',
-      "What's Included #whats-included",
       'The Music #the-music',
+      "What's Included #whats-included",
       'FAQs #party-dj-faqs',
     ]);
   });
