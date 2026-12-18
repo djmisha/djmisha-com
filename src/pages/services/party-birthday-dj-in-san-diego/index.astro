@@ -1,279 +1,324 @@
 ---
-import PageLayout from '../../../layouts/PageLayout.astro';
-import Icon from '../../../components/Icon.astro';
+import LandingLayout from '../../../layouts/LandingLayout.astro';
+import HeroSection from '../../../components/HeroSection.astro';
+import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
+import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import FaqItem from '../../../components/FaqItem.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../../data/schema';
-const desc =
-  'San Diego party and birthday DJ for private parties and special events. DJ Misha brings a professional sound system and a DJ set built around your guests.';
+import { SITE_URL } from '../../../data/config';
+
+const title = 'Birthday Party DJ in San Diego for Private Events - DJ Misha';
+const description =
+  'Birthday party DJ in San Diego for private parties, milestone birthdays and anniversaries. Professional sound system and a DJ set built around your guests.';
+const canonicalUrl = `${SITE_URL}/services/party-birthday-dj-in-san-diego/`;
+const ogImage = `${SITE_URL}/images/corporate-event-dj/dj-misha-pacific-magazine.webp`;
+
+const faqItems = [
+  {
+    question: 'Can We Make a Playlist?',
+    answer:
+      "Yes. DJ Misha wants to know the music you and your guests love. With every booking, you get a conversation about the music before your event. You can build a playlist on Spotify and share it with DJ Misha to show your preferences. Collaborating with clients and curating the music for a DJ set is DJ Misha's favorite part of the work.",
+  },
+  {
+    question: 'Does the DJ Take Requests?',
+    answer:
+      'Guests often want to talk to the DJ and ask for a song. DJ Misha is glad to hear requests and talk with your guests. He makes the final call on whether a request fits the moment, so the dance floor keeps its flow. Taking requests can pull focus from mixing, so DJ Misha encourages an early conversation about the music you love.',
+  },
+  {
+    question: 'What Should I Budget for DJ Services?',
+    answer:
+      'For private parties, the starting rate for a 4-hour DJ set is $2,000. That rate includes DJ Misha playing music for the duration of the event, a professional sound system, and setup and breakdown of the equipment.',
+  },
+  {
+    question: 'Can DJ Misha Travel to My Destination or City?',
+    answer:
+      'Yes. DJ Misha travels nationally and internationally to perform at your destination. Travel expenses include air, ground and meals, and he arranges a sound system through a local vendor. He also handles the travel booking, so the planning stays on his side of the table.',
+  },
+  {
+    question: 'How Do I Book DJ Misha for My Party?',
+    answer:
+      'Planning a wedding or a company celebration? DJ Misha offers wedding DJ and corporate event DJ services as well. Reach out to DJ Misha on his contact page with your date and details. If he is available, a deposit secures your date. Deposits are accepted by Venmo, PayPal, credit card or cash. DJ Misha looks forward to hearing from you.',
+  },
+];
+
 const jsonLd = buildJsonLd(
   {
     '@context': 'http://schema.org/',
     '@type': 'WebPage',
-    url: 'https://djmisha.com/services/party-birthday-dj-in-san-diego/',
-    headline: 'Party & Birthday DJ in San Diego',
-    mainEntityOfPage:
-      'https://djmisha.com/services/party-birthday-dj-in-san-diego/',
-    about:
-      'DJ Misha is a San Diego party and birthday DJ for private parties and special events. He brings a professional sound system and a DJ set built around your guests and the music you love.',
+    url: canonicalUrl,
+    headline: title,
+    name: title,
+    mainEntityOfPage: canonicalUrl,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
+    '@id': `${canonicalUrl}#faq`,
+    mainEntity: faqItems.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id':
+      'https://djmisha.com/services/party-birthday-dj-in-san-diego/#service',
+    name: 'Birthday Party DJ in San Diego',
+    serviceType: 'Birthday and private party DJ',
+    description:
+      'DJ Misha is a San Diego birthday party DJ for private parties, milestone birthdays, anniversaries and backyard celebrations, with a professional sound system and a DJ set built around your guests.',
+    url: 'https://djmisha.com/services/party-birthday-dj-in-san-diego/',
+    provider: { '@id': '#LocalBusiness' },
+    areaServed: [
+      { '@type': 'City', name: 'San Diego' },
+      { '@type': 'AdministrativeArea', name: 'San Diego County' },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
       {
-        '@type': 'Question',
-        name: 'Can we make a playlist?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. DJ Misha wants to know the music you and your guests love. With every booking, you get a conversation about the music before your event, and you can build a playlist on Spotify to share your preferences.',
-        },
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://djmisha.com/',
       },
       {
-        '@type': 'Question',
-        name: 'Does the DJ take requests?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Guests often want to talk to the DJ and ask for a song. DJ Misha is glad to hear requests and talk with your guests, then makes the final call on whether a request fits the moment so the dance floor keeps its flow.',
-        },
+        '@type': 'ListItem',
+        position: 2,
+        name: 'DJ Services',
+        item: 'https://djmisha.com/services/',
       },
       {
-        '@type': 'Question',
-        name: 'What should I budget for DJ services?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'For private parties, the starting rate for a 4-hour DJ set is $2,000. That rate includes DJ Misha playing music for the duration of the event, a professional sound system, and setup and breakdown of the equipment.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can DJ Misha travel to my destination or city?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes. DJ Misha travels nationally and internationally to perform at your destination. Travel expenses include air, ground and meals, he arranges a sound system through a local vendor, and he handles the travel booking.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'How do I book DJ Misha for my party?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Reach out to DJ Misha on his contact page with your date and details. If he is available, a deposit secures your date. Deposits are accepted by Venmo, PayPal, credit card or cash.',
-        },
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Party & Birthday DJ',
+        item: 'https://djmisha.com/services/party-birthday-dj-in-san-diego/',
       },
     ],
   },
 );
+
+const navLinks = [
+  { label: 'Why DJ Misha', href: '#why-dj-misha' },
+  { label: 'What to Expect', href: '#what-the-dj-does' },
+  { label: 'Reviews', href: '#six' },
+  { label: "What's Included", href: '#whats-included' },
+  { label: 'The Music', href: '#the-music' },
+  { label: 'FAQs', href: '#party-dj-faqs' },
+];
 ---
 
-<PageLayout
-  title="Party & Birthday DJ in San Diego - DJ Misha"
-  heading="Party & Birthday DJ in San Diego"
-  description={desc}
-  canonicalUrl="https://djmisha.com/services/party-birthday-dj-in-san-diego/"
-  ogTitle="Party & Birthday DJ in San Diego - DJ Misha"
-  ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-  ogUrl="https://djmisha.com/services/party-birthday-dj-in-san-diego/"
+<LandingLayout
+  footer="trust"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="website"
-  twitterTitle="Party & Birthday DJ in San Diego - DJ Misha"
-  twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <h2 class="wp-block-heading">
-    A San Diego DJ for Private Parties and Birthdays
-  </h2>
+  <HeroSection
+    backgroundImage="/images/banner.webp"
+    alt="Turntables and mixer on a DJ booth lit in blue"
+    scrollTarget="#intro"
+  >
+    <p slot="headline">High-Energy DJ Set for Your Party's Dance Floor</p>
+    <h1 slot="title">Party & Birthday DJ in San Diego</h1>
+  </HeroSection>
 
-  <p>
-    Planning a party in San Diego or the surrounding area? DJ Misha is a
-    professional DJ for private parties, birthdays and special events. He brings
-    a professional sound system and a DJ set built around your guests, from the
-    first song to the last. For a milestone birthday, an anniversary or a
-    backyard celebration, he reads the room and keeps the energy where you want
-    it.
-  </p>
+  <CenteredTextBlock id="intro" align="left">
+    <h2>A San Diego DJ for Private Parties and Birthdays</h2>
+    <p>
+      Planning a party in San Diego or the surrounding area? DJ Misha is a
+      professional birthday party DJ for private parties and special events. He
+      brings a professional sound system and a DJ set built around your guests,
+      from the first song to the last. For a milestone birthday, an anniversary
+      or a backyard celebration, he reads the room and keeps the energy where
+      you want it.
+    </p>
+  </CenteredTextBlock>
 
-  <div class="wp-block-image">
-    <figure class="alignright size-full is-resized">
-      <img
-        fetchpriority="high"
-        decoding="async"
-        width="800"
-        height="534"
-        src="/images/05-i-dsccmdj-l.jpg"
-        alt="DJ Misha mixing at a 40th birthday party"
-        class="wp-image-1935"
-        style="width:358px;height:239px"
-        srcset="/images/05-i-dsccmdj-l.jpg 800w, /images/05-i-dsccmdj-l-300x200.jpg 300w, /images/05-i-dsccmdj-l-768x513.jpg 768w"
-        sizes="(max-width: 800px) 100vw, 800px"
-      /><figcaption class="wp-element-caption">
-        DJ Misha mixing at a 40th birthday party
-      </figcaption>
-    </figure>
-  </div>
+  <SectionNav links={navLinks} sticky={false} />
 
-  <h2 class="wp-block-heading">Why Hire DJ Misha for Your Party</h2>
+  <ImageTextSplit
+    id="why-dj-misha"
+    image="/images/corporate-event-dj/dj-misha-pacific-magazine.webp"
+    alt="DJ Misha spinning dance music at a private event"
+  >
+    <h2>Why Hire DJ Misha for Your Party</h2>
+    <p>
+      With professional experience and today's sound, DJ Misha is one of the
+      top-rated DJs in San Diego. He builds each DJ set around your taste and
+      the people in the room, then adjusts as the night unfolds to match the
+      mood of the party.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    With professional experience and today&#8217;s sound, DJ Misha is one of the
-    top-rated DJs in San Diego. He builds each DJ set around your taste and the
-    people in the room, then adjusts as the night unfolds to match the mood of
-    the party.
-  </p>
+  <CenteredTextBlock id="what-the-dj-does">
+    <h2>What the DJ Does at Your Party</h2>
+    <p>
+      A DJ brings two things to your party. He has a wide collection of music to
+      mix into a DJ set that carries the room. He also reads the crowd and
+      shapes the energy of each moment, so the dance floor keeps moving.
+    </p>
+    <p>
+      DJing is its own craft, with styles and nuances that take time to learn.
+      DJ Misha cares about both the art and the technique behind a great DJ set.
+    </p>
+  </CenteredTextBlock>
 
-  <h2 class="wp-block-heading">What the DJ Does at Your Party</h2>
+  <HomepageTestimonials
+    headline="What Clients Say"
+    desktopCardCount={3}
+    reviewIds={[
+      '6f388345',
+      'c83dba55',
+      '3cd304b7',
+      'df996c43',
+      '438aab28',
+      'eaa53c5d',
+    ]}
+  />
 
-  <p>
-    A DJ brings two things to your party. He has a wide collection of music to
-    mix into a DJ set that carries the room. He also reads the crowd and shapes
-    the energy of each moment, so the dance floor keeps moving.
-  </p>
+  <CenteredTextBlock id="whats-included">
+    <h2>What's Included When You Book DJ Misha</h2>
+    <p>
+      When you book DJ Misha for your party, a professional sound system is
+      included, along with a sound check and the right volume for the room.
+    </p>
+    <p>
+      He plays and mixes music through your event and handles the setup and
+      breakdown of the equipment.
+    </p>
+    <p>
+      DJ Misha arrives about an hour before the start to load in, set up the DJ
+      area and run a sound check, so the music sounds right for the space.
+    </p>
+  </CenteredTextBlock>
 
-  <p>
-    DJing is its own craft, with styles and nuances that take time to learn. DJ
-    Misha cares about both the art and the technique behind a great DJ set.
-  </p>
+  <ImageTextSplit
+    id="the-music"
+    image="/images/corporate-event-dj/dj-misha-playing-dance-music.webp"
+    alt="DJ Misha mixing dance music for guests at a private event"
+    reverse={true}
+  >
+    <h2>The Music DJ Misha Plays</h2>
+    <p>
+      DJ Misha plays modern dance music drawn from house, EDM, disco and dance
+      pop, with house flavors such as progressive, deep and tech house. When the
+      moment calls for it, he brings the energy down with nu-disco, downtempo,
+      funk and lounge selections.
+    </p>
+    <p>
+      Every DJ set is tailored to your musical vision and the tastes and
+      demographics of your guests.
+    </p>
+    <p>
+      For a live music touch, DJ Misha performs with a saxophone player as a{
+        ' '
+      }
+      <a href="/dj-saxophone/" title="DJ and Saxophone">DJ and saxophone</a> duo.
+    </p>
+  </ImageTextSplit>
 
-  <div class="home-testi testi-full">
-    <center>
+  <FaqSection id="party-dj-faqs">
+    <FaqItem question={faqItems[0].question}>
       <p>
-        Misha was great to work with. We told him the vibe we were looking for
-        and then we played an amazing 4 hour set without any direction needed
-        from us. Had all the people dancing. 10/10
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Quinn T. via Google
+        Yes. DJ Misha wants to know the music you and your guests love. With
+        every booking, you get a conversation about the music before your event.
       </p>
-    </center>
-  </div>
-
-  <h2 class="wp-block-heading">What&#8217;s Included When You Book DJ Misha</h2>
-
-  <p>
-    When you book DJ Misha for your party, a professional sound system is
-    included, along with a sound check and the right volume for the room.
-  </p>
-
-  <p>
-    He plays and mixes music through your event and handles the setup and
-    breakdown of the equipment.
-  </p>
-
-  <p>
-    DJ Misha arrives about an hour before the start to load in, set up the DJ
-    area and run a sound check, so the music sounds right for the space.
-  </p>
-
-  <h2 class="wp-block-heading">The Music DJ Misha Plays</h2>
-
-  <p>
-    DJ Misha plays modern dance music drawn from house, EDM, disco and dance
-    pop, with house flavors such as progressive, deep and tech house. When the
-    moment calls for it, he brings the energy down with nu-disco, downtempo,
-    funk and lounge selections.
-  </p>
-
-  <p>
-    Every DJ set is tailored to your musical vision and the tastes and
-    demographics of your guests.
-  </p>
-
-  <p>
-    For a live music touch, DJ Misha performs with a saxophone player as a{' '}
-    <a href="/dj-saxophone/" title="DJ and Saxophone">DJ and saxophone</a> duo.
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
       <p>
-        His music got everyone on the dance floor, and we were there for hours!
-        It was so much fun!
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Jennifer. via Google
+        You can build a playlist on{' '}
+        <a href="https://spotify.com" target="_blank" rel="noopener nofollow"
+          >Spotify</a
+        >{' '}
+        and share it with DJ Misha to show your preferences.
       </p>
-    </center>
-  </div>
+      <p>
+        Collaborating with clients and curating the music for a DJ set is DJ
+        Misha's favorite part of the work.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[1].question}>
+      <p>
+        Guests often want to talk to the DJ and ask for a song. DJ Misha is glad
+        to hear requests and talk with your guests. He makes the final call on
+        whether a request fits the moment, so the dance floor keeps its flow.
+      </p>
+      <p>
+        Taking requests can pull focus from mixing, so DJ Misha encourages an
+        early conversation about the music you love.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[2].question}>
+      <p>
+        <strong
+          >For private parties, the starting rate for a 4-hour DJ set is $2,000.</strong
+        > That rate includes DJ Misha playing music for the duration of the event,
+        a professional sound system, and setup and breakdown of the equipment.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[3].question}>
+      <p>
+        Yes. DJ Misha travels nationally and internationally to perform at your
+        destination. Travel expenses include air, ground and meals, and he
+        arranges a sound system through a local vendor. He also handles the
+        travel booking, so the planning stays on his side of the table.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[4].question}>
+      <p>
+        Planning a wedding or a company celebration? DJ Misha offers{' '}
+        <a
+          href="/services/wedding-dj-in-san-diego/"
+          title="Wedding DJ in San Diego">wedding DJ</a
+        >{' '}
+        and{' '}
+        <a
+          href="/services/corporate-event-dj-in-san-diego/"
+          title="Corporate Event DJ in San Diego">corporate event DJ</a
+        >{' '}
+        services as well.
+      </p>
+      <p>
+        Reach out to DJ Misha on his{' '}
+        <a
+          href="/contact/"
+          title="Contact DJ Misha for Party DJ Pricing and Bookings"
+          >contact page</a
+        >{' '}
+        with your date and details.
+      </p>
+      <p>
+        If he is available, a deposit secures your date. Deposits are accepted
+        by Venmo, PayPal, credit card or cash. DJ Misha looks forward to hearing
+        from you.
+      </p>
+    </FaqItem>
+  </FaqSection>
 
-  <h2 class="wp-block-heading">Can We Make a Playlist?</h2>
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 
-  <p>
-    Yes. DJ Misha wants to know the music you and your guests love. With every
-    booking, you get a conversation about the music before your event.
-  </p>
-
-  <p>
-    You can build a playlist on{' '}
-    <a href="https://spotify.com" target="_blank" rel="noopener nofollow"
-      >Spotify</a
-    >{' '}
-    and share it with DJ Misha to show your preferences.
-  </p>
-
-  <p>
-    Collaborating with clients and curating the music for a DJ set is DJ
-    Misha&#8217;s favorite part of the work.
-  </p>
-
-  <h2 class="wp-block-heading">Does the DJ Take Requests?</h2>
-
-  <p>
-    Guests often want to talk to the DJ and ask for a song. DJ Misha is glad to
-    hear requests and talk with your guests. He makes the final call on whether
-    a request fits the moment, so the dance floor keeps its flow.
-  </p>
-
-  <p>
-    Taking requests can pull focus from mixing, so DJ Misha encourages an early
-    conversation about the music you love.
-  </p>
-
-  <h2 class="wp-block-heading">What Should I Budget for DJ Services?</h2>
-
-  <p>
-    <strong
-      >For private parties, the starting rate for a 4-hour DJ set is $2,000.</strong
-    > That rate includes DJ Misha playing music for the duration of the event, a professional
-    sound system, and setup and breakdown of the equipment.
-  </p>
-
-  <h2 class="wp-block-heading">
-    Can DJ Misha Travel to My Destination or City?
-  </h2>
-
-  <p>
-    Yes. DJ Misha travels nationally and internationally to perform at your
-    destination. Travel expenses include air, ground and meals, and he arranges
-    a sound system through a local vendor. He also handles the travel booking,
-    so the planning stays on his side of the table.
-  </p>
-
-  <h2 class="wp-block-heading">How Do I Book DJ Misha for My Party?</h2>
-
-  <p>
-    Planning a wedding or a company celebration? DJ Misha offers{' '}
-    <a href="/services/wedding-dj-in-san-diego/" title="Wedding DJ in San Diego"
-      >wedding DJ</a
-    >{' '}
-    and{' '}
-    <a
-      href="/services/corporate-event-dj-in-san-diego/"
-      title="Corporate Event DJ in San Diego">corporate event DJ</a
-    >{' '}
-    services as well.
-  </p>
-
-  <p>
-    Reach out to DJ Misha on his{' '}
-    <a
-      href="/contact/"
-      title="Contact DJ Misha for Party DJ Pricing and Bookings">contact page</a
-    >{' '}
-    with your date and details.
-  </p>
-
-  <p>
-    If he is available, a deposit secures your date. Deposits are accepted by
-    Venmo, PayPal, credit card or cash. DJ Misha looks forward to hearing from
-    you.
-  </p>
-</PageLayout>
-
-<script>
-  import '../../../scripts/testimonial-teasers.js';
-</script>
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>
