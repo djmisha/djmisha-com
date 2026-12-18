@@ -365,8 +365,8 @@ describe('vinyl DJ service page', () => {
     expect(
       sitemapPage('a[href="/services/vinyl-dj-san-diego/"]').length,
     ).toBeGreaterThan(0);
-    expect(
-      $('#footer .services-navigation a[href="/services/vinyl-dj-san-diego/"]'),
-    ).toHaveLength(1);
+    expect($('footer#footer.trust-footer .ratings__text').text()).toContain(
+      `from ${reviews.totalReviews} Reviews`,
+    );
   });
 });

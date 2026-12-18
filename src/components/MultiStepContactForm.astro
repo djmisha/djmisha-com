@@ -4,17 +4,23 @@
 export interface Props {
   /** Text displayed on the trigger button */
   triggerText?: string;
+  /** Render the built-in trigger button. Set false when another button opens the modal. */
+  showTrigger?: boolean;
 }
-const { triggerText = 'Get a Quote' } = Astro.props;
+const { triggerText = 'Get a Quote', showTrigger = true } = Astro.props;
 const recaptchaSiteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY;
 ---
 
 <meta name="recaptcha-site-key" content={recaptchaSiteKey} />
 
 <!-- ── Trigger button ─────────────────────────────────────────────────── -->
-<button id="mscf-trigger-btn" class="mscf-trigger-btn" type="button">
-  {triggerText}
-</button>
+{
+  showTrigger && (
+    <button id="mscf-trigger-btn" class="mscf-trigger-btn" type="button">
+      {triggerText}
+    </button>
+  )
+}
 
 <!-- ── Full-screen modal ──────────────────────────────────────────────── -->
 <div

@@ -89,7 +89,6 @@ describe('shared footer scripts', () => {
       /document\.addEventListener\(\s*'DOMContentLoaded'[\s\S]*initializeFooterFancybox\(\)/,
     );
     expect(footerEntry).toContain('initializeMain();');
-    expect(footerEntry).toContain('initializeSiteCta();');
     expect(fancyboxInitializer).toContain(
       "throw new Error('Fancybox did not load before its initializer');",
     );

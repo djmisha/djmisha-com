@@ -1,0 +1,49 @@
+---
+/**
+ * CallToAction — homepage-style CTA band. Content goes in the default slot.
+ * The button either links to a page (href) or opens the multi-step contact form (opensForm).
+ */
+export interface Props {
+  buttonLabel: string;
+  href?: string;
+  opensForm?: boolean;
+}
+
+const { buttonLabel, href = '/contact/', opensForm = false } = Astro.props;
+---
+
+<section
+  class="wrapper style2 special fade call-to-action"
+  data-flyout-hide-trigger
+>
+  <div class="container">
+    <header>
+      <slot />
+    </header>
+    <div class="container 25%">
+      <ul class="actions special">
+        <li>
+          {
+            opensForm ? (
+              <button type="button" class="button special" data-mscf-open>
+                {buttonLabel}
+              </button>
+            ) : (
+              <a href={href} class="button special" rel="nofollow">
+                {buttonLabel}
+              </a>
+            )
+          }
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Button elements do not inherit the body font the way the homepage anchor does. */
+  .call-to-action button.button {
+    font-family: inherit;
+    font-size: inherit;
+  }
+</style>

@@ -1,11 +1,12 @@
 ---
 import type { LandingLayoutProps } from '../types';
 
-export type Props = LandingLayoutProps;
+export type Props = LandingLayoutProps & { footer?: 'default' | 'trust' };
 
 import BaseLayout from './BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import TrustFooter from '../components/TrustFooter.astro';
 
 const {
   title,
@@ -24,6 +25,7 @@ const {
   jsonLd,
   extraHeadContent,
   noindex = false,
+  footer = 'default',
 } = Astro.props;
 ---
 
@@ -49,5 +51,5 @@ const {
   <main>
     <slot />
   </main>
-  <Footer />
+  {footer === 'trust' ? <TrustFooter /> : <Footer />}
 </BaseLayout>
