@@ -16,7 +16,8 @@ import ChecklistSection from '../../../components/ChecklistSection.astro';
 import PricingCallout from '../../../components/PricingCallout.astro';
 import FaqSection from '../../../components/FaqSection.astro';
 import FaqItem from '../../../components/FaqItem.astro';
-import CtaBanner from '../../../components/CtaBanner.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import TestimonialQuote from '../../../components/TestimonialQuote.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
 import { buildJsonLd } from '../../../data/schema';
@@ -151,6 +152,7 @@ const navLinks = [
 ---
 
 <LandingLayout
+  footer="trust"
   title="San Diego Wedding DJ - Ceremony to Dance Floor - DJ Misha"
   description={desc}
   canonicalUrl="https://djmisha.com/services/wedding-dj-in-san-diego/"
@@ -698,7 +700,7 @@ const navLinks = [
     </FaqItem>
   </FaqSection>
 
-  <CtaBanner href="/contact/" buttonLabel="Reserve Your Date">
+  <CallToAction buttonLabel="Reserve Your Date" opensForm>
     <h2>Hire San Diego Wedding DJ</h2>
     <p>
       So what are you waiting for? Let's rock your wedding party together! <a
@@ -708,5 +710,7 @@ const navLinks = [
       > today and you'll receive a quick reply with availability and pricing.&nbsp;
     </p>
     <p>We look forward to making your dream wedding a reality!</p>
-  </CtaBanner>
+  </CallToAction>
+
+  <MultiStepContactForm showTrigger={false} />
 </LandingLayout>

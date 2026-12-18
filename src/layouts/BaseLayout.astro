@@ -4,6 +4,7 @@ import '../styles/jquery.fancybox.min.css';
 import { SITE_NAME } from '../data/schema';
 import type { BaseLayoutProps } from '../types';
 import ThirdPartyScripts from '../components/ThirdPartyScripts.astro';
+import BookDateFlyout from '../components/BookDateFlyout.astro';
 
 export type Props = BaseLayoutProps;
 
@@ -137,6 +138,7 @@ function esc(s?: string): string {
   </head>
   <body class={bodyClass}>
     <slot />
+    <BookDateFlyout />
     <ThirdPartyScripts />
   </body>
 </html>

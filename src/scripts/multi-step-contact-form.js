@@ -678,6 +678,11 @@
     var triggerBtn = byId('mscf-trigger-btn');
     if (triggerBtn) triggerBtn.addEventListener('click', openModal);
 
+    // Any other button marked as a form opener
+    qsa('[data-mscf-open]').forEach(function (opener) {
+      opener.addEventListener('click', openModal);
+    });
+
     // Back / close button
     var backBtn = byId('mscf-back-btn');
     if (backBtn) backBtn.addEventListener('click', handleBackClick);

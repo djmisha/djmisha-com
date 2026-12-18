@@ -1,0 +1,147 @@
+---
+// BookDateFlyout — fixed "Book Your Date / Let's Connect" badge linking to /contact/.
+---
+
+<div class="lets-chat">
+  <a
+    href="/contact/"
+    class="show-form"
+    rel="nofollow"
+    aria-label="Contact: Book Your Date, Let's Connect"
+    ><img
+      src="/images/djmisha-chat.webp"
+      alt="Book Your Date, Let's Connect"
+      width="240"
+      height="240"
+      decoding="async"
+    />
+    <span>Book Your Date<br />Let's Connect</span>
+  </a>
+</div>
+
+<script>
+  const flyout = document.querySelector<HTMLElement>('.lets-chat');
+
+  if (flyout) {
+    const onScroll = () => {
+      if (window.scrollY <= 1200) return;
+      flyout.classList.add('fly-out');
+      window.removeEventListener('scroll', onScroll);
+      watchBottom();
+    };
+    window.addEventListener('scroll', onScroll);
+
+    window.setInterval(() => {
+      flyout.classList.toggle('hello-shake');
+    }, 60000);
+
+    function watchBottom() {
+      const trigger =
+        document.querySelector('[data-flyout-hide-trigger]') ??
+        document.getElementById('footer');
+      if (!trigger || typeof IntersectionObserver !== 'function') return;
+
+      new IntersectionObserver((entries) => {
+        const atBottom = entries.some((entry) => entry.isIntersecting);
+        flyout!.classList.toggle('fly-out', !atBottom);
+      }).observe(trigger);
+    }
+  }
+</script>
+
+<style is:global>
+  .lets-chat {
+    font-size: 12px;
+    line-height: 12px;
+    text-align: center;
+    -webkit-transition: all 0.2s ease-in-out;
+    transition: all 0.2s ease-in-out;
+    position: fixed;
+    bottom: 20px;
+    right: -100px;
+    z-index: 99990;
+  }
+
+  @media only screen and (min-width: 1080px) {
+    .lets-chat {
+      bottom: 20px;
+    }
+  }
+
+  .lets-chat.fly-out {
+    right: 10px;
+  }
+
+  @media only screen and (min-width: 768px) {
+    .lets-chat.fly-out {
+      right: 20px;
+    }
+  }
+
+  .lets-chat img {
+    -webkit-transition: all 0.2s ease-in-out;
+    transition: all 0.2s ease-in-out;
+    width: 70px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 50%;
+  }
+
+  @media only screen and (min-width: 768px) {
+    .lets-chat img {
+      width: 90px;
+    }
+    .lets-chat:hover img {
+      width: 120px;
+    }
+  }
+
+  .lets-chat a {
+    color: var(--color-text-strong) !important;
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: 0.5px;
+  }
+
+  .lets-chat a span {
+    background: var(--color-black);
+    padding: 2px 4px;
+    display: block;
+    border-radius: var(--border-radius);
+  }
+
+  .contact-page .lets-chat {
+    display: none;
+  }
+
+  .hello-shake {
+    animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+  }
+
+  @keyframes shake {
+    10%,
+    90% {
+      transform: translate3d(-1px, 0, 0);
+    }
+
+    20%,
+    80% {
+      transform: translate3d(2px, 0, 0);
+    }
+
+    30%,
+    50%,
+    70% {
+      transform: translate3d(-4px, 0, 0);
+    }
+
+    40%,
+    60% {
+      transform: translate3d(4px, 0, 0);
+    }
+  }
+</style>

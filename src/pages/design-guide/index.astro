@@ -19,6 +19,8 @@ import ImageTextSplit from '../../components/ImageTextSplit.astro';
 import HighlightPanel from '../../components/HighlightPanel.astro';
 import VideoSection from '../../components/VideoSection.astro';
 import CtaBanner from '../../components/CtaBanner.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 
 const reviewIds = ['c83dba55', 'fcb52150', '94fe245a'];
 
@@ -365,4 +367,16 @@ const navLinks = [
     <h2>Let's rock your wedding party together</h2>
     <p>Send your date, location, and any details — you'll get a quick reply.</p>
   </CtaBanner>
+
+  <CallToAction href="/contact/" buttonLabel="Book DJ Misha">
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
+
+  <CallToAction buttonLabel="Book DJ Misha" opensForm>
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
+
+  <MultiStepContactForm showTrigger={false} />
 </LandingLayout>
