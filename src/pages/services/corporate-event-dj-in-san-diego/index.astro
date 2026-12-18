@@ -1,499 +1,365 @@
 ---
-import PageLayout from '../../../layouts/PageLayout.astro';
-import Icon from '../../../components/Icon.astro';
+import LandingLayout from '../../../layouts/LandingLayout.astro';
+import HeroSection from '../../../components/HeroSection.astro';
+import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import FeatureCard from '../../../components/FeatureCard.astro';
+import VideoSection from '../../../components/VideoSection.astro';
+import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
+import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import FaqItem from '../../../components/FaqItem.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../../data/schema';
-const desc =
-  'San Diego corporate event DJ for company parties, galas and conferences. Packages start at $2,500, with DJ and live sax options. Check your date.';
+import { SITE_URL } from '../../../data/config';
+
+const title = 'San Diego Corporate Event DJ for Company Parties - DJ Misha';
+const description =
+  'San Diego corporate event DJ for company holiday parties, conferences, galas and brand launches. Pro sound, lighting, AV and live sax. Check your date.';
+const canonicalUrl = `${SITE_URL}/services/corporate-event-dj-in-san-diego/`;
+const ogImage = `${SITE_URL}/images/corporate-event-dj/dj-misha-pacific-magazine.webp`;
+
+const faqItems = [
+  {
+    question: 'Do you DJ company holiday parties?',
+    answer:
+      "Yes. Company holiday parties are one of DJ Misha's busiest corporate bookings, from intimate executive dinners to full-company dance floors. Reach out early for November and December dates since prime Fridays and Saturdays fill fast.",
+  },
+  {
+    question: 'Can we add live saxophone to a corporate event?',
+    answer:
+      'Yes. DJ Misha regularly pairs his DJ set with a live saxophonist for company holiday parties, galas, and VIP receptions. See the DJ and saxophone in San Diego page for video and details.',
+  },
+  {
+    question:
+      'Can you handle sound, lighting, and AV production for our event?',
+    answer:
+      'Yes. Beyond DJing, DJ Misha can build out a tailored sound system, lighting package, and audio-visual setup to match your venue and program — including Shure wireless microphones for speeches, panels, and awards, plus clean MC announcements to keep the night on schedule.',
+  },
+  {
+    question: 'What kind of music do you play for a mixed corporate crowd?',
+    answer:
+      "DJ Misha reads the room and blends modern dance music, house, pop, disco, throwback favorites, and clean crowd-pleasers so every age group feels included. Before the event, he'll review your brand vibe, must-plays, and any do-not-play tracks. Explore the music to hear his style.",
+  },
+  {
+    question:
+      'Are you insured, and can you provide a certificate of insurance?',
+    answer:
+      'Yes. DJ Misha carries event insurance and can provide a certificate of insurance for your venue upon request.',
+  },
+  {
+    question: 'How much does a corporate event DJ cost?',
+    answer:
+      'Quotes depend on your event length, date, guest count, production or AV needs, and add-ons like live saxophone or lighting. Reach out with your event details for a fast, exact quote, or read our guide on how much a DJ costs for a general breakdown.',
+  },
+  {
+    question: 'Do you travel outside San Diego for corporate events?',
+    answer:
+      'Yes. DJ Misha performs across San Diego County, Orange County, and throughout the United States for conferences, retreats, and brand events.',
+  },
+];
+
 const jsonLd = buildJsonLd(
   {
     '@context': 'http://schema.org/',
     '@type': 'WebPage',
-    url: 'https://djmisha.com/services/corporate-event-dj-in-san-diego/',
-    headline: 'Corporate Event DJ',
-    mainEntityOfPage:
-      'https://djmisha.com/services/corporate-event-dj-in-san-diego/',
-    about:
-      'DJ Misha – The Mobile DJ With the Right Music For Your Corporate Event Here to make your experience the most exciting night of the year for all who attend, DJ Misha is the top corporate event DJ for keeping the dance floor moving all night long!  DJ Misha is the tastemaking entertainer you can…',
+    url: canonicalUrl,
+    headline: title,
+    name: title,
+    mainEntityOfPage: canonicalUrl,
   },
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
+    '@id': `${canonicalUrl}#faq`,
+    mainEntity: faqItems.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${canonicalUrl}#service`,
+    name: 'Corporate Event DJ in San Diego',
+    serviceType: 'Corporate event DJ',
+    description:
+      'DJ, MC, sound, lighting and AV production for company holiday parties, conferences and conventions, galas and awards dinners, and brand activations and retail launches in San Diego, with optional live saxophone.',
+    url: canonicalUrl,
+    provider: {
+      '@id': '#LocalBusiness',
+    },
+    areaServed: [
       {
-        '@type': 'Question',
-        name: 'What types of corporate events will DJ perform',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'There are no limits when it comes to the types of corporate events that DJ Misha will perform at! With plenty of experience performing at experiences from corporate festival outings to store openings and conferences, DJ Misha is well-versed in developing a one-of-a-kind show that can make your event stand out from any corporate event your guests have attended previously. Several options are available for customizing your night, including flexible performance of diverse music styles, MC duties and the addition of a live saxophone player.',
-        },
+        '@type': 'City',
+        name: 'San Diego',
       },
       {
-        '@type': 'Question',
-        name: 'How do DJs do corporate events?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: "What separates DJ Misha's corporate events from the others is the level of care that goes into making every performance perfect for your particular crowd. Every set list is curated to your crowd's music taste and the vibe you would like to create at your event, with the opportunity to discuss the direction for the music at your event available as well. Plus, the option to add on live saxophone players and other musicians is available to bring even more energy to an exceptional night. ",
-        },
+        '@type': 'AdministrativeArea',
+        name: 'San Diego County',
+      },
+    ],
+    audience: {
+      '@type': 'BusinessAudience',
+      name: 'Companies and corporate event planners',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
       },
       {
-        '@type': 'Question',
-        name: 'Can DJ Misha travel to my corporate event?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes! DJ Misha is based in San Diego but is available for travel anywhere within the United States or even internationally, either by ground or by air. Travel details will be arranged at the time of booking.',
-        },
+        '@type': 'ListItem',
+        position: 2,
+        name: 'DJ Services',
+        item: `${SITE_URL}/services/`,
       },
       {
-        '@type': 'Question',
-        name: 'What kind of music will DJ Misha perform at my corporate event?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'When booking your corporate event, we begin with a discussion about the overall vision you have for your event, along with general details about your guests, demographics and their tastes. DJ Misha will then craft a unique DJ set and curated performance just for your event — exactly what a great DJ does best. Any specific songs you would love to have featured at your event can be easily worked in during the booking process.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can DJ Misha provide equipment for my corporate event?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes! For events in the vicinity of San Diego, DJ Misha can provide all necessary equipment for your event, including a high-powered speaker system, dual turntables, lighting equipment and a vast collection of curated music. For events outside of the San Diego area, DJ Misha works with top vendors across the country to set you up with everything needed to make this corporate event a success.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: "Is event insurance included with my corporate event's performance?",
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: "One-day event insurance can be included as an optional add-on for any of DJ Misha's corporate events. Many venues, such as banquet rooms and hotels, require that all vendors provide evidence of insurance to protect from unlikely incidents or accidents that would stop the event or present a safety hazard.This is usually due to the venue's own legal and insurance requirements and DJ Misha is happy to work with the venue to ensure all bases are covered.  ",
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'Can DJ Misha make announcements and act as an MC at my event? ',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'Yes, DJ Misha is happy to provide this service!  As a Master of Ceremonies, Misha will ensure the event keeps flowing in the planned direction by keeping track of timelines, setting up music cues when needed, making announcements throughout the night and ensuring microphones are set-up and moving to the appropriate speaker at the right moment.  ',
-        },
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Corporate Event DJ',
+        item: canonicalUrl,
       },
     ],
   },
 );
+
+const navLinks = [
+  { label: 'Events', href: '#events' },
+  { label: 'Watch Live', href: '#watch-live' },
+  { label: 'Reviews', href: '#six' },
+  { label: 'Live Sax', href: '#live-sax' },
+  { label: 'Sound & AV', href: '#sound-av' },
+  { label: 'Booking', href: '#how-booking-works' },
+  { label: 'FAQs', href: '#corporate-event-dj-faqs' },
+];
 ---
 
-<PageLayout
-  title="San Diego Corporate Event DJ for Company Parties - DJ Misha"
-  heading="Corporate Event DJ in San Diego"
-  description={desc}
-  canonicalUrl="https://djmisha.com/services/corporate-event-dj-in-san-diego/"
-  ogTitle="Corporate Event DJ"
-  ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-  ogUrl="https://djmisha.com/services/corporate-event-dj-in-san-diego/"
+<LandingLayout
+  footer="trust"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="website"
-  twitterTitle="Corporate Event DJ"
-  twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <h2 class="wp-block-heading">
-    DJ Misha – The Mobile DJ With the Right Music For Your Corporate Event
-  </h2>
-
-  <p>
-    Here to make your experience the most exciting night of the year for all who
-    attend, DJ Misha is the <a href="/about/">top corporate event DJ</a> for keeping
-    the dance floor moving all night long!&nbsp;
-  </p>
-
-  <p>
-    DJ Misha is the tastemaking entertainer you can count on to set the perfect
-    atmosphere that makes your corporate event a can't miss occasion. Whether
-    you've got a crowd of 20 or 2,000, you can bet on DJ Misha keeping the crowd
-    engaged with a collection of <a href="/music/">modern dance music</a> that ranges
-    from crowd-pleasing favorites to groovy deep cuts, along with top-of-the-line
-    equipment and the honest professionalism of over 20 years in the DJing business
-    working with global brands. A lively mix of top 40 dance hits, 80's and 90's throwbacks
-    and the new millennium's top tracks ensures your crowd will be entertained throughout
-    the evening, plus with plenty of portable equipment on hand, DJ Misha is available
-    for travel and can <a href="/services/party-birthday-dj-in-san-diego/"
-      >bring the party to your event</a
-    > – no matter where it's located.
-  </p>
-
-  <figure class="wp-block-image size-full">
-    <img
-      fetchpriority="high"
-      decoding="async"
-      width="960"
-      height="640"
-      src="/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-      alt=""
-      class="wp-image-1621"
-      srcset="/images/Best-San-Diego-DJ-djmisha.com-12.jpg 960w, /images/Best-San-Diego-DJ-djmisha.com-12-300x200.jpg 300w, /images/Best-San-Diego-DJ-djmisha.com-12-768x512.jpg 768w"
-      sizes="(max-width: 960px) 100vw, 960px"
-    /><figcaption>
-      DJ Misha spinning for Pacific Magazine of San Diego
-    </figcaption>
-  </figure>
-
-  <h2 class="wp-block-heading">
-    Corporate Event Entertainment Like None Other
-  </h2>
-
-  <p>
-    Whether your event is a bash on the festival grounds or a luxurious party in
-    the ballroom, DJ Misha knows how to turn any location into the place your
-    guests want to be. Don't just take our word for it — ask anyone who's
-    attended one of DJ Misha's <a href="/blog/">unforgettable experiences</a> at the{
-      ' '
-    }
-    <a href="https://uncorkedwinefestivals.com/uncorked-san-diego-wine-fest/"
-      >Uncorked Wine Festival</a
-    >, or at corporate events for Tiffany &amp; Co.,{' '}
-    <a href="https://bananarepublic.gap.com/">Banana Republic</a>, or{' '}
-    <a href="https://www.intel.com/content/www/us/en/homepage.html">Intel</a>,
-    among the many other corporate events and private parties he's rocked.&nbsp;
-  </p>
-
-  <p>
-    Misha has traveled coast-to-coast to deliver his unique energy to crowds of
-    all sizes and offers the flexibility to work with vendors across the country
-    to ensure no corners will be cut when it comes to making sure your guests
-    have one of the most exciting times of their life.
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
-      <p>
-        We hired DJ Misha along with live sax player for our company Holiday
-        Party and were beyond impressed with the great duo! Misha was very
-        dependable, responsive, and accommodating. They catered to the crowd,
-        event, and made the party! Very very talented!
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Emily Z. via Yelp
-      </p>
-    </center>
-  </div>
-
-  <h2 class="wp-block-heading">Corporate Event Live Music &amp; DJ Packages</h2>
-
-  <p>
-    You know what makes nights with the nation's top corporate events DJ even
-    more exciting? — a little live music! DJ Misha <a href="/services/"
-      >offers several ways</a
-    > for pairing his distinctive modern dance mixes with <a
-      href="/dj-saxophone/">live saxophonists</a
-    > like Jason Whitmore, Brian Pierini and other best-in-class musicians, amplifying
-    the energy of any occasion. These are musicians that DJ Misha has been performing
-    with for years, creating a chemistry and originality that can make anyone on the
-    dance floor lose themselves to the music. Every breathtaking live sax and DJ performance
-    is totally unique — creating a sonic experience that will only ever be heard at
-    your corporate event.
-  </p>
-
-  <p>
-    DJ Misha specializes in creating an incredible, flawlessly executed
-    performance for your corporate event, and he has the <a href="/reviews/"
-      >testimonials</a
-    > to back it up. Rated five-stars at every one of his events, Misha brings the
-    reliability, professionalism and expertise to be prepared for every show and react
-    to what the crowd really needs. DJ Misha also offers one day DJ event insurance
-    at every one of his events, ensuring a secure night for all everyone who attends
-    and satisfying insurance requirements set at many venues.&nbsp;
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
-      <p>
-        We hired DJ Misha and his saxophone playing partner for our company
-        Holiday Party in December and I have never gotten so much positive
-        feedback from all who attended. They were the perfect combination of
-        live music and DJ songs and kept the dance floor full the entire night!
-        I would recommend them for any party or event.
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Tori, KPMG Holiday Party
-      </p>
-    </center>
-  </div>
-
-  <h2 class="wp-block-heading">
-    What You Can Expect From Corporate Event DJ Misha
-  </h2>
-
-  <p>
-    DJ Misha brings <a href="/services/"
-      >the perfect blend of energy and entertainment</a
-    > to your corporate event, making it a blast for every guest who attends. A dynamic
-    blend of modern dance music along with all of the hits to get the whole crowd
-    moving are at the core of a meticulously crafted set from DJ Misha. Coupled with
-    the experience of hundreds of performances for hosts like Tiffany &amp; Co.,{
-      ' '
-    }
-    <a href="https://home.kpmg/xx/en/home.html">KPMG</a>, <a
-      href="https://www.sisley-paris.com/en-US/">Sisley Skincare</a
-    > of Paris, Intel, <a href="https://www.princess-hotels.com/en/"
-      >Princess Hotels</a
-    > and Banana Republic, plus the euphoric vibes of a festival DJ, and you have
-    an experience that can only be found at a DJ Misha performance. Add a live saxophone
-    into the mix and watch as your guests enjoy a night like never before.
-  </p>
-
-  <h3 class="wp-block-heading">DJ Services Also Include</h3>
-
-  <ul class="wp-block-list">
-    <li>
-      A polished and multidimensional DJ set featuring an expertly crafted
-      collection of modern dance music — crowd-pumping pop, electronic, funk,
-      disco and hip-hop tracks with groovy basslines, perfect hooks, flowing
-      beats and the perfect vibe for your corporate event.
-    </li><li>The ability to perform anywhere your event is located</li><li>
-      <a href="https://wearecrossfader.co.uk/all-reviews/"
-        >Best-in-class DJ equipment</a
-      >, such as up to 4 JBL speakers (1000 watt), 2 Technics turntables, Rane
-      and Pioneer DJ mixers. Shure wireless microphones are also included for
-      making announcements and engaging the crowd.
-    </li><li>
-      Additional corporate event entertainment, such as live sax and dj packages
-      or even a full-sized band, can bring even more excitement to the night.
-    </li><li>
-      Equipment setup 1.5 hours before the event and post-event breakdown
-      included
-    </li><li>Optional DJ event insurance&nbsp;</li><li>
-      Top-tier, honest professionalism and seamless execution from a DJ who has
-      performed at hundreds of corporate events, private parties, weddings,
-      festivals and nightclubs
-    </li><li>
-      Optional equipment, including dance lighting and fog machines, are also
-      available from partnering vendors.
-    </li><li>
-      A corporate event your guests will be thrilled they experienced
-    </li>
-  </ul>
-
-  <figure
-    class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"
+  <HeroSection
+    backgroundImage="/images/banner.webp"
+    alt="Turntables and mixer on a DJ booth lit in blue"
+    scrollTarget="#intro"
   >
-    <div class="wp-block-embed__wrapper">
-      <iframe
-        title='DJ Misha at Banana Republic "Mad About the 60&apos;s"  corporate party'
-        width="500"
-        height="281"
-        src="https://www.youtube.com/embed/TJjdCK0Qq1c?feature=oembed"
-        frameborder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        referrerpolicy="strict-origin-when-cross-origin"
-        allowfullscreen></iframe>
-    </div><figcaption>
-      DJ Misha playing records for Banana Republic corporate party.
-    </figcaption>
-  </figure>
+    <h1 slot="headline">Corporate Event DJ in San Diego</h1>
+    <p slot="title">
+      Modern dance music, custom sound and AV production, and optional live sax
+      for company parties and brand events.
+    </p>
+  </HeroSection>
 
-  <h2 class="wp-block-heading">What Does a Corporate Event DJ Do?</h2>
+  <CenteredTextBlock id="intro" align="left">
+    <h2>Corporate Entertainment That Fills the Floor</h2>
+    <p>
+      DJ Misha brings 25 years of dance-music experience to company parties,
+      conferences, galas, and brand events across San Diego — reading a mixed
+      room of executives, clients, and teammates so the energy builds naturally
+      from welcome drinks to the last track.
+    </p>
+    <p>
+      Brands like Tiffany &amp; Co., Salesforce, Intel, Banana Republic, KPMG,
+      Sisley Skincare, and Princess Hotels have trusted DJ Misha to run the
+      room. From clean background grooves during dinner to a packed dance floor
+      after the speeches wrap, every set is built around your crowd and your
+      schedule.
+    </p>
+  </CenteredTextBlock>
 
-  <p>
-    Corporate event DJs come in many forms but have two responsibilities at
-    their core. First is to craft a collection of excellent music that can make
-    specific audiences energetic. The second is to continuously program and mix
-    music together to create a <a
-      href="https://www.djtoptips.com/create-best-dj-set/">seamless DJ set</a
-    > that is perfectly dialed into the energy of the crowd and the event's hosts,
-    regardless of if they're performing in a nightclub or at a corporate event. Ultimately,
-    the most important thing is to ensure the crowd is having fun, dancing their hearts
-    out and keeping the party alive — values DJ Misha has built his entire career
-    around.
-  </p>
+  <SectionNav links={navLinks} sticky={false} />
 
-  <p>
-    <strong>Central to DJ Misha's corporate event performances are:</strong>
-  </p>
-
-  <ul class="wp-block-list">
-    <li>
-      A collection of recorded tracks across genres that are programmed to
-      create the perfect set for your audience's experience.
-    </li><li>
-      The development of a musical ear and an understanding of each song's
-      structure, leading to a selection of songs that are in key and
-      complimentary to create a rhythmic merge.
-    </li><li>
-      A high degree of professionalism and communication with the event's hosts
-      to ensure the energy and music being performed matches the vision the
-      hosts intend for their corporate event.
-    </li><li>
-      An expert understanding of all equipment involved, like turntables, mixers
-      and amplifiers.
-    </li><li>
-      A personality that <a href="/">connects with the audience</a> to play the perfect
-      blend of music to create an enthusiastic atmosphere that goes above and beyond
-      other corporate events.
-    </li><li>
-      The ability to improvise, bring originality to any set and connect with
-      the crowd, key to any DJ's live performance, regardless of setting.
-    </li><li>
-      Keeping the music at appropriate volume at all times throughout the
-      event.&nbsp;
-    </li><li>
-      Comfort with taking on MC duties to make announcements as needed and keep
-      the event flowing in the right direction.
-    </li>
-  </ul>
-
-  <h3 class="wp-block-heading">What is Included In a Mobile DJ Package</h3>
-
-  <p>
-    A dynamic performance from DJ Misha is available for your corporate event —
-    regardless of what side of the country it's occurring. <a
-      href="/blog/prices-rates-and-average-cost-for-hiring-a-dj/"
-      >Mobile DJ packages</a
-    > vary depending on the equipment needed for the event, travel required to the
-    event and vendors that may be collaborated with at the event but are guaranteed
-    to be exceptional for all who attend. Mobile corporate event DJ packages include:
-  </p>
-
-  <ul class="wp-block-list">
-    <li>
-      The same exciting performance with access to the same vast collection of
-      music to set the perfect atmosphere for the event
-    </li><li>
-      Exceptional DJ equipment from top vendors in the country, including
-      top-of-the line speakers, mixers, turntables and microphones
-    </li><li>
-      Live saxophonists and musicians are also available for travel
-    </li><li>
-      All travel pre-arranged, including necessary air travel, ground travel by
-      car, lodging and all meals&nbsp;
-    </li><li>
-      Communication with all other event vendors to coordinate equipment needs,
-      timelines and other event specifics
-    </li><li>
-      Set-up 1.5 hours before music begins and breakdown included with each
-      event
-    </li>
-  </ul>
-
-  <h2 class="wp-block-heading">Corporate Event DJ FAQs</h2>
-
-  <h3 class="wp-block-heading">
-    What types of corporate events will DJ perform?
-  </h3>
-
-  <p>
-    There are no limits when it comes to the types of corporate events that DJ
-    Misha will perform at! With plenty of experience performing at experiences
-    from corporate festival outings to store openings and conferences, DJ Misha
-    is well-versed in developing a one-of-a-kind show that can make your event
-    stand out from any corporate event your guests have attended previously.
-    Several options are available for customizing your night, including flexible
-    performance of diverse music styles, MC duties and the addition of a live
-    saxophone player.
-  </p>
-
-  <h3 class="wp-block-heading">How do DJs do corporate events?</h3>
-
-  <p>
-    What separates DJ Misha's corporate events from the others is the level of
-    care that goes into making every performance perfect for your particular
-    crowd. Every set list is curated to your crowd's music taste and the vibe
-    you would like to create at your event, with the opportunity to discuss the
-    direction for the music at your event available as well. Plus, the option to
-    add on live saxophone players and other musicians is available to bring even
-    more energy to an exceptional night.&nbsp;
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
+  <FeatureGrid id="events" heading="Corporate Events DJ Misha Plays">
+    <FeatureCard
+      title="Company Holiday Parties"
+      icon="champagne-toast"
+      iconSize="3em"
+    >
       <p>
-        His music got everyone on the dance floor, and we were there for hours!
-        It was so much fun!
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Jennifer. via Google
+        End-of-year celebrations where coworkers actually stay past dessert. DJ
+        Misha keeps dinner relaxed and conversational, then shifts into a
+        high-energy dance set that gets the whole office on the floor.
       </p>
-    </center>
-  </div>
-
-  <h3 class="wp-block-heading">Can DJ Misha travel to my corporate event?</h3>
-
-  <p>
-    Yes! DJ Misha is based in San Diego but is available for travel anywhere
-    within the United States or even internationally, either by ground or by
-    air. Travel details will be arranged at the time of booking.
-  </p>
-
-  <h3 class="wp-block-heading">
-    What kind of music will DJ Misha perform at my corporate event?
-  </h3>
-
-  <p>
-    When booking your corporate event, we begin with a discussion about the
-    overall vision you have for your event, along with general details about
-    your guests, demographics and their tastes. DJ Misha will then craft a
-    unique DJ set and curated performance just for your event — exactly what a <a
-      href="https://www.mi.edu/education/the-5-best-ways-to-become-a-dj/"
-      >great DJ</a
-    > does best. Any specific songs you would love to have featured at your event
-    can be easily worked in during the booking process.
-  </p>
-
-  <div class="home-testi testi-full">
-    <center>
+    </FeatureCard>
+    <FeatureCard
+      title="Conferences & Conventions"
+      icon="speech-note"
+      iconSize="3em"
+    >
       <p>
-        Misha was great to work with. We told him the vibe we were looking for
-        and then we played an amazing 4 hour set without any direction needed
-        from us. Had all the people dancing. 10/10
-        <br /><br />
-        <Icon name="user" size="0.85em" /> Quinn T. via Google
+        Opening receptions, keynote walk-ups, and after-parties that keep
+        attendees engaged after a long day of sessions. Tight timing, clean
+        transitions, and sound that scales to hotel ballrooms and convention
+        spaces.
       </p>
-    </center>
-  </div>
+    </FeatureCard>
+    <FeatureCard
+      title="Galas & Awards Dinners"
+      icon="sparkle-burst"
+      iconSize="3em"
+    >
+      <p>
+        Polished pacing for formal dinners, fundraisers, and awards nights.
+        Smooth music during seating and speeches, crisp wireless mics for
+        presenters, and an upbeat reception set once the program wraps.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Brand Activations & Retail Launches"
+      icon="mirror-ball"
+      iconSize="3em"
+    >
+      <p>
+        Store openings, product launches, and VIP client nights that need the
+        right sonic identity from the moment doors open. DJ Misha matches the
+        tempo to your brand — stylish and energetic without overpowering
+        conversation.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
 
-  <h3 class="wp-block-heading">
-    Can DJ Misha provide equipment for my corporate event?
-  </h3>
+  <VideoSection
+    id="watch-live"
+    heading="See DJ Misha Live"
+    eyebrow="watch live"
+    videoId="TJjdCK0Qq1c"
+    title="DJ Misha performing live for Banana Republic"
+    alt={true}
+  />
 
-  <p>
-    Yes! For events in the vicinity of San Diego, DJ Misha can provide all
-    necessary equipment for your event, including a high-powered speaker system,
-    dual turntables, lighting equipment and a vast collection of curated music.
-    For events outside of the San Diego area, DJ Misha works with top vendors
-    across the country to set you up with everything needed to make this
-    corporate event a success.
-  </p>
+  <HomepageTestimonials headline="What Clients Say" desktopCardCount={3} />
 
-  <h3 class="wp-block-heading">
-    Is event insurance included with my corporate event's performance?
-  </h3>
+  <ImageTextSplit
+    id="live-sax"
+    image="/images/sax-page-mock/sax-fireplace-0322.webp"
+    alt="Saxophonist Jason Whitmore playing by a candlelit fireplace"
+  >
+    <h2>Stand Out with DJ and Live Saxophone</h2>
+    <p>
+      Want your company party or gala to feel like a headline event? Add a live
+      saxophonist to the DJ set.
+    </p>
+    <p>
+      DJ Misha has performed alongside longtime collaborators like Jason
+      Whitmore and Brian Pierini for corporate holiday parties and VIP client
+      nights. The sax improvises live over the mix — smooth during cocktail
+      hour, electric once the dance floor opens. Explore <a
+        href="/dj-saxophone/">DJ and saxophone in San Diego</a
+      > to hear how it sounds live.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    One-day event insurance can be included as an optional add-on for any of DJ
-    Misha's corporate events. Many venues, such as banquet rooms and hotels,
-    require that all vendors provide evidence of insurance to protect from
-    unlikely incidents or accidents that would stop the event or present a
-    safety hazard.This is usually due to the venue&#8217;s own legal and
-    insurance requirements and DJ Misha is happy to work with the venue to
-    ensure all bases are covered.&nbsp;&nbsp;
-  </p>
+  <ImageTextSplit
+    id="sound-av"
+    image="/images/corporate-event-dj/dj-misha-pacific-magazine.webp"
+    alt="DJ Misha playing music for Pacific Magazine"
+    caption="DJ Misha playing music for Pacific Magazine"
+    reverse={true}
+    alt_bg={true}
+  >
+    <h2>Custom Sound, Lighting, and AV Production</h2>
+    <p>
+      Corporate events come in all shapes and sizes. Whether you're hosting an
+      intimate executive dinner, a multi-room hotel ballroom gala, or a full
+      conference after-party, DJ Misha can build out a custom sound, lighting,
+      and audio-visual setup scaled to your exact space and run of show.
+    </p>
+    <p>
+      From clean speaker coverage and Shure wireless microphones for keynotes,
+      panels, and awards to event lighting and full AV support, everything is
+      designed around your venue and timeline. DJ Misha arrives 90 minutes early
+      to build, sound-check, and coordinate with your planner or venue team —
+      giving you one reliable point of contact for both the production and the
+      dance floor.
+    </p>
+  </ImageTextSplit>
 
-  <h3 class="wp-block-heading">
-    Can DJ Misha make announcements and act as an MC at my event?&nbsp;
-  </h3>
+  <ImageTextSplit
+    id="how-booking-works"
+    image="/images/corporate-event-dj/dj-misha-playing-dance-music.webp"
+    alt="DJ Misha playing dance music"
+    caption="DJ Misha playing dance music"
+  >
+    <h2>How Booking Works</h2>
+    <p>
+      Booking is super easy. Reach out with your event date, venue, and the kind
+      of vibe you want, we'll confirm availability and send a clear quote, and
+      once you lock it in with a retainer, your date is booked. Everything can
+      be handled online in minutes.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    Yes, DJ Misha is happy to provide this service!&nbsp; As a Master of
-    Ceremonies, Misha will ensure the event keeps flowing in the planned
-    direction by keeping track of timelines, setting up music cues when needed,
-    making announcements throughout the night and ensuring microphones are
-    set-up and moving to the appropriate speaker at the right
-    moment.&nbsp;&nbsp;
-  </p>
+  <FaqSection id="corporate-event-dj-faqs" heading="Corporate Event DJ FAQs">
+    <FaqItem question={faqItems[0].question}>
+      <p>{faqItems[0].answer}</p>
+    </FaqItem>
+    <FaqItem question={faqItems[1].question}>
+      <p>
+        Yes. DJ Misha regularly pairs his DJ set with a live saxophonist for
+        company holiday parties, galas, and VIP receptions. See the <a
+          href="/dj-saxophone/">DJ and saxophone in San Diego</a
+        > page for video and details.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[2].question}>
+      <p>{faqItems[2].answer}</p>
+    </FaqItem>
+    <FaqItem question={faqItems[3].question}>
+      <p>
+        DJ Misha reads the room and blends modern dance music, house, pop,
+        disco, throwback favorites, and clean crowd-pleasers so every age group
+        feels included. Before the event, he'll review your brand vibe,
+        must-plays, and any do-not-play tracks. Explore <a href="/music/"
+          >the music</a
+        > to hear his style.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[4].question}>
+      <p>{faqItems[4].answer}</p>
+    </FaqItem>
+    <FaqItem question={faqItems[5].question}>
+      <p>
+        Quotes depend on your event length, date, guest count, production or AV
+        needs, and add-ons like live saxophone or lighting. Reach out with your
+        event details for a fast, exact quote, or read our guide on <a
+          href="/blog/prices-rates-and-average-cost-for-hiring-a-dj/"
+          >how much a DJ costs</a
+        > for a general breakdown.
+      </p>
+    </FaqItem>
+    <FaqItem question={faqItems[6].question}>
+      <p>{faqItems[6].answer}</p>
+    </FaqItem>
+  </FaqSection>
 
-  <h3 class="wp-block-heading">
-    I have additional questions, can we set time up to talk?
-  </h3>
+  <CallToAction buttonLabel="Book DJ Misha" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 
-  <p>
-    Absolutely! Visit the <a href="/contact/">contact page</a> to submit a request
-    or find other ways of getting in touch with DJ Misha.
-  </p>
-</PageLayout>
-
-<script>
-  import '../../../scripts/testimonial-teasers.js';
-</script>
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>
