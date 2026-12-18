@@ -22,7 +22,7 @@ function normalizeText(text) {
 
 describe('vinyl DJ service page', () => {
   it('limits horizontal grids to three columns and enlarges stacked icons', () => {
-    const componentCss = $('link[rel="stylesheet"]')
+    const linkedCss = $('link[rel="stylesheet"]')
       .map((_, link) => $(link).attr('href'))
       .get()
       .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'))
@@ -30,6 +30,11 @@ describe('vinyl DJ service page', () => {
         fs.readFileSync(path.join(root, 'dist', href.slice(1)), 'utf8'),
       )
       .join('');
+    const inlineCss = $('style')
+      .map((_, el) => $(el).text())
+      .get()
+      .join('');
+    const componentCss = `${linkedCss}${inlineCss}`;
 
     expect(componentCss).toMatch(
       /\.feature-grid--horizontal[^{}]*\.feature-card__header\{[^}]*flex-direction:column/,

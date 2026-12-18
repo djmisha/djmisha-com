@@ -218,7 +218,9 @@ describe('corporate event DJ page', () => {
     expect($('.call-to-action p').text()).toBe(
       "Let's bring your musical vision to life",
     );
-    expect($('.call-to-action [data-mscf-open]').text()).toBe('Book DJ Misha');
+    expect($('.call-to-action [data-mscf-open]').text()).toBe(
+      'Reserve Your Date',
+    );
     expect($('#mscf-modal').length).toBe(1);
     expect($('#mscf-trigger-btn').length).toBe(0);
     expect($('#footer.trust-footer').text()).toContain(
