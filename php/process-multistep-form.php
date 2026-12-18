@@ -28,7 +28,8 @@ $config = require __DIR__ . '/config.php';
 $RECAPTCHA_SECRET   = $config['recaptcha_api_key'];
 $RECAPTCHA_SITE_KEY = $config['recaptcha_site_key'];
 $RECAPTCHA_PROJECT  = $config['recaptcha_project_id'];
-$OWNER_EMAILS       = ['info@djmisha.com', 'djmisha@mail.grokbot.com'];
+// info@ already forwards each lead, so it is the only owner recipient.
+$OWNER_EMAILS       = ['info@djmisha.com'];
 // Owner notifications keep the no-reply envelope. The client confirmation
 // uses $CONFIRM_FROM_* so the two messages are not coupled.
 $FROM_EMAIL         = 'no-reply@djmisha.com';
