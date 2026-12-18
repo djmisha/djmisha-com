@@ -150,7 +150,7 @@ describe('homepage Wedding DJ video loading', () => {
     expect(video.attributes).toEqual({ muted: '', playsinline: '' });
     expect(video.children[0]).toMatchObject({
       tagName: 'source',
-      src: 'https://www.grooverooster.com/images/djmisha/wedding-dj.mp4',
+      src: 'https://images.grooverooster.com/videos/wedding-dj.mp4',
       type: 'video/mp4',
     });
   });

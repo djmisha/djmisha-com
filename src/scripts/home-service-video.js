@@ -1,5 +1,5 @@
 const WEDDING_VIDEO_SRC =
-  'https://www.grooverooster.com/images/djmisha/wedding-dj.mp4';
+  'https://images.grooverooster.com/videos/wedding-dj.mp4';
 const mobileQuery = window.matchMedia('(max-width: 768px)');
 
 function attachWeddingVideo(container) {

@@ -206,7 +206,7 @@ function expectVideoFile(html, file) {
   expect(html).toContain('class="bgvid"');
   expect(html).toContain(`poster="${posterPath}"`);
   expect(html).toContain(
-    `<source src="https://grooverooster.com/images/djmisha/${file}" type="video/mp4">`,
+    `<source src="https://images.grooverooster.com/videos/${file}" type="video/mp4">`,
   );
   expect(html.match(/<video/g)).toHaveLength(1);
 }
