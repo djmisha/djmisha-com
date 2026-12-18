@@ -311,6 +311,7 @@ describe('Reserve Your Date CTA labels', () => {
     expect(home('#five a.button.special').text().trim()).toBe(
       'Reserve Your Date',
     );
+    expect(home('#five').html()).not.toMatch(/<\/a>\s*>/);
     expect(corporate('.call-to-action [data-mscf-open]').text()).toBe(
       'Reserve Your Date',
     );
