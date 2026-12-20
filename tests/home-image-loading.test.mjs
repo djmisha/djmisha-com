@@ -28,10 +28,10 @@ const belowFold = [
   '/images/dj-service-wedding.jpg',
   '/images/dj-service-corporate.jpg',
   '/images/dj-service-party.jpg',
-  '/images/vid4.jpg',
-  '/images/vid1.jpg',
-  '/images/vid2.jpg',
-  '/images/vid3.jpg',
+  '/images/vid4.webp',
+  '/images/vid1.webp',
+  '/images/vid2.webp',
+  '/images/vid3.webp',
 ];
 
 function imageSize(filePath) {

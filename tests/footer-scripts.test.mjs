@@ -92,6 +92,8 @@ describe('shared footer scripts', () => {
     expect(fancyboxInitializer).toContain(
       "throw new Error('Fancybox did not load before its initializer');",
     );
-    expect(fancyboxInitializer).toContain("$('[data-fancybox]').fancybox");
+    expect(fancyboxInitializer).toMatch(
+      /\$\('\[data-fancybox\]'\)[\s\S]*?\.fancybox\(/,
+    );
   });
 });

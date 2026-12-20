@@ -209,6 +209,53 @@ describe('analytics tracking markup', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('tracks homepage video links and serves WebP thumbnails', () => {
+    const $ = page('index.html');
+    const links = $('#four a[data-fancybox]');
+    expect(links.length).toBe(4);
+    links.each((_, el) => {
+      const href = $(el).attr('href') || '';
+      const id = href.match(/embed\/([^?]+)/)?.[1];
+      expect(id).toBeTruthy();
+      expect($(el).attr('data-track-event')).toBe('video_play');
+      expect($(el).attr('data-track-location')).toBe('home_videos');
+      expect($(el).attr('data-track-label')).toBe(`video_${id}`);
+      expect($(el).attr('data-track-target')).toBeUndefined();
+      expect($(el).find('img').attr('src')).toMatch(
+        /^\/images\/vid[1-4]\.webp$/,
+      );
+    });
+  });
+
+  it('tracks video facades and uses sharp, non-letterboxed posters', () => {
+    for (const slug of [
+      'dj-saxophone/index.html',
+      'services/corporate-event-dj-in-san-diego/index.html',
+      'design-guide/index.html',
+    ]) {
+      const $ = page(slug);
+      const facade = $('.video-facade');
+      expect(facade.length, slug).toBeGreaterThan(0);
+      facade.each((_, el) => {
+        const id = $(el).attr('data-video-id');
+        expect($(el).attr('data-track-event')).toBe('video_play');
+        expect($(el).attr('data-track-location')).toBe('video_section');
+        expect($(el).attr('data-track-label')).toBe(`video_${id}`);
+        expect($(el).attr('data-track-target')).toBe(`youtube:${id}`);
+      });
+      expect($('iframe[src*="youtube"]').length, slug).toBe(0);
+    }
+
+    const corporate = page(
+      'services/corporate-event-dj-in-san-diego/index.html',
+    );
+    expect(corporate('.video-facade').attr('style')).toContain(
+      '/images/vid1.webp',
+    );
+    const sax = page('dj-saxophone/index.html');
+    expect(sax('.video-facade').attr('style')).toContain('maxresdefault.jpg');
+  });
+
   it('uses snake_case event names, never click, and no inline onclick handlers', () => {
     for (const slug of trackedPages) {
       const $ = page(slug);
