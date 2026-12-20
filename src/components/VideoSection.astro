@@ -12,10 +12,19 @@ export interface Props {
   heading?: string;
   alt?: boolean;
   id?: string;
+  poster?: string;
 }
 
-const { videoId, title, eyebrow, heading, alt = false, id } = Astro.props;
-const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+const {
+  videoId,
+  title,
+  eyebrow,
+  heading,
+  alt = false,
+  id,
+  poster,
+} = Astro.props;
+const thumb = poster ?? `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
 ---
 
 <section id={id} class:list={['video-section', { 'section--alt': alt }]}>
@@ -28,6 +37,10 @@ const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
       data-video-title={title}
       style={`background-image: url('${thumb}');`}
       aria-label={`Play video: ${title}`}
+      data-track-event="video_play"
+      data-track-location="video_section"
+      data-track-label={`video_${videoId}`}
+      data-track-target={`youtube:${videoId}`}
     >
       <span class="video-facade__play" aria-hidden="true">▶</span>
     </button>
@@ -35,20 +48,41 @@ const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 </section>
 
 <script>
+  const warmYouTube = (() => {
+    let warmed = false;
+    return () => {
+      if (warmed) return;
+      warmed = true;
+      for (const href of [
+        'https://www.youtube-nocookie.com',
+        'https://i.ytimg.com',
+      ]) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = href;
+        document.head.append(link);
+      }
+    };
+  })();
+
   document.querySelectorAll('.video-facade').forEach((btn) => {
+    btn.addEventListener('pointerenter', warmYouTube, { once: true });
+    btn.addEventListener('focus', warmYouTube, { once: true });
+
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-video-id');
       const title = btn.getAttribute('data-video-title') ?? '';
       if (!id) return;
       const iframe = document.createElement('iframe');
-      iframe.src = `https://www.youtube.com/embed/${id}?autoplay=1`;
+      iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`;
       iframe.title = title;
       iframe.allow =
-        'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        'autoplay; encrypted-media; picture-in-picture; fullscreen';
       iframe.allowFullscreen = true;
-      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
       iframe.className = 'video-embed';
       btn.replaceWith(iframe);
+      iframe.focus();
     });
   });
 </script>

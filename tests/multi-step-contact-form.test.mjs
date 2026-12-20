@@ -99,6 +99,7 @@ function setup({ savedState, hostname = 'localhost' } = {}) {
     console,
     document: dom.window.document,
     fetch: (...args) => dom.window.fetch(...args),
+    location: dom.window.location,
     module,
     parseInt,
     setTimeout,
@@ -401,6 +402,83 @@ describe('multi-step contact form submission branches', () => {
     submit.disabled = false;
     submit.click();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('tracks generate_lead once on a successful submit with a normalized service', async () => {
+    setup();
+    dom.window.djmTrack = vi.fn();
+    fillStep1();
+    advanceTo(5);
+    input('mscf-input-message', 'Please share the event details');
+    dom.window.fetch = vi.fn().mockResolvedValue({
+      status: 200,
+      text: () => Promise.resolve(JSON.stringify({ success: true })),
+    });
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+
+    await vi.waitFor(() =>
+      expect(
+        dom.window.djmTrack.mock.calls.filter(
+          ([name]) => name === 'generate_lead',
+        ),
+      ).toHaveLength(1),
+    );
+    const [, params] = dom.window.djmTrack.mock.calls.find(
+      ([name]) => name === 'generate_lead',
+    );
+    expect(params.service_selected).toBe('wedding');
+    expect(params.lead_path).toBe('contact_page');
+    expect(params.origin_page).toBeDefined();
+    expect(params.origin_location).toBeDefined();
+    expect(params.origin_label).toBeDefined();
+  });
+
+  it('never fires generate_lead for a filled honeypot', () => {
+    setup();
+    dom.window.djmTrack = vi.fn();
+    fillStep1();
+    advanceTo(5);
+    input('mscf-input-message', 'Please share the event details');
+    input('mscf-input-website', 'automated bot');
+    dom.window.fetch = vi.fn();
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+    expect(
+      dom.window.djmTrack.mock.calls.filter(
+        ([name]) => name === 'generate_lead',
+      ),
+    ).toHaveLength(0);
+  });
+
+  it('tracks form_submit_error when the server rejects a submission', async () => {
+    setup();
+    dom.window.djmTrack = vi.fn();
+    fillStep1();
+    advanceTo(5);
+    input('mscf-input-message', 'Please share the event details');
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 422,
+      text: () =>
+        Promise.resolve(
+          JSON.stringify({ success: false, message: 'Try again' }),
+        ),
+    });
+    dom.window.fetch = fetchMock;
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    await vi.waitFor(() =>
+      expect(
+        dom.window.djmTrack.mock.calls.some(
+          ([name, params]) =>
+            name === 'form_submit_error' && params.error_type === 'server',
+        ),
+      ).toBe(true),
+    );
   });
 });
 

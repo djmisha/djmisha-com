@@ -21,21 +21,57 @@ const footerDescription =
   <div class="row">
     <div class="col-4 col-4-medium">
       <ul class="menu-footer-navigation">
-        <li><a href="/" title="San Diego DJ Misha">Home</a></li>
-        <li><a href="/about/" title="About San Diego DJ Misha">About</a></li>
+        <li>
+          <a
+            href="/"
+            title="San Diego DJ Misha"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_home">Home</a
+          >
+        </li>
+        <li>
+          <a
+            href="/about/"
+            title="About San Diego DJ Misha"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_about">About</a
+          >
+        </li>
         <li>
           <a
             href="/music/"
-            title="Dance and House Music Mixes by San Diego DJ Misha">Music</a
+            title="Dance and House Music Mixes by San Diego DJ Misha"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_music">Music</a
           >
         </li>
-        <li><a href="/reviews/">Reviews</a></li>
-        <li><a href="/blog/">Blog</a></li>
+        <li>
+          <a
+            href="/reviews/"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_reviews">Reviews</a
+          >
+        </li>
+        <li>
+          <a
+            href="/blog/"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_blog">Blog</a
+          >
+        </li>
         <li>
           <a
             href="/contact/"
             title="Contact San Diego DJ for Availably, Pricing and Bookings"
-            aria-label="Contact: Book Your Date, Let's Connect">Contact</a
+            aria-label="Contact: Book Your Date, Let's Connect"
+            data-track-event="cta_click"
+            data-track-location="footer"
+            data-track-label="footer_contact">Contact</a
           >
         </li>
       </ul>
@@ -43,33 +79,64 @@ const footerDescription =
     <div class="col-4 col-7-medium">
       <ul class="services-navigation">
         <li>
-          <a href="/services/" title="San Diego DJ Services">DJ Services</a>
+          <a
+            href="/services/"
+            title="San Diego DJ Services"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_services">DJ Services</a
+          >
         </li>
         <li>
           <a
             href="/dj-saxophone/"
             title="DJ + Saxophone Duo // DJ Misha and Jason Whitmore on Saxophone"
-            >DJ + Saxophone</a
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_sax">DJ + Saxophone</a
           >
         </li>
-        <li><a href="/services/wedding-dj-in-san-diego/">Wedding DJ</a></li>
+        <li>
+          <a
+            href="/services/wedding-dj-in-san-diego/"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_wedding">Wedding DJ</a
+          >
+        </li>
         <li>
           <a
             href="/services/corporate-event-dj-in-san-diego/"
-            title="Corporate Event DJ in San Diego">Corporate Event DJ</a
+            title="Corporate Event DJ in San Diego"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_corporate">Corporate Event DJ</a
           >
         </li>
         <li>
           <a
             href="/services/party-birthday-dj-in-san-diego/"
-            title="Party & Birthday DJ in San Diego">Party &amp; Birthday DJ</a
+            title="Party & Birthday DJ in San Diego"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_party">Party &amp; Birthday DJ</a
           >
         </li>
         <li>
-          <a href="/services/destination-wedding-dj/">Destination DJ</a>
+          <a
+            href="/services/destination-wedding-dj/"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_destination">Destination DJ</a
+          >
         </li>
         <li>
-          <a href="/services/vinyl-dj-san-diego/">Vinyl Record DJ</a>
+          <a
+            href="/services/vinyl-dj-san-diego/"
+            data-track-event="footer_click"
+            data-track-location="footer"
+            data-track-label="footer_vinyl">Vinyl Record DJ</a
+          >
         </li>
       </ul>
     </div>
@@ -86,7 +153,13 @@ const footerDescription =
   </div>
 
   <div class="footer-phone">
-    <a href={PHONE.href} class="footer-phone-number">
+    <a
+      href={PHONE.href}
+      class="footer-phone-number"
+      data-track-event="phone_click"
+      data-track-location="footer"
+      data-track-label="footer_phone"
+    >
       <Icon name="mobile" size="0.85em" />
       {PHONE.display}
     </a>{' '}
@@ -95,7 +168,15 @@ const footerDescription =
 
   <ul class="icons">
     <li>
-      <a href={SOCIAL.instagram} class="icon" target="_blank" title="DJ Misha">
+      <a
+        href={SOCIAL.instagram}
+        class="icon"
+        target="_blank"
+        title="DJ Misha"
+        data-track-event="outbound_click"
+        data-track-location="footer"
+        data-track-label="instagram"
+      >
         <Icon name="instagram" size="1.925em" />
         <span class="label">San Diego DJ Misha Instagram</span>
       </a>
@@ -107,6 +188,9 @@ const footerDescription =
         target="_blank"
         title="San Diego DJ Google +"
         rel="noreferrer"
+        data-track-event="outbound_click"
+        data-track-location="footer"
+        data-track-label="google"
       >
         <Icon name="google" size="1.75em" />
         <span class="label">San Diego DJ Google Business Profile</span>
@@ -119,6 +203,9 @@ const footerDescription =
         target="_blank"
         title="San Diego DJ Yelp"
         rel="noreferrer"
+        data-track-event="outbound_click"
+        data-track-location="footer"
+        data-track-label="yelp"
       >
         <Icon name="yelp" size="1.75em" />
         <span class="label">San Diego DJ Yelp</span>
@@ -131,6 +218,9 @@ const footerDescription =
         target="_blank"
         title="San Diego DJ Facebook"
         rel="noreferrer"
+        data-track-event="outbound_click"
+        data-track-location="footer"
+        data-track-label="facebook"
       >
         <Icon name="facebook" size="1.75em" />
         <span class="label">San Diego DJ Facebook</span>
@@ -145,6 +235,9 @@ const footerDescription =
           href="https://www.google.com/search?q=dj+misha&oq=dj+misha&aqs=chrome..69i57j69i61j69i60l2j0l2.835j0j4&sourceid=chrome&ie=UTF-8#lrd=0x80dbffcb31404e13:0x3fae10d8742ab418,1,,,"
           target="_blank"
           rel="noopener"
+          data-track-event="outbound_click"
+          data-track-location="footer"
+          data-track-label="google_reviews"
         >
           <span class="ratings__text"
             >{reviewRating} Stars from {reviewCount} Reviews</span

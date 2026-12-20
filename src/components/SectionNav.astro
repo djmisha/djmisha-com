@@ -24,7 +24,16 @@ const { links, sticky = false } = Astro.props;
     {
       links.map((link) => (
         <li>
-          <a class="section-nav__link" href={link.href}>
+          <a
+            class="section-nav__link"
+            href={link.href}
+            data-track-event="section_nav_click"
+            data-track-location="section_nav"
+            data-track-label={link.href
+              .replace(/^#/, '')
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '_')}
+          >
             {link.label}
           </a>
         </li>

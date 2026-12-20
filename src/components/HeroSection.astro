@@ -50,6 +50,9 @@ const hasTitle = Astro.slots.has('title');
         class="hero-scroll-indicator"
         href={scrollTarget}
         aria-label="Scroll down"
+        data-track-event="section_nav_click"
+        data-track-location="hero"
+        data-track-label="hero_scroll"
       >
         <span class="hero-scroll-arrow">&#8595;</span>
       </a>

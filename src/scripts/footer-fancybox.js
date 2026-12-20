@@ -27,7 +27,7 @@ export function initializeFooterFancybox() {
       .attr('data-caption', caption);
   });
 
-  $('[data-fancybox]').fancybox({
+  const baseOptions = {
     loop: false,
     margin: [44, 0],
     gutter: 50,
@@ -43,5 +43,25 @@ export function initializeFooterFancybox() {
     animationDuration: 350,
     transitionEffect: 'fade',
     transitionDuration: 350,
+  };
+
+  const isHomeVideo = '#four a[data-fancybox]';
+
+  $('[data-fancybox]').not(isHomeVideo).fancybox(baseOptions);
+
+  $(isHomeVideo).fancybox({
+    ...baseOptions,
+    iframe: {
+      attr: {
+        allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+      },
+    },
+    media: {
+      youtube: {
+        params: {
+          playsinline: 1,
+        },
+      },
+    },
   });
 }

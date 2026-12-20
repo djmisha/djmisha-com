@@ -25,11 +25,26 @@ const { buttonLabel, href = '/contact/', opensForm = false } = Astro.props;
         <li>
           {
             opensForm ? (
-              <button type="button" class="button special" data-mscf-open>
+              <button
+                type="button"
+                class="button special"
+                data-mscf-open
+                data-track-event="cta_click"
+                data-track-location="cta_band"
+                data-track-label="reserve_your_date"
+                data-track-target="form_modal"
+              >
                 {buttonLabel}
               </button>
             ) : (
-              <a href={href} class="button special" rel="nofollow">
+              <a
+                href={href}
+                class="button special"
+                rel="nofollow"
+                data-track-event="cta_click"
+                data-track-location="cta_band"
+                data-track-label="reserve_your_date"
+              >
                 {buttonLabel}
               </a>
             )

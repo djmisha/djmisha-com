@@ -22,6 +22,39 @@
   var PHONE_RE = /^\+?1?[\s.\-]?\(?\d{3}\)?[\s.\-]?\d{3}[\s.\-]?\d{4}$/;
   var RECAPTCHA_SITE_KEY = '';
 
+  var STEP_NAMES = {
+    1: 'contact_info',
+    2: 'event_details',
+    3: 'vibes',
+    4: 'service_package',
+    5: 'message',
+  };
+  var openSource = 'unknown';
+  var submitted = false;
+
+  function track(name, params) {
+    if (typeof window.djmTrack === 'function') window.djmTrack(name, params);
+  }
+
+  function originParams() {
+    var o =
+      typeof window.djmReadOrigin === 'function' ? window.djmReadOrigin() : {};
+    return {
+      origin_page: o.origin_page || '',
+      origin_location: o.origin_location || '',
+      origin_label: o.origin_label || '',
+    };
+  }
+
+  function normalizeService(value) {
+    var v = value || '';
+    if (v.indexOf('Saxophone') !== -1) return 'sax';
+    if (v.indexOf('Wedding') === 0) return 'wedding';
+    if (v.indexOf('Corporate') === 0) return 'corporate';
+    if (v.indexOf('Private Party') === 0) return 'party';
+    return v ? 'other' : '';
+  }
+
   // ── Default state ────────────────────────────────────────────────────────
   var defaultState = {
     step: 1,
@@ -391,6 +424,17 @@
 
     showStep(state.step || 1);
 
+    track(
+      'form_open',
+      Object.assign(
+        {
+          form_open_source: openSource,
+          resumed_step: state.step || 1,
+        },
+        originParams(),
+      ),
+    );
+
     // Move focus into modal for accessibility
     setTimeout(function () {
       var backBtn = byId('mscf-back-btn');
@@ -401,9 +445,16 @@
   function closeModal() {
     var modal = byId('mscf-modal');
     if (!modal) return;
+    var wasOpen = modal.classList.contains('mscf-modal--open');
     modal.classList.remove('mscf-modal--open');
     modal.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (wasOpen && !submitted) {
+      track('form_close', {
+        step_number: state.step,
+        step_name: STEP_NAMES[state.step],
+      });
+    }
   }
 
   // ── Navigation handlers ──────────────────────────────────────────────────
@@ -416,8 +467,19 @@
   }
 
   function handleNextClick() {
-    if (!validateStep(state.step)) return;
-    showStep(state.step + 1);
+    var step = state.step;
+    if (!validateStep(step)) {
+      track('form_step_error', {
+        step_number: step,
+        step_name: STEP_NAMES[step],
+      });
+      return;
+    }
+    showStep(step + 1);
+    track('form_step_complete', {
+      step_number: step,
+      step_name: STEP_NAMES[step],
+    });
   }
 
   // ── Field change listeners ───────────────────────────────────────────────
@@ -567,7 +629,7 @@
     if (!el) return;
     el.innerHTML =
       msg +
-      '<br><br>If you need help, text us at <a href="tel:+16197862664" style="color:var(--color-accent);">(619) 786-2664</a>.';
+      '<br><br>If you need help, text us at <a href="tel:+16197862664" style="color:var(--color-accent);" data-track-event="phone_click" data-track-location="form_error" data-track-label="error_phone">(619) 786-2664</a>.';
     el.style.display = 'block';
   }
 
@@ -614,18 +676,35 @@
       .then(function (result) {
         setLoading(false);
         if (result.data && result.data.success) {
+          submitted = true;
+          track(
+            'generate_lead',
+            Object.assign(
+              {
+                service_selected: normalizeService(state.service),
+                lead_path:
+                  location.pathname.indexOf('/contact') === 0
+                    ? 'contact_page'
+                    : 'modal_on_page',
+              },
+              originParams(),
+            ),
+          );
           clearState();
           window.location.href = '/thank-you/';
         } else if (result.data && !result.data.success) {
+          track('form_submit_error', { error_type: 'server' });
           showBanner(
             result.data.message || 'Submission failed. Please try again.',
           );
         } else {
+          track('form_submit_error', { error_type: 'bad_response' });
           showBanner('Something went wrong. Please try again later.');
         }
       })
       .catch(function () {
         setLoading(false);
+        track('form_submit_error', { error_type: 'network' });
         showBanner(
           'Connection problem. Please check your internet and try again.',
         );
@@ -633,7 +712,10 @@
   }
 
   function handleSubmit() {
-    if (!validateStep(5)) return;
+    if (!validateStep(5)) {
+      track('form_step_error', { step_number: 5, step_name: STEP_NAMES[5] });
+      return;
+    }
     hideBanner();
 
     // Honeypot check on client side
@@ -641,7 +723,7 @@
     if (honeypot && honeypot.value !== '') {
       clearState();
       window.location.href = '/thank-you/';
-      return;
+      return; // spam trap: never fires generate_lead
     }
 
     var isLocalDev =
@@ -658,10 +740,12 @@
             submitForm(token);
           })
           .catch(function () {
+            track('form_submit_error', { error_type: 'recaptcha' });
             showBanner('Verification failed. Please try again.');
           });
       });
     } else {
+      track('form_submit_error', { error_type: 'recaptcha' });
       showBanner('reCAPTCHA failed to load. Please refresh and try again.');
     }
   }
@@ -676,11 +760,18 @@
 
     // Trigger button — opens modal
     var triggerBtn = byId('mscf-trigger-btn');
-    if (triggerBtn) triggerBtn.addEventListener('click', openModal);
+    if (triggerBtn)
+      triggerBtn.addEventListener('click', function () {
+        openSource = 'contact_trigger';
+        openModal();
+      });
 
     // Any other button marked as a form opener
     qsa('[data-mscf-open]').forEach(function (opener) {
-      opener.addEventListener('click', openModal);
+      opener.addEventListener('click', function () {
+        openSource = opener.getAttribute('data-track-location') || 'cta_band';
+        openModal();
+      });
     });
 
     // Back / close button

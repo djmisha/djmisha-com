@@ -16,7 +16,15 @@ const recaptchaSiteKey = import.meta.env.PUBLIC_RECAPTCHA_SITE_KEY;
 <!-- ── Trigger button ─────────────────────────────────────────────────── -->
 {
   showTrigger && (
-    <button id="mscf-trigger-btn" class="mscf-trigger-btn" type="button">
+    <button
+      id="mscf-trigger-btn"
+      class="mscf-trigger-btn"
+      type="button"
+      data-track-event="cta_click"
+      data-track-location="contact_page"
+      data-track-label="get_started"
+      data-track-target="form_modal"
+    >
       {triggerText}
     </button>
   )
