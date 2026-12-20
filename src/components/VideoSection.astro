@@ -28,6 +28,10 @@ const thumb = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
       data-video-title={title}
       style={`background-image: url('${thumb}');`}
       aria-label={`Play video: ${title}`}
+      data-track-event="video_play"
+      data-track-location="video_section"
+      data-track-label={`video_${videoId}`}
+      data-track-target={`youtube:${videoId}`}
     >
       <span class="video-facade__play" aria-hidden="true">▶</span>
     </button>

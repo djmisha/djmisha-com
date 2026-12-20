@@ -11,13 +11,25 @@ const { isHome = false } = Astro.props;
   {
     isHome ? (
       <h1 id="logo">
-        <a href="/" title="San Diego DJ">
+        <a
+          href="/"
+          title="San Diego DJ"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="logo"
+        >
           San Diego DJ
         </a>
       </h1>
     ) : (
       <span id="logo">
-        <a href="/" title="San Diego DJ Misha">
+        <a
+          href="/"
+          title="San Diego DJ Misha"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="logo"
+        >
           DJ Misha
         </a>
       </span>
@@ -25,51 +37,111 @@ const { isHome = false } = Astro.props;
   }
   <nav id="nav">
     <ul class="nav-menu">
-      <li><a href="/">Home</a></li>
       <li>
-        <a href="/dj-saxophone/" title="DJ + Saxophone">DJ + Saxophone</a>
+        <a
+          href="/"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_home">Home</a
+        >
       </li>
       <li>
-        <a href="/services/" title="DJ Services">DJ Services</a>
+        <a
+          href="/dj-saxophone/"
+          title="DJ + Saxophone"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_sax">DJ + Saxophone</a
+        >
+      </li>
+      <li>
+        <a
+          href="/services/"
+          title="DJ Services"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_services">DJ Services</a
+        >
         <ul>
           <li>
-            <a href="/services/wedding-dj-in-san-diego/" title="Wedding DJ"
-              >Wedding DJ</a
+            <a
+              href="/services/wedding-dj-in-san-diego/"
+              title="Wedding DJ"
+              data-track-event="nav_click"
+              data-track-location="header_dropdown"
+              data-track-label="nav_wedding">Wedding DJ</a
             >
           </li>
           <li>
             <a
               href="/services/corporate-event-dj-in-san-diego/"
-              title="Corporate Event DJ">Corporate Event DJ</a
+              title="Corporate Event DJ"
+              data-track-event="nav_click"
+              data-track-location="header_dropdown"
+              data-track-label="nav_corporate">Corporate Event DJ</a
             >
           </li>
           <li>
             <a
               href="/services/party-birthday-dj-in-san-diego/"
-              title="Party & Birthday">Party &amp; Birthday DJ</a
+              title="Party & Birthday"
+              data-track-event="nav_click"
+              data-track-location="header_dropdown"
+              data-track-label="nav_party">Party &amp; Birthday DJ</a
             >
           </li>
           <li>
             <a
               href="/services/destination-wedding-dj/"
-              title="Destination Wedding DJ">Destination Wedding DJ</a
+              title="Destination Wedding DJ"
+              data-track-event="nav_click"
+              data-track-location="header_dropdown"
+              data-track-label="nav_destination">Destination Wedding DJ</a
             >
           </li>
           <li>
-            <a href="/services/vinyl-dj-san-diego/" title="Vinyl Record DJ"
-              >Vinyl Record DJ</a
+            <a
+              href="/services/vinyl-dj-san-diego/"
+              title="Vinyl Record DJ"
+              data-track-event="nav_click"
+              data-track-location="header_dropdown"
+              data-track-label="nav_vinyl">Vinyl Record DJ</a
             >
           </li>
         </ul>
       </li>
-      <li><a href="/about/">About</a></li>
-      <li><a href="/music/">Music</a></li>
-      <li><a href="/reviews/">Reviews</a></li>
+      <li>
+        <a
+          href="/about/"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_about">About</a
+        >
+      </li>
+      <li>
+        <a
+          href="/music/"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_music">Music</a
+        >
+      </li>
+      <li>
+        <a
+          href="/reviews/"
+          data-track-event="nav_click"
+          data-track-location="header"
+          data-track-label="nav_reviews">Reviews</a
+        >
+      </li>
       <li class="button secondary">
         <a
           href="/contact/"
           title="Contact"
-          aria-label="Contact: Book Your Date, Let's Connect">Contact</a
+          aria-label="Contact: Book Your Date, Let's Connect"
+          data-track-event="cta_click"
+          data-track-location="header"
+          data-track-label="nav_contact">Contact</a
         >
       </li>
     </ul>

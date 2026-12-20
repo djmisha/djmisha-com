@@ -114,6 +114,9 @@ const initialMobileSelected = new Set(
           href={GOOGLE_REVIEW_URL}
           rel="nofollow noopener"
           target="_blank"
+          data-track-event="outbound_click"
+          data-track-location="reviews"
+          data-track-label="google_reviews"
         >
           DJ Misha is rated {reviewsData.totalRating} out of 5 stars
           {' '}from {reviewsData.totalReviews} Google reviews
@@ -305,7 +308,13 @@ const initialMobileSelected = new Set(
 
     <ul class="actions special homepage-reviews-actions">
       <li>
-        <a class="button special" href="/reviews/">Read more reviews</a>
+        <a
+          class="button special"
+          href="/reviews/"
+          data-track-event="internal_link_click"
+          data-track-location="reviews"
+          data-track-label="read_more_reviews">Read more reviews</a
+        >
       </li>
     </ul>
   </div>

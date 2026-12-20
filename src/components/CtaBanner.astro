@@ -16,7 +16,13 @@ const { href = '/contact/', buttonLabel = 'Book Your Date' } = Astro.props;
     <div class="cta-banner__text">
       <slot />
     </div>
-    <a class="cta-banner__button" href={href}>{buttonLabel}</a>
+    <a
+      class="cta-banner__button"
+      href={href}
+      data-track-event="cta_click"
+      data-track-location="cta_band"
+      data-track-label="reserve_your_date">{buttonLabel}</a
+    >
   </div>
 </section>
 
