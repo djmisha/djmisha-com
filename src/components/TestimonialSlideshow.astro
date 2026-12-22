@@ -5,11 +5,12 @@ export interface Props {
   reviewIds: string[];
   eyebrow?: string;
   heading?: string;
+  id?: string;
 }
 
 import reviewsData from '../data/reviews.json';
 
-const { reviewIds, eyebrow, heading } = Astro.props;
+const { reviewIds, eyebrow, heading, id } = Astro.props;
 
 const reviews = reviewIds
   .map((id) => reviewsData.reviews.find((r) => r.id === id))
@@ -19,7 +20,7 @@ const reviews = reviewIds
 
 {
   reviews.length > 0 && (
-    <section class="testimonial-slideshow">
+    <section id={id} class="testimonial-slideshow">
       {heading && <SectionHeading eyebrow={eyebrow} title={heading} />}
       <div class="embla" data-testimonial-carousel>
         <div class="embla__container">
