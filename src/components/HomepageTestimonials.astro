@@ -17,6 +17,7 @@ export interface Props {
    * Omit it to keep the shuffled default on every other page.
    */
   reviewIds?: string[];
+  id?: string;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   headline = 'Top Rated DJ Services',
   desktopCardCount = 6,
   reviewIds,
+  id = 'six',
 } = Astro.props;
 
 if (!Number.isInteger(desktopCardCount) || desktopCardCount < 1) {
@@ -95,7 +97,7 @@ const initialMobileSelected = new Set(
 ---
 
 <section
-  id="six"
+  id={id}
   class="homepage-testimonials wrapper style1 special fade"
   data-desktop-card-count={desktopCardCount}
 >
