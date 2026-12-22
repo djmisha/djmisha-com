@@ -6,7 +6,6 @@ import { saxHero } from '../../data/sax-hero';
 import CenteredTextBlock from '../../components/CenteredTextBlock.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
-import TestimonialSlideshow from '../../components/TestimonialSlideshow.astro';
 import HomepageTestimonials from '../../components/HomepageTestimonials.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import FeatureGrid from '../../components/FeatureGrid.astro';
@@ -21,8 +20,6 @@ import VideoSection from '../../components/VideoSection.astro';
 import CtaBanner from '../../components/CtaBanner.astro';
 import CallToAction from '../../components/CallToAction.astro';
 import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
-
-const reviewIds = ['c83dba55', 'fcb52150', '94fe245a'];
 
 const navLinks = [
   { label: 'Why DJ Misha', href: '#features' },
@@ -351,12 +348,6 @@ const navLinks = [
     </FaqItem>
   </FaqSection>
 
-  <TestimonialSlideshow
-    reviewIds={reviewIds}
-    eyebrow="Kind words"
-    heading="What Clients Say"
-  />
-
   <HomepageTestimonials
     eyebrow="Kind words"
     headline="What Clients Say"
@@ -367,11 +358,6 @@ const navLinks = [
     <h2>Let's rock your wedding party together</h2>
     <p>Send your date, location, and any details — you'll get a quick reply.</p>
   </CtaBanner>
-
-  <CallToAction href="/contact/" buttonLabel="Book DJ Misha">
-    <h2>Exceptional events deserve the right soundtrack<br /></h2>
-    <p>Let's bring your musical vision to life</p>
-  </CallToAction>
 
   <CallToAction buttonLabel="Book DJ Misha" opensForm>
     <h2>Exceptional events deserve the right soundtrack<br /></h2>

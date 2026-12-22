@@ -118,11 +118,11 @@ describe('destination wedding DJ page', () => {
       'nav',
       '#meet-dj-misha',
       '#Why-You-Need-a-Destination-Wedding-DJ',
-      '#How-Planning-Works',
-      '#Featured-Destination-Wedding-Client-Testimonials',
       '#dj-sax',
-      '#How-to-Budget-for-Destination-Music',
+      '#Featured-Destination-Wedding-Client-Testimonials',
+      '#How-Planning-Works',
       '#tech-standard',
+      '#How-to-Budget-for-Destination-Music',
       '#Frequently-Asked-Questions',
       'cta',
     ]);
@@ -150,9 +150,9 @@ describe('destination wedding DJ page', () => {
     expect(links).toEqual([
       'Meet DJ Misha #meet-dj-misha',
       'Why a Destination DJ #Why-You-Need-a-Destination-Wedding-DJ',
-      'How Planning Works #How-Planning-Works',
-      'Reviews #Featured-Destination-Wedding-Client-Testimonials',
       'DJ + Sax #dj-sax',
+      'Reviews #Featured-Destination-Wedding-Client-Testimonials',
+      'How Planning Works #How-Planning-Works',
       'Budget #How-to-Budget-for-Destination-Music',
       'FAQs #Frequently-Asked-Questions',
     ]);
@@ -183,9 +183,13 @@ describe('destination wedding DJ page', () => {
       'He works as a partner in shaping the sound of your celebration.',
     );
 
+    expect($('#How-Planning-Works .section-heading__eyebrow').text()).toBe(
+      'from first call to showtime',
+    );
     expect($('#How-Planning-Works .section-heading__title').text()).toBe(
       'How Planning Works',
     );
+    expect($('#How-Planning-Works').hasClass('section--alt')).toBe(true);
     expect(normalizeText($('#How-Planning-Works').text())).toContain(
       'Planning a wedding from afar takes care, and the music should not add to the load.',
     );
@@ -212,11 +216,15 @@ describe('destination wedding DJ page', () => {
       '/images/sax-page-mock/sax-fireplace-0322.webp',
     );
     expect($('#dj-sax').hasClass('image-text-split--reverse')).toBe(true);
+    expect($('#dj-sax').hasClass('section--alt')).toBe(false);
 
     const budget = $('#How-to-Budget-for-Destination-Music');
+    expect(budget.hasClass('centered-text-block')).toBe(true);
+    expect(budget.find('.section-heading__eyebrow').text()).toBe('budgeting');
     expect(budget.find('.section-heading__title').text()).toBe(
       'How to Budget for Destination Music',
     );
+    expect($('.checklist-section')).toHaveLength(0);
     expect(normalizeText(budget.text())).toContain(
       'Starting at $5,000 for up to 4 hours of performance.',
     );
@@ -225,6 +233,7 @@ describe('destination wedding DJ page', () => {
     );
 
     expect($('#tech-standard h2').text()).toBe('The Technical Standard');
+    expect($('#tech-standard').hasClass('section--alt')).toBe(false);
     expect(normalizeText($('#tech-standard').text())).toContain(
       'Great music deserves great sound. DJ Misha makes sure the audio at your event is clear and full.',
     );
@@ -237,6 +246,8 @@ describe('destination wedding DJ page', () => {
     const why = $('#Why-You-Need-a-Destination-Wedding-DJ');
     const lodge = why.find('a[href="https://www.flatheadlakelodge.com/"]');
 
+    expect(why.hasClass('feature-grid--horizontal')).toBe(true);
+    expect(why.hasClass('section--alt')).toBe(true);
     expect(why.find('.section-heading__title').text()).toBe(
       'Why You Need a Destination Wedding DJ',
     );
@@ -252,28 +263,50 @@ describe('destination wedding DJ page', () => {
         .map((_, el) => $(el).text().trim())
         .get(),
     ).toEqual([
-      'A DJ Who Gets Your Style',
-      "The Party You're Picturing",
-      'Music That Matches the Setting',
+      'Built Around Your Taste',
+      'A Dance Floor Worth the Trip',
+      'Soundtrack for the Setting',
     ]);
+    expect(normalizeText(why.text())).toContain(
+      'Remote venues rarely come with a DJ who already gets your vibe.',
+    );
+    expect(normalizeText(why.text())).toContain(
+      'Great destination weddings live or die by the reception.',
+    );
+    expect(normalizeText(why.text())).toContain(
+      'From sunset cocktails to late-night sets, the music shifts naturally with the space and the moment.',
+    );
   });
 
-  it('renders the three destination reviews on the slideshow anchor', () => {
+  it('renders the three destination reviews on the homepage testimonials anchor', () => {
     const reviews = $('#Featured-Destination-Wedding-Client-Testimonials');
 
-    expect(reviews.hasClass('testimonial-slideshow')).toBe(true);
+    expect(reviews.hasClass('homepage-testimonials')).toBe(true);
+    expect($('.testimonial-slideshow')).toHaveLength(0);
+    expect(reviews.find('.section-heading__eyebrow').text()).toBe('reviews');
     expect(reviews.find('.section-heading__title').text()).toBe(
       'Featured Destination Wedding Client Testimonials',
     );
     expect(
       reviews
-        .find('.testimonial-author')
+        .find('.homepage-review-candidate')
+        .map((_, el) => $(el).attr('data-review-id'))
+        .get(),
+    ).toEqual(['cd3a0979', '94fe245a', '92aa0357']);
+    expect(
+      reviews
+        .find('.homepage-review-author')
         .map((_, el) => $(el).text().trim())
         .get(),
-    ).toEqual(['— Amanda Liew', '— Rachael Brennan', '— Amanda Morrison']);
+    ).toEqual(['Amanda Liew', 'Rachael Brennan', 'Amanda Morrison']);
+    expect($('#six')).toHaveLength(0);
   });
 
   it('renders the six FAQs, the landing CTA, and drops the old gallery', () => {
+    expect($('#Frequently-Asked-Questions .section-heading__eyebrow').text()).toBe(
+      'good to know',
+    );
+
     const questions = $('#Frequently-Asked-Questions h3')
       .map((_, el) => normalizeText($(el).text()))
       .get();

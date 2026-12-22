@@ -54,8 +54,17 @@ describe('homepage testimonial row', () => {
       homepageTestimonials.find('.homepage-testimonials__header h2').text(),
     ).toBe('Top Rated DJ Services');
 
+    expect(designGuide('.testimonial-slideshow')).toHaveLength(0);
+    expect(
+      fs.existsSync(path.join(root, 'src/components/TestimonialSlideshow.astro')),
+    ).toBe(false);
+    expect(designGuide('.cta-banner')).toHaveLength(1);
+    expect(designGuide('.call-to-action')).toHaveLength(1);
+    expect(designGuide('.call-to-action [data-mscf-open]')).toHaveLength(1);
+
     const guideTestimonials = designGuide('.homepage-testimonials');
     expect(guideTestimonials).toHaveLength(1);
+    expect(guideTestimonials.attr('id')).toBe('six');
     expect(guideTestimonials.attr('data-desktop-card-count')).toBe('3');
     expect(guideTestimonials.find('.section-heading__eyebrow').text()).toBe(
       'Kind words',

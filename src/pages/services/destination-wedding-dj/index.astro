@@ -6,11 +6,11 @@ import SectionNav from '../../../components/SectionNav.astro';
 import ImageTextSplit from '../../../components/ImageTextSplit.astro';
 import FeatureGrid from '../../../components/FeatureGrid.astro';
 import FeatureCard from '../../../components/FeatureCard.astro';
+import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
 import TimelineSection from '../../../components/TimelineSection.astro';
 import TimelineItem from '../../../components/TimelineItem.astro';
-import TestimonialSlideshow from '../../../components/TestimonialSlideshow.astro';
-import ChecklistSection from '../../../components/ChecklistSection.astro';
 import HighlightPanel from '../../../components/HighlightPanel.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
 import FaqSection from '../../../components/FaqSection.astro';
 import FaqItem from '../../../components/FaqItem.astro';
 import CallToAction from '../../../components/CallToAction.astro';
@@ -89,12 +89,12 @@ const navLinks = [
     label: 'Why a Destination DJ',
     href: '#Why-You-Need-a-Destination-Wedding-DJ',
   },
-  { label: 'How Planning Works', href: '#How-Planning-Works' },
+  { label: 'DJ + Sax', href: '#dj-sax' },
   {
     label: 'Reviews',
     href: '#Featured-Destination-Wedding-Client-Testimonials',
   },
-  { label: 'DJ + Sax', href: '#dj-sax' },
+  { label: 'How Planning Works', href: '#How-Planning-Works' },
   { label: 'Budget', href: '#How-to-Budget-for-Destination-Music' },
   { label: 'FAQs', href: '#Frequently-Asked-Questions' },
 ];
@@ -163,6 +163,7 @@ const navLinks = [
     eyebrow="why travel with a pro"
     heading="Why You Need a Destination Wedding DJ"
     alt={true}
+    layout="horizontal"
   >
     <p slot="intro">
       You are planning a wedding in a{' '}
@@ -176,44 +177,78 @@ const navLinks = [
       >. The venue is set and the views are stunning, but what about the music?
     </p>
     <FeatureCard
-      title="A DJ Who Gets Your Style"
+      title="Built Around Your Taste"
       icon="music-heart"
       iconSize="3em"
     >
       <p>
-        In many remote destinations, finding a professional DJ who understands
-        your style can be a challenge. Bring someone who already knows how to
-        read your crowd and build the soundtrack around your taste.
+        Remote venues rarely come with a DJ who already gets your vibe. DJ Misha
+        collaborates closely with you before the trip so every set reflects the
+        music that resonates with you.
       </p>
     </FeatureCard>
     <FeatureCard
-      title="The Party You're Picturing"
+      title="A Dance Floor Worth the Trip"
       icon="speech-note"
       iconSize="3em"
     >
       <p>
-        You should have a DJ who can deliver the party you are picturing. Hiring
-        a destination wedding DJ puts your celebration in experienced hands from
-        the first planning call to the last song.
+        Great destination weddings live or die by the reception. You get an
+        experienced DJ who knows how to build momentum, read your crowd, and
+        keep the floor packed until the lights come up.
       </p>
     </FeatureCard>
     <FeatureCard
-      title="Music That Matches the Setting"
+      title="Soundtrack for the Setting"
       icon="turntable"
       iconSize="3em"
     >
       <p>
-        You are investing in a professional who can deliver the atmosphere you
-        envision, with music that matches the setting and turns your wedding
-        weekend into a celebration worth the trip.
+        From sunset cocktails to late-night sets, the music shifts naturally
+        with the space and the moment. DJ Misha also handles the technical rider
+        with local sound vendors so the audio fits the venue.
       </p>
     </FeatureCard>
   </FeatureGrid>
 
+  <ImageTextSplit
+    id="dj-sax"
+    image="/images/sax-page-mock/sax-fireplace-0322.webp"
+    alt="Saxophonist Jason Whitmore playing live at a private celebration"
+    caption="Live saxophone and DJ set at a private celebration"
+    reverse={true}
+  >
+    <h2>The DJ + Saxophone Duo</h2>
+
+    <p>
+      The pairing of a skilled DJ with a live saxophonist brings a striking
+      energy to a wedding. DJ Misha has long performed the{' '}
+      <a
+        href="/dj-saxophone/"
+        title="DJ and Saxophone"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_sax">DJ and saxophone</a
+      > duo, blending live saxophone with his DJ sets. <br /><br />It is a
+      high-energy experience that keeps guests on the dance floor. You can
+      choose the duo or a solo DJ performance, and DJ Misha brings the talent
+      and experience to match your celebration.
+    </p>
+  </ImageTextSplit>
+
+  <HomepageTestimonials
+    id="Featured-Destination-Wedding-Client-Testimonials"
+    reviewIds={['cd3a0979', '94fe245a', '92aa0357']}
+    eyebrow="reviews"
+    headline="Featured Destination Wedding Client Testimonials"
+    desktopCardCount={3}
+  />
+
   <TimelineSection
     id="How-Planning-Works"
-    eyebrow="how it works"
+    eyebrow="from first call to showtime"
     heading="How Planning Works"
+    alt={true}
   >
     <p slot="intro">
       Planning a wedding from afar takes care, and the music should not add to
@@ -261,45 +296,32 @@ const navLinks = [
     </TimelineItem>
   </TimelineSection>
 
-  <TestimonialSlideshow
-    id="Featured-Destination-Wedding-Client-Testimonials"
-    reviewIds={['cd3a0979', '94fe245a', '92aa0357']}
-    eyebrow="reviews"
-    heading="Featured Destination Wedding Client Testimonials"
-  />
-
-  <ImageTextSplit
-    id="dj-sax"
-    image="/images/sax-page-mock/sax-fireplace-0322.webp"
-    alt="Saxophonist Jason Whitmore playing live at a private celebration"
-    caption="Live saxophone and DJ set at a private celebration"
-    reverse={true}
-    alt_bg={true}
+  <HighlightPanel
+    id="tech-standard"
+    heading="The Technical Standard"
+    icon="speaker"
   >
-    <h2>The DJ + Saxophone Duo</h2>
-
     <p>
-      The pairing of a skilled DJ with a live saxophonist brings a striking
-      energy to a wedding. DJ Misha has long performed the{' '}
-      <a
-        href="/dj-saxophone/"
-        title="DJ and Saxophone"
-        data-track-event="internal_link_click"
-        data-track-location="body"
-        data-track-label="to_sax">DJ and saxophone</a
-      > duo, blending live saxophone with his DJ sets. <br /><br />It is a
-      high-energy experience that keeps guests on the dance floor. You can
-      choose the duo or a solo DJ performance, and DJ Misha brings the talent
-      and experience to match your celebration.
+      Great music deserves great sound. DJ Misha makes sure the audio at your
+      event is clear and full.
     </p>
-  </ImageTextSplit>
+    <p>
+      He sends trusted local partners a detailed technical rider that lists the
+      speakers, subwoofers and DJ equipment the event needs.
+    </p>
+    <p>
+      From the ceremony vows to the final dance track, the sound is set up to
+      carry the room.
+    </p>
+  </HighlightPanel>
 
-  <ChecklistSection
-    id="How-to-Budget-for-Destination-Music"
-    eyebrow="budgeting"
-    heading="How to Budget for Destination Music"
-  >
-    <p slot="intro">
+  <CenteredTextBlock id="How-to-Budget-for-Destination-Music" align="left">
+    <SectionHeading
+      eyebrow="budgeting"
+      title="How to Budget for Destination Music"
+      align="left"
+    />
+    <p>
       To ensure transparency and help you plan, here is a breakdown of the
       typical costs associated with hiring a traveling artist for your wedding.
     </p>
@@ -366,31 +388,11 @@ const navLinks = [
       approximately <strong>$9,000 to $10,000+</strong> for a premium, professional
       destination wedding DJ experience.
     </p>
-  </ChecklistSection>
-
-  <HighlightPanel
-    id="tech-standard"
-    heading="The Technical Standard"
-    icon="speaker"
-    alt={true}
-  >
-    <p>
-      Great music deserves great sound. DJ Misha makes sure the audio at your
-      event is clear and full.
-    </p>
-    <p>
-      He sends trusted local partners a detailed technical rider that lists the
-      speakers, subwoofers and DJ equipment the event needs.
-    </p>
-    <p>
-      From the ceremony vows to the final dance track, the sound is set up to
-      carry the room.
-    </p>
-  </HighlightPanel>
+  </CenteredTextBlock>
 
   <FaqSection
     id="Frequently-Asked-Questions"
-    eyebrow="faqs"
+    eyebrow="good to know"
     heading="Frequently Asked Questions"
   >
     <FaqItem question="Do you travel anywhere in the world?">
