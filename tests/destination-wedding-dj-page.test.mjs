@@ -295,7 +295,7 @@ describe('destination wedding DJ page', () => {
     ).toEqual(['cd3a0979', '94fe245a', '92aa0357']);
     expect(
       reviews
-        .find('.homepage-review-author')
+        .find('.homepage-review-candidate .homepage-review-author')
         .map((_, el) => $(el).text().trim())
         .get(),
     ).toEqual(['Amanda Liew', 'Rachael Brennan', 'Amanda Morrison']);
