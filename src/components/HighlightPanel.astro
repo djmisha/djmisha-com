@@ -22,7 +22,7 @@ const { heading, icon, alt = false, id } = Astro.props;
         <div class="highlight-panel__header">
           {icon && (
             <span class="highlight-panel__icon" aria-hidden="true">
-              <Icon name={icon} size="1.5em" />
+              <Icon name={icon} size="2.25rem" />
             </span>
           )}
           {heading && <h2 class="highlight-panel__heading">{heading}</h2>}
@@ -51,13 +51,32 @@ const { heading, icon, alt = false, id } = Astro.props;
   .highlight-panel__header {
     display: flex;
     align-items: center;
-    gap: 0.6em;
+    gap: 0.75em;
     margin-bottom: 1em;
   }
 
   .highlight-panel__icon {
     color: var(--color-accent);
     display: inline-flex;
+    flex: 0 0 auto;
+  }
+
+  .highlight-panel__icon :global(svg) {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  @media (max-width: 736px) {
+    .highlight-panel__header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.7em;
+    }
+
+    .highlight-panel__icon :global(svg) {
+      width: 3rem;
+      height: 3rem;
+    }
   }
 
   .highlight-panel__heading {

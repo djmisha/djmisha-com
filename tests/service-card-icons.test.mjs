@@ -85,6 +85,10 @@ describe('wedding page card icons', () => {
     }
   });
 
+  it('uses the tightened music-heart viewBox on the first wedding card', () => {
+    expect(weddingCards[0].svg.attr('viewBox')).toBe('7 8.5 50 50');
+  });
+
   it('draws the five new icons with square caps and miter joins', () => {
     for (const { icon, svg } of weddingCards.filter(
       ({ icon }) => icon !== 'music-heart',
