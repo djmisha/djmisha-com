@@ -236,7 +236,13 @@ describe('vinyl DJ service page', () => {
     expect($('.faq-section .section-heading__eyebrow').text()).toBe(
       'Before You Book',
     );
-    expect($('.cta-banner a[href="/contact/"]').text()).toBe(
+    expect(normalizeText($('.call-to-action h2').text())).toBe(
+      'Exceptional events deserve the right soundtrack',
+    );
+    expect($('.call-to-action p').text()).toBe(
+      "Let's bring your musical vision to life",
+    );
+    expect($('.call-to-action [data-mscf-open]').text()).toBe(
       'Reserve Your Date',
     );
     const eventCards = $('#events-that-suit .feature-card');

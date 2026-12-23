@@ -1,5 +1,5 @@
 ---
-import CtaBanner from '../../../components/CtaBanner.astro';
+import CallToAction from '../../../components/CallToAction.astro';
 import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
 import FaqItem from '../../../components/FaqItem.astro';
 import FaqSection from '../../../components/FaqSection.astro';
@@ -574,13 +574,9 @@ const navLinks = [
   </FaqSection>
 
   <div id="inquire-now">
-    <CtaBanner href="/contact/" buttonLabel="Reserve Your Date">
-      <h2>Ready for a Vinyl-Only Night?</h2>
-      <p>
-        Tell DJ Misha about your event and he will let you know if your date is
-        open. If handing the night to a vinyl selector sounds like your kind of
-        party, DJ Misha would love to hear from you.
-      </p>
-    </CtaBanner>
+    <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+      <h2>Exceptional events deserve the right soundtrack</h2>
+      <p>Let's bring your musical vision to life</p>
+    </CallToAction>
   </div>
 </LandingLayout>

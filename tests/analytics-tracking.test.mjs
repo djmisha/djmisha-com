@@ -145,7 +145,7 @@ describe('analytics tracking markup', () => {
       'services/vinyl-dj-san-diego/index.html',
     ]) {
       const $ = page(slug);
-      expect($('.cta-banner__button').attr('data-track-event')).toBe(
+      expect($('.call-to-action [data-mscf-open]').attr('data-track-event')).toBe(
         'cta_click',
       );
     }

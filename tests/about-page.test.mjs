@@ -93,9 +93,12 @@ describe('about page', () => {
   it('renders the specified hero, heading hierarchy, and section nav', () => {
     expect($('.hero-section')).toHaveLength(1);
     expect($('.hero-section').attr('aria-label')).toBe(
-      'Turntables and mixer on a DJ booth lit in blue',
+      'DJ Misha performing at the Uncorked Wine Festival in San Diego',
     );
-    expect($('.hero-section').attr('style')).toContain('/images/banner.webp');
+    expect($('.hero-section').attr('style')).toContain(
+      '/images/about/uncorked-wine-festival-san-diego-DJ-25-X3.webp',
+    );
+    expect($('.hero-section').attr('style')).toContain('background-position: bottom');
     expect($('.hero-headline p').text()).toBe(
       'Music, Craft, and Dance Floor Energy',
     );

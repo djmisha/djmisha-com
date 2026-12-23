@@ -10,7 +10,7 @@ import FeatureCard from '../../components/FeatureCard.astro';
 import HomepageTestimonials from '../../components/HomepageTestimonials.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
-import CtaBanner from '../../components/CtaBanner.astro';
+import CallToAction from '../../components/CallToAction.astro';
 import { saxHero } from '../../data/sax-hero';
 import { buildJsonLd } from '../../data/schema';
 import { SITE_URL } from '../../data/config';
@@ -382,12 +382,8 @@ const navLinks = [
     </FaqItem>
   </FaqSection>
 
-  <CtaBanner href="/contact/" buttonLabel="Reserve your date">
-    <h2>Check Your Date</h2>
-    <p>
-      Ready for a dance floor that goes off? Send DJ Misha your date and event
-      details, and he'll get back to you with availability and a quote.
-    </p>
-    <p>We'll get back to you within minutes with availability.</p>
-  </CtaBanner>
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack</h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 </LandingLayout>

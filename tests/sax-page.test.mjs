@@ -129,7 +129,7 @@ describe('saxophone page body', () => {
       'H2 How Booking Works',
       'H2 DJ and Saxophone FAQs',
       ...faqItems.map(({ question }) => `H3 ${question}`),
-      'H2 Check Your Date',
+      'H2 Exceptional events deserve the right soundtrack',
     ]);
     expect(normalizeText($('main').text())).not.toContain(
       'Meet the Saxophonists',
@@ -296,12 +296,16 @@ describe('saxophone page body', () => {
       'Read more reviews',
     );
     expect($('.homepage-review-selected')).toHaveLength(3);
-    expect($('.cta-banner a').attr('href')).toBe('/contact/');
-    expect($('.cta-banner a').text()).toBe('Reserve your date');
-    expect(normalizeText($('.cta-banner').text())).toContain(
-      "We'll get back to you within minutes with availability.",
+    expect(normalizeText($('.call-to-action h2').text())).toBe(
+      'Exceptional events deserve the right soundtrack',
     );
-    expect(normalizeText($('.cta-banner').text())).not.toContain('619');
+    expect($('.call-to-action p').text()).toBe(
+      "Let's bring your musical vision to life",
+    );
+    expect($('.call-to-action [data-mscf-open]').text()).toBe(
+      'Reserve Your Date',
+    );
+    expect(normalizeText($('.call-to-action').text())).not.toContain('619');
     expect($('#sidebar')).toHaveLength(0);
   });
 });

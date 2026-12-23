@@ -116,9 +116,14 @@ describe('music page', () => {
   it('renders the specified hero, heading hierarchy, and section nav', () => {
     expect($('.hero-section')).toHaveLength(1);
     expect($('.hero-section').attr('aria-label')).toBe(
-      'Turntables and mixer on a DJ booth lit in blue',
+      'DJ Misha mixing on a controller at an evening event',
     );
-    expect($('.hero-section').attr('style')).toContain('/images/banner.webp');
+    expect($('.hero-section').attr('style')).toContain(
+      '/images/music/hero.webp',
+    );
+    expect($('.hero-section').attr('style')).toContain(
+      'background-position: center',
+    );
     expect($('.hero-headline p').text()).toBe(
       'The Right Music, For Your Event, At Every Moment',
     );
@@ -239,7 +244,10 @@ describe('music page', () => {
       'Every Event is a Custom Experience',
     );
     expect($('#every-event-is-a-custom-experience img').attr('src')).toBe(
-      '/images/corporate-event-dj/dj-misha-pacific-magazine.webp',
+      '/images/music/dj-misha-outdoor-festival.webp',
+    );
+    expect($('#every-event-is-a-custom-experience figcaption').text()).toBe(
+      'DJ Misha playing at Uncorked Wine Festival',
     );
     expect($('#every-event-is-a-custom-experience p')).toHaveLength(3);
     expect(
@@ -331,7 +339,10 @@ describe('music page', () => {
 
   it('keeps curation and client copy, drops the old inline Google quotes, and uses the specified photos', () => {
     expect($('#how-dj-misha-curates-a-set img').attr('src')).toBe(
-      '/images/vinyl-records-page/hero-vinyl.webp',
+      '/images/music/dj-misha-vinyl-turntables.webp',
+    );
+    expect($('#how-dj-misha-curates-a-set figcaption').text()).toBe(
+      'DJ Misha spinning records for Pacific Magazine',
     );
     expect($('#how-dj-misha-curates-a-set p')).toHaveLength(4);
     expect(normalizeText($('#how-dj-misha-curates-a-set').text())).toContain(
@@ -339,7 +350,10 @@ describe('music page', () => {
     );
 
     expect($('#working-with-clients-on-music img').attr('src')).toBe(
-      '/images/corporate-event-dj/dj-misha-playing-dance-music.webp',
+      '/images/music/dj-misha-crowd-event.webp',
+    );
+    expect($('#working-with-clients-on-music figcaption').text()).toBe(
+      'DJ Misha playing dance music at Margarita Month Festival',
     );
     expect($('#working-with-clients-on-music p')).toHaveLength(4);
     expect(normalizeText($('#working-with-clients-on-music').text())).toContain(

@@ -58,7 +58,10 @@ describe('homepage testimonial row', () => {
     expect(
       fs.existsSync(path.join(root, 'src/components/TestimonialSlideshow.astro')),
     ).toBe(false);
-    expect(designGuide('.cta-banner')).toHaveLength(1);
+    expect(
+      fs.existsSync(path.join(root, 'src/components/CtaBanner.astro')),
+    ).toBe(false);
+    expect(designGuide('.cta-banner')).toHaveLength(0);
     expect(designGuide('.call-to-action')).toHaveLength(1);
     expect(designGuide('.call-to-action [data-mscf-open]')).toHaveLength(1);
 

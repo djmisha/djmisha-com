@@ -2,6 +2,7 @@
 export interface Props {
   backgroundImage: string;
   backgroundImages?: string[];
+  backgroundPosition?: string;
   alt: string;
   /**
    * Anchor selector (e.g. "#intro") the scroll-down link jumps to. Should point
@@ -10,7 +11,20 @@ export interface Props {
   scrollTarget?: string;
 }
 
-const { backgroundImage, backgroundImages, alt, scrollTarget } = Astro.props;
+const {
+  backgroundImage,
+  backgroundImages,
+  backgroundPosition,
+  alt,
+  scrollTarget,
+} = Astro.props;
+
+const backgroundImageStyle = backgroundImages
+  ? 'background-image: none;'
+  : `background-image: url('${backgroundImage}');`;
+const backgroundPositionStyle = backgroundPosition
+  ? ` background-position: ${backgroundPosition};`
+  : '';
 
 // `headline` is the large promotional line (the best quote); `title` is the
 // page H1, rendered smaller beneath it.
@@ -20,9 +34,7 @@ const hasTitle = Astro.slots.has('title');
 
 <section
   class="hero-section"
-  style={backgroundImages
-    ? 'background-image: none;'
-    : `background-image: url('${backgroundImage}');`}
+  style={`${backgroundImageStyle}${backgroundPositionStyle}`}
   data-background-images={backgroundImages && JSON.stringify(backgroundImages)}
   aria-label={alt}
 >
@@ -112,9 +124,9 @@ const hasTitle = Astro.slots.has('title');
     height: 100%;
     background: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0.45) 0%,
-      rgba(0, 0, 0, 0.55) 55%,
-      rgba(0, 0, 0, 0.75) 100%
+      rgba(0, 0, 0, 0.225) 0%,
+      rgba(0, 0, 0, 0.275) 55%,
+      rgba(0, 0, 0, 0.375) 100%
     );
     z-index: 1;
   }
