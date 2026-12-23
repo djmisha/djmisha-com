@@ -11,14 +11,53 @@
     data-track-event="cta_click"
     data-track-location="flyout"
     data-track-label="flyout_book_your_date"
-    ><img
-      src="/images/djmisha-chat.webp"
-      alt="Book Your Date, Let's Connect"
-      width="240"
-      height="240"
-      decoding="async"
-    />
-    <span>Book Your Date<br />Let's Connect</span>
+  >
+    <span class="flyout-photo">
+      <img
+        src="/images/djmisha-chat.webp"
+        alt="Book Your Date, Let's Connect"
+        width="240"
+        height="240"
+        decoding="async"
+      />
+      <span class="record-platter" aria-hidden="true"></span>
+      <span class="record-label" aria-hidden="true"></span>
+      <span class="record-spindle" aria-hidden="true"></span>
+      <svg
+        class="record-tonearm"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle
+          cx="89"
+          cy="11"
+          r="8"
+          fill="#2a2a2a"
+          stroke="#d7dbe0"
+          stroke-width="1.5"></circle>
+        <circle cx="89" cy="11" r="3.5" fill="#d7dbe0"></circle>
+        <path
+          d="M85 17 C82 26 81.5 35 81.3 43"
+          fill="none"
+          stroke="#d7dbe0"
+          stroke-width="2.6"
+          stroke-linecap="round"></path>
+        <path
+          d="M81.3 43.2 L86.3 48.2 L82.3 56.2 L77.3 51.2 Z"
+          fill="#d7dbe0"
+          stroke="#aab1b8"
+          stroke-width="0.7"
+          stroke-linejoin="round"></path>
+        <path
+          d="M82.3 55.3 L81.3 57.5"
+          stroke="#f4f6f8"
+          stroke-width="1.4"
+          stroke-linecap="round"></path>
+        <circle cx="81.3" cy="57.5" r="1.3" fill="#f4f6f8"></circle>
+      </svg>
+    </span>
+    <span class="flyout-label">Book Your Date<br />Let's Connect</span>
   </a>
 </div>
 
@@ -34,9 +73,20 @@
     };
     window.addEventListener('scroll', onScroll);
 
-    window.setInterval(() => {
-      flyout.classList.toggle('hello-shake');
-    }, 60000);
+    const record = flyout.querySelector<HTMLElement>('.flyout-photo');
+    const photo = record?.querySelector('img');
+    if (record && photo) {
+      photo.addEventListener('animationend', () => {
+        photo.classList.remove('record-spin');
+        record.classList.remove('is-spinning');
+      });
+      window.setInterval(() => {
+        photo.classList.remove('record-spin');
+        void photo.offsetWidth;
+        photo.classList.add('record-spin');
+        record.classList.add('is-spinning');
+      }, 60000);
+    }
 
     function watchBottom() {
       const trigger =
@@ -100,14 +150,18 @@
     }
   }
 
-  .lets-chat a {
+  .lets-chat a,
+  .lets-chat a:hover,
+  .lets-chat a:focus {
     color: var(--color-text-strong) !important;
     font-size: 11px;
     line-height: 15px;
     letter-spacing: 0.5px;
+    text-decoration: none;
+    border-bottom: none;
   }
 
-  .lets-chat a span {
+  .lets-chat .flyout-label {
     background: var(--color-black);
     padding: 2px 4px;
     display: block;
@@ -118,33 +172,136 @@
     display: none;
   }
 
-  .hello-shake {
-    animation: shake 0.82s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    perspective: 1000px;
+  .flyout-photo {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    z-index: 0;
   }
 
-  @keyframes shake {
-    10%,
-    90% {
-      transform: translate3d(-1px, 0, 0);
+  .record-platter {
+    position: absolute;
+    top: -12%;
+    left: -12%;
+    width: 124%;
+    height: 124%;
+    border-radius: 50%;
+    background:
+      conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.12),
+        transparent 14%,
+        transparent 86%,
+        rgba(255, 255, 255, 0.12)
+      ),
+      radial-gradient(
+        circle at 50% 50%,
+        #1c1c1c 0 55%,
+        #2c2c2c 56% 72%,
+        #141414 73% 100%
+      );
+    box-shadow:
+      0 2px 6px rgba(0, 0, 0, 0.5),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .record-platter::before {
+    content: '';
+    position: absolute;
+    inset: 5%;
+    border: 2px dotted rgba(235, 240, 245, 0.55);
+    border-radius: 50%;
+  }
+
+  .record-platter::after {
+    content: '';
+    position: absolute;
+    top: 7%;
+    left: 50%;
+    width: 3%;
+    height: 6%;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: rgba(244, 246, 248, 0.7);
+  }
+
+  .record-label {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--color-black);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .record-spindle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3%;
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 35% 30%,
+      #fff,
+      #d9dde2 45%,
+      #8d949b 75%,
+      #5c6268
+    );
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.55),
+      inset 0 0 1px rgba(255, 255, 255, 0.85);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .record-tonearm {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 3;
+  }
+
+  .flyout-photo.is-spinning .record-platter,
+  .flyout-photo.is-spinning .record-label,
+  .flyout-photo.is-spinning .record-spindle,
+  .flyout-photo.is-spinning .record-tonearm {
+    opacity: 1;
+  }
+
+  .flyout-photo.is-spinning .record-platter {
+    animation: record-spin 4s cubic-bezier(0.33, 0, 0.67, 1) both;
+  }
+
+  .lets-chat img.record-spin {
+    animation: record-spin 4s cubic-bezier(0.33, 0, 0.67, 1) both;
+  }
+
+  @keyframes record-spin {
+    from {
+      transform: rotate(0deg);
     }
 
-    20%,
-    80% {
-      transform: translate3d(2px, 0, 0);
-    }
-
-    30%,
-    50%,
-    70% {
-      transform: translate3d(-4px, 0, 0);
-    }
-
-    40%,
-    60% {
-      transform: translate3d(4px, 0, 0);
+    to {
+      transform: rotate(1080deg);
     }
   }
 </style>
