@@ -93,7 +93,8 @@ describe('Astro-managed application scripts', () => {
     expect(homeModules).toContain('video-mobile.mp4');
     expect(homeModules).toContain('.homepage-review-candidate');
     expect(homeModules).not.toContain('review-card-hidden');
-    expect(aboutModules).toContain('ngg-gallery-sidebar');
+    expect(aboutModules).toContain('mscf-input-name');
+    expect(aboutModules).not.toContain('ngg-gallery-sidebar');
     expect(aboutModules).not.toContain('video-mobile.mp4');
     expect(aboutModules).not.toContain('review-card-hidden');
     expect(reviewsModules).toContain('review-card-hidden');
