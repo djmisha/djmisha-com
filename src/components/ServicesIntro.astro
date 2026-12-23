@@ -1,0 +1,86 @@
+---
+export interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+}
+
+const { eyebrow, title, lead } = Astro.props;
+---
+
+<section class="svc-intro">
+  <div class="svc-intro__inner">
+    <p class="svc-eyebrow">{eyebrow}</p>
+    <h1 class="svc-intro__title">{title}</h1>
+    <p class="svc-intro__lead">{lead}</p>
+  </div>
+</section>
+
+<style>
+  .svc-eyebrow {
+    margin: 0 0 0.9em 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .svc-intro {
+    padding: calc(3.5em + clamp(3rem, 6vw, 5.5rem)) var(--section-padding-x)
+      clamp(1.5rem, 3vw, 2.5rem);
+    text-align: center;
+  }
+
+  .svc-intro__inner {
+    max-width: 46em;
+    margin: 0 auto;
+  }
+
+  .svc-intro__title {
+    margin: 0;
+    font-size: clamp(2.6rem, 5vw, 4.25rem);
+    line-height: 1.08;
+    font-weight: 200;
+    letter-spacing: -0.01em;
+    color: var(--color-text-strong);
+  }
+
+  .svc-intro__lead {
+    margin: 1.6em auto 0;
+    max-width: 40em;
+    font-size: 1.05em;
+    font-weight: 200;
+    line-height: 1.8;
+    color: var(--color-text);
+  }
+
+  @media screen and (min-width: 981px) {
+    .svc-intro {
+      padding-top: calc(3.5em + 1.5rem);
+      padding-bottom: 0.25rem;
+    }
+
+    .svc-intro__lead {
+      margin-top: 1em;
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .svc-intro {
+      padding-top: calc(3.5em + 2.75rem);
+      padding-bottom: 0.75rem;
+    }
+
+    .svc-intro__title {
+      font-size: 2.5rem;
+    }
+
+    .svc-intro__lead {
+      margin-top: 1.25em;
+      font-size: 1rem;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+  }
+</style>

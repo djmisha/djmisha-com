@@ -69,28 +69,20 @@ describe('site accessibility structure', () => {
     });
   });
 
-  it('renders the vinyl card full-width with a title link that has no hover style', () => {
+  it('renders the vinyl format card with a followed title link', () => {
     const $ = load(
       fs.readFileSync(path.join(distDir, 'services/index.html'), 'utf8'),
     );
     const titleLink = $(
-      'h3.service-box__title a.service-box__title-link[href="/services/vinyl-dj-san-diego/"]',
+      '#the-performance h3.svc-card__title a.svc-card__link[href="/services/vinyl-dj-san-diego/"]',
     );
-    const card = titleLink.closest('.service-box');
 
     expect(titleLink.length).toBe(1);
     expect(titleLink.attr('href')).toBe('/services/vinyl-dj-san-diego/');
-    expect(titleLink.text()).toBe('Vinyl Record DJ Set');
-    expect(card.closest('.col-12').length).toBe(1);
-    expect(card.hasClass('service-box--featured')).toBe(true);
-    expect(card.find('.service-box__aside a.button').attr('href')).toBe(
-      '/services/vinyl-dj-san-diego/',
-    );
+    expect(titleLink.text().trim()).toBe('Vinyl Only');
+    expect(titleLink.attr('rel') || '').not.toMatch(/nofollow/);
     expect(siteCss).toMatch(
       /a:hover\s*\{\s*color:\s*var\(--color-accent-hover\)\s*!important;\s*border-bottom-color:\s*transparent;/,
-    );
-    expect(siteCss).toMatch(
-      /\.service-box__title-link:hover\s*\{\s*--color-accent-hover:\s*var\(--color-text-strong\);\s*border-bottom:\s*0;/,
     );
   });
 
@@ -139,25 +131,28 @@ describe('site accessibility structure', () => {
     const $ = load(
       fs.readFileSync(path.join(distDir, 'services/index.html'), 'utf8'),
     );
-    const titleLinks = $(
-      '#primary-services h3.service-box__title a.service-box__title-link',
-    );
+    const titleLinks = $('main a.svc-card__link, .svc-banner--destination a');
 
     expect(
       titleLinks
         .toArray()
-        .map((link) => [$(link).text(), $(link).attr('href')]),
+        .map((link) => [$(link).text().replace(/\s+/g, ' ').trim(), $(link).attr('href')]),
     ).toEqual([
+      ['Custom DJ Set', '/music/'],
       ['DJ & Saxophone', '/dj-saxophone/'],
+      ['Vinyl Only', '/services/vinyl-dj-san-diego/'],
+      [
+        'Based in San Diego. Available Worldwide.',
+        '/services/destination-wedding-dj/',
+      ],
       ['Wedding DJ', '/services/wedding-dj-in-san-diego/'],
       ['Corporate Event DJ', '/services/corporate-event-dj-in-san-diego/'],
-      ['Party DJ', '/services/party-birthday-dj-in-san-diego/'],
-      ['Destination DJ', '/services/destination-wedding-dj/'],
-      ['Vinyl Record DJ Set', '/services/vinyl-dj-san-diego/'],
+      [
+        'Private Party & Birthday DJ',
+        '/services/party-birthday-dj-in-san-diego/',
+      ],
     ]);
-    expect(
-      $('#primary-services h3.service-box__title a[rel~="nofollow"]').length,
-    ).toBe(0);
+    expect($('main a[rel~="nofollow"]').length).toBe(0);
   });
 
   it('gives homepage Learn More links descriptive names', () => {

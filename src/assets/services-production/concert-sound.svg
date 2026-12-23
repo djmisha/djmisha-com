@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+  <g transform="translate(0, 2)">
+  <!-- Top rigging flybar -->
+  <rect x="64" y="11" width="152" height="5" stroke-width="1.15" />
+  <path d="M84 8 V11 M196 8 V11" stroke-width="1.15" />
+  <!-- 4 stacked horizontal line-array speakers -->
+  
+  <g>
+    <rect x="52" y="16" width="176" height="17.5" stroke-width="1.35" />
+    <!-- Side rigging frames -->
+    <path d="M64 16 V33.5 M216 16 V33.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="58" cy="24.75" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="222" cy="24.75" r="1.4" fill="currentColor" stroke="none" />
+    <!-- Twin horizontal drivers -->
+    <circle cx="88" cy="24.75" r="6" stroke-width="1.15" />
+    <circle cx="88" cy="24.75" r="1.7" fill="currentColor" stroke="none" />
+    <circle cx="192" cy="24.75" r="6" stroke-width="1.15" />
+    <circle cx="192" cy="24.75" r="1.7" fill="currentColor" stroke="none" />
+    <!-- Center line-array waveguide horn -->
+    <rect x="112" y="19" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M126 19 V30.5 M140 19 V30.5 M154 19 V30.5" stroke-width="0.75" stroke-opacity="0.5" />
+  </g>
+
+  <g>
+    <rect x="52" y="36.5" width="176" height="17.5" stroke-width="1.35" />
+    <!-- Side rigging frames -->
+    <path d="M64 36.5 V54 M216 36.5 V54" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="58" cy="45.25" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="222" cy="45.25" r="1.4" fill="currentColor" stroke="none" />
+    <!-- Twin horizontal drivers -->
+    <circle cx="88" cy="45.25" r="6" stroke-width="1.15" />
+    <circle cx="88" cy="45.25" r="1.7" fill="currentColor" stroke="none" />
+    <circle cx="192" cy="45.25" r="6" stroke-width="1.15" />
+    <circle cx="192" cy="45.25" r="1.7" fill="currentColor" stroke="none" />
+    <!-- Center line-array waveguide horn -->
+    <rect x="112" y="39.5" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M126 39.5 V51 M140 39.5 V51 M154 39.5 V51" stroke-width="0.75" stroke-opacity="0.5" />
+  </g>
+
+  <g>
+    <rect x="52" y="57" width="176" height="17.5" stroke-width="1.35" />
+    <!-- Side rigging frames -->
+    <path d="M64 57 V74.5 M216 57 V74.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="58" cy="65.75" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="222" cy="65.75" r="1.4" fill="currentColor" stroke="none" />
+    <!-- Twin horizontal drivers -->
+    <circle cx="88" cy="65.75" r="6" stroke-width="1.15" />
+    <circle cx="88" cy="65.75" r="1.7" fill="currentColor" stroke="none" />
+    <circle cx="192" cy="65.75" r="6" stroke-width="1.15" />
+    <circle cx="192" cy="65.75" r="1.7" fill="currentColor" stroke="none" />
+    <!-- Center line-array waveguide horn -->
+    <rect x="112" y="60" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M126 60 V71.5 M140 60 V71.5 M154 60 V71.5" stroke-width="0.75" stroke-opacity="0.5" />
+  </g>
+
+  <g>
+    <rect x="52" y="77.5" width="176" height="17.5" stroke-width="1.35" />
+    <!-- Side rigging frames -->
+    <path d="M64 77.5 V95 M216 77.5 V95" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="58" cy="86.25" r="1.4" fill="currentColor" stroke="none" />
+    <circle cx="222" cy="86.25" r="1.4" fill="currentColor" stroke="none" />
+    <!-- Twin horizontal drivers -->
+    <circle cx="88" cy="86.25" r="6" stroke-width="1.15" />
+    <circle cx="88" cy="86.25" r="1.7" fill="currentColor" stroke="none" />
+    <circle cx="192" cy="86.25" r="6" stroke-width="1.15" />
+    <circle cx="192" cy="86.25" r="1.7" fill="currentColor" stroke="none" />
+    <!-- Center line-array waveguide horn -->
+    <rect x="112" y="80.5" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M126 80.5 V92 M140 80.5 V92 M154 80.5 V92" stroke-width="0.75" stroke-opacity="0.5" />
+  </g>
+
+  <!-- Inter-cabinet rigging links -->
+  <path d="M58 33.5 V36.5 M222 33.5 V36.5 M58 54 V57 M222 54 V57 M58 74.5 V77.5 M222 74.5 V77.5" stroke-width="1.1" />
+  <!-- Ground-stack bumper beam -->
+  <rect x="44" y="98" width="192" height="7" stroke-width="1.25" />
+  <path d="M58 95 V98 M222 95 V98 M110 98 V105 M170 98 V105" stroke-width="1.0" />
+  <!-- 4 subwoofers along bottom -->
+  
+  <g>
+    <rect x="24" y="105" width="55" height="57" stroke-width="1.35" />
+    <rect x="27.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="51.5" cy="130" r="18" stroke-width="1.3" />
+    <circle cx="51.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="51.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
+    <rect x="34.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+
+  <g>
+    <rect x="83" y="105" width="55" height="57" stroke-width="1.35" />
+    <rect x="86.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="110.5" cy="130" r="18" stroke-width="1.3" />
+    <circle cx="110.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="110.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
+    <rect x="93.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+
+  <g>
+    <rect x="142" y="105" width="55" height="57" stroke-width="1.35" />
+    <rect x="145.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="169.5" cy="130" r="18" stroke-width="1.3" />
+    <circle cx="169.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="169.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
+    <rect x="152.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+
+  <g>
+    <rect x="201" y="105" width="55" height="57" stroke-width="1.35" />
+    <rect x="204.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="228.5" cy="130" r="18" stroke-width="1.3" />
+    <circle cx="228.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="228.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
+    <rect x="211.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+
+  </g>
+</svg>

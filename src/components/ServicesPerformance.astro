@@ -1,0 +1,125 @@
+---
+import ServicesBanner from './ServicesBanner.astro';
+import ServicesCard from './ServicesCard.astro';
+import ServicesGrid from './ServicesGrid.astro';
+import ServicesSectionHeading from './ServicesSectionHeading.astro';
+
+const formats = [
+  {
+    title: 'Custom DJ Set',
+    href: '/music/',
+    icon: 'turntable' as const,
+    copy: 'A custom DJ set built for you. Live room-reading, tight transitions, and low-key, confident MC work from first track to last call.',
+    barLeft: 'DJ + MC',
+    barRight: ['From $2,500'],
+    trackLabel: 'card_custom_dj_title',
+  },
+  {
+    title: 'DJ & Saxophone',
+    href: '/dj-saxophone/',
+    icon: 'saxophone' as const,
+    copy: 'Live saxophone layered right over the DJ set—stepping straight onto the dance floor to take the party to its peak.',
+    barLeft: 'Live Sax + DJ Fusion',
+    barRight: ['From $4,500'],
+    trackLabel: 'card_dj_sax_title',
+  },
+  {
+    title: 'Vinyl Only',
+    href: '/services/vinyl-dj-san-diego/',
+    icon: 'record-sleeves' as const,
+    copy: 'Real records, two turntables, mixed live by ear. Warm analog sound and genuine selector craft for music-forward events.',
+    barLeft: 'All-Vinyl Set',
+    barRight: ['From $2,500'],
+    trackLabel: 'card_vinyl_only_title',
+  },
+];
+---
+
+<section id="the-performance" class="svc-section svc-section--performance">
+  <div class="svc-inner">
+    <ServicesSectionHeading
+      eyebrow="how the night sounds"
+      title="The Performance"
+    />
+    <p class="svc-lead">Every booking starts with the performance format.</p>
+
+    <ServicesGrid>
+      {
+        formats.map((format) => (
+          <ServicesCard
+            variant="format"
+            title={format.title}
+            href={format.href}
+            formatIcon={format.icon}
+            copy={format.copy}
+            barLeft={format.barLeft}
+            barRight={format.barRight}
+            trackEvent="service_card_click"
+            trackLocation="services_performance"
+            trackLabel={format.trackLabel}
+          />
+        ))
+      }
+    </ServicesGrid>
+
+    <ServicesBanner
+      variant="destination"
+      title="Based in San Diego. Available Worldwide."
+      copy="Planning a destination wedding or corporate retreat? Any format above travels—from Hawaii to Montana to Nantucket and beyond."
+      meta="Destination Weddings & Events"
+      href="/services/destination-wedding-dj/"
+      trackEvent="service_card_click"
+      trackLocation="services_destination"
+      trackLabel="destination_banner_title"
+    />
+  </div>
+</section>
+
+<style>
+  .svc-inner {
+    max-width: 78em;
+    margin: 0 auto;
+  }
+
+  .svc-section {
+    padding: var(--section-padding-y) var(--section-padding-x);
+  }
+
+  .svc-section--performance {
+    padding-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .svc-lead {
+    max-width: var(--section-text-measure);
+    margin: calc(-1 * var(--section-heading-gap, 2.5rem) + 1.4rem) auto
+      var(--section-heading-gap, 2.5rem);
+    text-align: center;
+    font-weight: 200;
+    color: var(--color-text);
+  }
+
+  @media screen and (min-width: 981px) {
+    .svc-section--performance {
+      padding-top: 1.75rem;
+    }
+
+    .svc-section--performance :global(.svc-section-heading) {
+      margin-bottom: 1.25rem;
+    }
+
+    .svc-section--performance .svc-lead {
+      margin-top: calc(-1.25rem + 0.75rem);
+      margin-bottom: 1.75rem;
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .svc-lead {
+      text-wrap: pretty;
+    }
+
+    .svc-section--performance {
+      padding-top: 2.25rem;
+    }
+  }
+</style>

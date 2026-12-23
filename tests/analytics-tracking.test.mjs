@@ -126,8 +126,11 @@ describe('analytics tracking markup', () => {
   it('tracks services add-ons and landing-page CTAs', () => {
     const services = page('services/index.html');
     expect(
-      services('[data-track-location="services_addons"]').length,
-    ).toBe(4);
+      services('[data-track-location="services_performance"]').length,
+    ).toBe(3);
+    expect(
+      services('[data-track-location="services_events"]').length,
+    ).toBe(3);
 
     for (const slug of [
       'services/wedding-dj-in-san-diego/index.html',

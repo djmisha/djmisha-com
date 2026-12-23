@@ -1,0 +1,194 @@
+---
+import ServicesGrid from './ServicesGrid.astro';
+import ServicesSectionHeading from './ServicesSectionHeading.astro';
+
+const events = [
+  {
+    title: 'Wedding DJ',
+    href: '/services/wedding-dj-in-san-diego/',
+    copy: 'Ceremony, cocktail hour, timeline flow, and a packed reception floor.',
+  },
+  {
+    title: 'Corporate Event DJ',
+    href: '/services/corporate-event-dj-in-san-diego/',
+    copy: 'Polished, brand-ready production for galas, conferences, and after-parties (Tiffany & Co., Salesforce, Intel).',
+  },
+  {
+    title: 'Private Party & Birthday DJ',
+    href: '/services/party-birthday-dj-in-san-diego/',
+    copy: 'Milestone birthdays, anniversaries, and private celebrations built around your guests.',
+  },
+];
+---
+
+<section id="events-we-play" class="svc-section svc-section--events">
+  <div class="svc-inner">
+    <ServicesSectionHeading
+      eyebrow="tailored to your occasion"
+      title="Events DJ Misha Plays"
+    />
+    <p class="svc-lead">
+      Same selector craft, tailored to your timeline and crowd.
+    </p>
+    <ServicesGrid variant="events">
+      {
+        events.map((event) => (
+          <article class="svc-event svc-card--linked">
+            <div class="svc-card__head svc-card__head--event">
+              <h3 class="svc-event__title">
+                <a
+                  class="svc-card__link"
+                  href={event.href}
+                  data-track-event="service_card_click"
+                  data-track-location="services_events"
+                  data-track-label={event.title}
+                >
+                  <span>{event.title}</span>
+                </a>
+              </h3>
+              <span class="svc-card__arrow" aria-hidden="true">
+                &#8594;
+              </span>
+            </div>
+            <p class="svc-event__copy">{event.copy}</p>
+          </article>
+        ))
+      }
+    </ServicesGrid>
+  </div>
+</section>
+
+<style>
+  .svc-inner {
+    max-width: 78em;
+    margin: 0 auto;
+  }
+
+  .svc-section {
+    padding: var(--section-padding-y) var(--section-padding-x);
+  }
+
+  .svc-section--events {
+    padding-bottom: clamp(3.5rem, 7vw, 6rem);
+  }
+
+  .svc-lead {
+    max-width: var(--section-text-measure);
+    margin: calc(-1 * var(--section-heading-gap, 2.5rem) + 1.4rem) auto
+      var(--section-heading-gap, 2.5rem);
+    text-align: center;
+    font-weight: 200;
+    color: var(--color-text);
+  }
+
+  .svc-event {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(1.5rem, 2.2vw, 2rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    transition: border-color 0.25s ease;
+  }
+
+  .svc-event:hover {
+    border-top-color: var(--color-accent);
+  }
+
+  .svc-card__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55em;
+  }
+
+  .svc-card__head--event {
+    margin-bottom: 0.6em;
+  }
+
+  .svc-event__title {
+    margin: 0;
+    font-size: 1.25em;
+    line-height: 1.35;
+    font-weight: 300;
+    color: var(--color-text-strong);
+  }
+
+  .svc-card__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    color: var(--color-text-strong) !important;
+    text-decoration: none;
+    border: 0 !important;
+    font: inherit;
+  }
+
+  .svc-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .svc-card__link:focus-visible {
+    outline: none;
+  }
+
+  .svc-card--linked:has(.svc-card__link:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .svc-card__head--event .svc-card__arrow {
+    font-size: 0.95em;
+  }
+
+  .svc-card__arrow {
+    line-height: 1;
+    pointer-events: none;
+    display: inline-block;
+    color: var(--color-accent);
+    transform: translateX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .svc-card--linked:hover .svc-card__arrow,
+  .svc-card--linked:focus-within .svc-card__arrow {
+    transform: translateX(5px);
+  }
+
+  .svc-card--linked:hover .svc-card__link > span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .svc-event__copy {
+    margin: 0;
+    padding-bottom: 0.25rem;
+    font-size: 0.92em;
+    font-weight: 200;
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+
+  @media screen and (max-width: 736px) {
+    .svc-lead {
+      text-wrap: pretty;
+    }
+
+    .svc-event {
+      padding: 1.4rem 0 1.35rem;
+    }
+
+    .svc-event__copy {
+      text-wrap: pretty;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-event,
+    .svc-card__arrow {
+      transition: none !important;
+    }
+  }
+</style>
