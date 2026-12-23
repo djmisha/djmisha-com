@@ -378,7 +378,7 @@ describe('music page', () => {
     expect($('#how-music-sets-the-tone-and-vibe p')).toHaveLength(3);
     expect(
       normalizeText($('#how-music-sets-the-tone-and-vibe').text()),
-    ).toContain("That's the power of a great DJ.");
+    ).toContain('That’s the power of a great DJ.');
   });
 
   it('renders the nine playlist photo reviews with three desktop cards', () => {
@@ -392,7 +392,9 @@ describe('music page', () => {
         .get(),
     ).toEqual(reviewIds);
     expect(testimonials.find('.homepage-review-selected')).toHaveLength(3);
-    expect(testimonials.find('.homepage-review-avatar')).toHaveLength(9);
+    expect(
+      testimonials.find('.homepage-review-candidate .homepage-review-avatar'),
+    ).toHaveLength(9);
   });
 
   it('pairs the Reserve Your Date CTA with the hidden-trigger contact form', () => {
