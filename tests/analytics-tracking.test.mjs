@@ -168,6 +168,7 @@ describe('analytics tracking markup', () => {
     }
 
     for (const slug of [
+      'about/index.html',
       'dj-saxophone/index.html',
       'services/wedding-dj-in-san-diego/index.html',
       'services/corporate-event-dj-in-san-diego/index.html',
@@ -181,6 +182,16 @@ describe('analytics tracking markup', () => {
         expect($(el).attr('data-track-event')).toBe('section_nav_click');
         expect($(el).attr('data-track-label')).toBeTruthy();
       });
+    }
+
+    for (const slug of [
+      'dj-saxophone/index.html',
+      'services/wedding-dj-in-san-diego/index.html',
+      'services/corporate-event-dj-in-san-diego/index.html',
+      'services/party-birthday-dj-in-san-diego/index.html',
+      'services/vinyl-dj-san-diego/index.html',
+    ]) {
+      const $ = page(slug);
       expect($('[data-track-location="trust_footer"]').length).toBe(1);
     }
 

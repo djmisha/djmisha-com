@@ -1,237 +1,329 @@
 ---
-import PageLayout from '../../layouts/PageLayout.astro';
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import HeroSection from '../../components/HeroSection.astro';
+import SectionNav from '../../components/SectionNav.astro';
+import ImageTextSplit from '../../components/ImageTextSplit.astro';
+import FeatureGrid from '../../components/FeatureGrid.astro';
+import FeatureCard from '../../components/FeatureCard.astro';
+import HighlightPanel from '../../components/HighlightPanel.astro';
+import TimelineSection from '../../components/TimelineSection.astro';
+import TimelineItem from '../../components/TimelineItem.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../data/schema';
-const desc =
+import { SITE_URL } from '../../data/config';
+
+const title = 'About DJ Misha - Professional Top Rated DJ';
+const description =
   "DJ Misha's background and experience as a professional DJ. Discover his journey, musical influences, and performances that entertain audiences nationwide.";
-const ogT = "DJ Misha's biography and dj's career history.   ";
+const canonicalUrl = `${SITE_URL}/about/`;
+const ogImage = `${SITE_URL}/images/Best-San-Diego-DJ-djmisha.com-12.jpg`;
 const jsonLd = buildJsonLd({
   '@context': 'http://schema.org/',
   '@type': 'WebPage',
-  url: 'https://djmisha.com/about/',
+  url: canonicalUrl,
   headline: 'About DJ Misha',
-  mainEntityOfPage: 'https://djmisha.com/about/',
+  mainEntityOfPage: canonicalUrl,
 });
+
+const navLinks = [
+  { label: 'Approach', href: '#approach' },
+  { label: 'DJ + Sax', href: '#dj-sax' },
+  { label: 'Music Styles', href: '#music-styles' },
+  { label: 'Vinyl', href: '#vinyl' },
+  { label: 'Gigs & Gear', href: '#gigs' },
+  { label: 'Career Highlights', href: '#career-highlights' },
+];
 ---
 
-<PageLayout
-  title="About DJ Misha - Professional Top Rated DJ"
-  heading="About DJ Misha"
-  description={desc}
-  canonicalUrl="https://djmisha.com/about/"
-  ogTitle={ogT}
-  ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-  ogUrl="https://djmisha.com/about/"
+<LandingLayout
+  footer="default"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="website"
-  twitterTitle={ogT}
-  twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <figure class="wp-block-image size-full">
-    <img
-      width="800"
-      height="534"
-      src="/images/05-i-dsccmdj-l.jpg"
-      alt="DJing for 40th Birthday Party"
-      class="wp-image-1935"
-    />
-  </figure>
+  <HeroSection
+    backgroundImage="/images/banner.webp"
+    alt="Turntables and mixer on a DJ booth lit in blue"
+    scrollTarget="#approach"
+  >
+    <p slot="headline">Music, Craft, and Dance Floor Energy</p>
+    <h1 slot="title">About DJ Misha</h1>
+  </HeroSection>
 
-  <h2 class="wp-block-heading">
-    A Love for Dance Music and Approach to DJ&#8217;ing
-  </h2>
+  <SectionNav links={navLinks} />
 
-  <p>
-    DJ Misha is a dedicated and passionate DJ, who understands the emotional
-    power of music and the unique blend of art and science that defines
-    DJ&#8217;ing. His appreciation for the aesthetic aspects of DJ&#8217;ing and
-    a dedication to the craft drive him to spend countless hours collecting and
-    spinning vinyl records, curating DJ sets that expose audiences to
-    exceptional music and unique artists. With each set, DJ Misha aims to create
-    an environment where people can dance and connect with the music on a deeper
-    level.
-  </p>
+  <ImageTextSplit
+    id="approach"
+    image="/images/corporate-event-dj/dj-misha-playing-dance-music.webp"
+    alt="DJ Misha playing dance music at a 40th birthday party"
+  >
+    <h2>A Love for Dance Music and Approach to DJ’ing</h2>
+    <p>
+      DJ Misha is a dedicated and passionate DJ, who understands the emotional
+      power of music and the unique blend of art and science that defines
+      DJ’ing. His appreciation for the aesthetic aspects of DJ’ing and a
+      dedication to the craft drive him to spend countless hours collecting and
+      spinning vinyl records, curating DJ sets that expose audiences to
+      exceptional music and unique artists. With each set, DJ Misha aims to
+      create an environment where people can dance and connect with the music on
+      a deeper level.
+    </p>
+  </ImageTextSplit>
 
-  <h2 class="wp-block-heading">DJ and Saxophone Performance</h2>
+  <ImageTextSplit
+    id="dj-sax"
+    image="/images/sax-page-mock/sax-fireplace-0322.webp"
+    alt="Saxophonist Jason Whitmore playing live"
+    reverse={true}
+    alt_bg={true}
+  >
+    <h2>DJ and Saxophone Performance</h2>
+    <p>
+      Since 2007, DJ Misha has been performing alongside long-time collaborator
+      Jason Whitmore as a <a
+        href="/dj-saxophone/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_sax">DJ and Saxophone</a
+      > duo — a dynamic pairing that brings a unique live element to every set. They
+      were among the first to pioneer this now widely popular concept, starting in
+      Southern California and spreading worldwide. Together they travel across the
+      country performing at destination weddings and enterprise corporate events.
+      The combination of expertly curated DJ sets with the soulful, improvisational
+      energy of a live saxophone creates an unforgettable sonic experience that elevates
+      any celebration.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    Since 2007, DJ Misha has been performing alongside long-time collaborator
-    Jason Whitmore as a <a
-      href="/dj-saxophone/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_sax">DJ and Saxophone</a
-    > duo &#8212; a dynamic pairing that brings a unique live element to every set.
-    They were among the first to pioneer this now widely popular concept, starting
-    in Southern California and spreading worldwide. Together they travel across the
-    country performing at destination weddings and enterprise corporate events. The
-    combination of expertly curated DJ sets with the soulful, improvisational energy
-    of a live saxophone creates an unforgettable sonic experience that elevates any
-    celebration.
-  </p>
+  <FeatureGrid
+    id="music-styles"
+    eyebrow="what he spins"
+    heading="DJ Misha’s Music Styles"
+    layout="horizontal"
+  >
+    <p slot="intro">
+      DJ Misha blends modern dance music from track to track to keep the room
+      moving — dive deeper on the <a
+        href="/music/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_music">music page</a
+      >.
+    </p>
+    <FeatureCard title="House Music" icon="turntable" iconSize="3em">
+      <p>
+        Deep, tech, progressive, and melodic house — the rhythm-driven
+        foundation where DJ Misha's sound started and still lives.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Electronic & EDM" icon="sparkle-burst" iconSize="3em">
+      <p>
+        High-energy festival-style tracks and driving drops for the peak moments
+        of the night.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Top 40 & Dance Pop" icon="mirror-ball" iconSize="3em">
+      <p>
+        Crowd-pleasing anthems and modern remixes that bridge hardcore music
+        fans and casual listeners.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="80s, 90s, 2000s & 2010s"
+      icon="record-sleeves"
+      iconSize="3em"
+    >
+      <p>
+        Feel-good throwbacks across four decades that pull every generation onto
+        the dance floor.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Hip-Hop & R&B" icon="speaker" iconSize="3em">
+      <p>
+        Essential basslines and classics for crowds that want edge, bounce, and
+        swagger.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Lounge, Nu-Disco, Funk & More"
+      icon="champagne-toast"
+      iconSize="3em"
+    >
+      <p>
+        Groovy nu-disco, funk, downtempo, trip hop, electronica, and chillout
+        sets for cocktail hours, dinners, and everything in between.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
 
-  <h2 class="wp-block-heading">DJ Misha&#8217;s Music Styles</h2>
+  <ImageTextSplit
+    id="vinyl"
+    image="/images/vinyl-records-page/hero-vinyl.webp"
+    alt="DJ Misha performing at a DJ booth with two turntables"
+    alt_bg={true}
+  >
+    <h2>Vinyl Enthusiast and Selector</h2>
+    <p>
+      When DJ Misha first stepped behind the decks, the primary method for
+      spinning music was vinyl records and turntables — and that tradition left
+      an indelible mark. From the very beginning, Misha started building a
+      personal collection of records, digging through crates and hunting down
+      rare pressings with a passion that only deepened over time. His collection
+      runs deep in house music, featuring West Coast deep house, Chicago-style
+      house, and UK house — much of it sourced from the same early 2000s era
+      when he first started his DJ journey.
+    </p>
+    <p>
+      Today, DJ Misha maintains a rich vinyl collection and can deliver an <a
+        href="/services/vinyl-dj-san-diego/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_vinyl">all-vinyl DJ set</a
+      > ranging from house music and disco to 80s funk and beyond. From the very start,
+      Misha has been captivated by the aesthetics of working with vinyl — the ritual
+      of placing the needle, handling the turntables, the warmth and high fidelity
+      of analog sound, and the unmistakable quality it produces. Collecting and spinning
+      records is a lifelong journey, one he has dedicated himself to with the same
+      energy he brings to every dance floor.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    DJ Misha plays a curated collection of modern dance music, blending tracks
-    seamlessly from one song to the next to keep the dance floor moving. His
-    beginnings were rooted in house music, and he has since branched out to all
-    kinds of dance music &#8212; including dance pop, EDM and festival-style
-    anthems, and a wide range of house flavors such as progressive house, deep
-    house, and tech house.
-  </p>
+  <ImageTextSplit
+    id="gigs"
+    image="/images/corporate-event-dj/dj-misha-pacific-magazine.webp"
+    alt="DJ Misha playing music for Pacific Magazine"
+    reverse={true}
+  >
+    <h2>Current Day Gigs and Performances</h2>
+    <p>
+      Over the last decade, DJ Misha has become a sought-after performer at <a
+        href="/services/wedding-dj-in-san-diego/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_wedding">weddings</a
+      >, corporate events, and private parties across the United States.
+      Traveling coast to coast, DJ Misha brings his aesthetic curated approach
+      to music and expertise to every event – captivating audiences and
+      elevating the musical experience to new heights — whether playing for an
+      intimate gathering or a party with thousands of attendees.
+    </p>
+  </ImageTextSplit>
 
-  <p>
-    When the moment calls for it, Misha can turn the energy down with groovy
-    nu-disco, downtempo, funk, trip hop, electronica, lounge, and chillout
-    selections. Learn more about how DJ Misha approaches music on the <a
-      href="/music/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_music">music page</a
-    >.
-  </p>
+  <HighlightPanel
+    id="gear"
+    heading="Professional DJ Gear and Equipment"
+    icon="speaker"
+    alt={true}
+  >
+    <p>
+      DJ Misha has the capabilities to handle sound for events of any size. For
+      intimate gatherings and private parties up to a few hundred guests, Misha
+      brings his own professional setup — Technics turntables or DJ Controller,
+      JBL speakers, microphones for toasts and announcements, and dance lighting
+      to set the mood.
+    </p>
+    <p>
+      For larger-scale events, DJ Misha works with trusted partners and vendors
+      who can provide and install full sound and production systems, ensuring
+      seamless execution no matter the size of your celebration. Whether it’s a
+      <a
+        href="/services/wedding-dj-in-san-diego/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_wedding">wedding</a
+      >, a corporate gala, or a private party — whatever your event calls for,
+      DJ Misha can handle it.
+    </p>
+  </HighlightPanel>
 
-  <h2 class="wp-block-heading">Vinyl Enthusiast and Selector</h2>
+  <TimelineSection
+    id="career-highlights"
+    eyebrow="the story so far"
+    heading="Career Highlights and Experience"
+  >
+    <TimelineItem title="Starting Out as a DJ">
+      <p>
+        DJ Misha’s journey as a disc jockey officially began in the summer of
+        2001 with two turntables, a mixer, and a handful of records. Inspired by
+        the late 1990s Southern California rave scene and the progressive house
+        mixes of legends like Sasha and Digweed, and Paul Oakenfold, he immersed
+        himself in the world of DJ’ing. During his college years and through
+        collaboration with other local DJs, he helped run a successful
+        multi-year club event focused on various flavors of house music,
+        steadily building a following of loyal fans while honing his craft.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Nightlife and Club Experience">
+      <p>
+        DJ Misha further honed his skills in the vibrant nightlife scene of the
+        San Diego Gaslamp Quarter, holding residencies at popular venues. He has
+        shared the stage with world-renowned artists like <a
+          href="https://www.kaskademusic.com/">Kaskade</a
+        >, Mark Farina, Third Eye Blind, and various artists from San
+        Francisco’s Om Records label. His involvement in the nightlife scene
+        included hosting successful events and parties as part of a DJ and
+        promoter collaboration, establishing his presence and experience in the
+        nightlife DJ industry.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Past Clients — Global Brands and Corporate Events">
+      <p>
+        DJ Misha has had the opportunity to set the vibe for some of the world’s
+        most recognized brands, bringing unforgettable energy to their corporate
+        events and celebrations. Among the names he has collaborated with are
+        Tiffany &amp; Co., Salesforce, Banana Republic, Intel, KPMG, and
+        Princess Hotels to name a few. Misha continues to partner with global
+        brands for corporate events of all sizes — setting the mood, curating
+        the music, and keeping the dance floor alive for their parties,
+        celebrations, and elegant soirees.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Past Clients — Local Brands & Venues in San Diego">
+      <p>
+        DJ Misha has partnered with many of San Diego’s most notable local
+        brands and venues to bring quality music and entertainment to the
+        community. For many years he was the resident DJ at Pacific Magazine
+        events, and has performed at Brian Malarkey’s acclaimed restaurants —
+        including Searsucker, Herb &amp; Wood. He has held residencies at
+        popular nightlife destinations like Vin De Syrah, Firehouse PB and many
+        others. These collaborations were formative — each one sharpening his
+        musical ear and deepening his connection to San Diego’s music and events
+        scene.
+      </p>
+    </TimelineItem>
+    <TimelineItem title="Early Life Musical Influences">
+      <p>
+        From a young age, DJ Misha was surrounded by music, thanks to his
+        father’s extensive vinyl record collection and reel-to-reel tapes.
+        Growing up, he listened to a diverse range of music, including disco,
+        rock, pop, and jazz, with influences from iconic artists like The
+        Beatles, Pink Floyd, and ABBA.
+      </p>
+      <p>
+        Coming from a family with a rich history of music performance and
+        appreciation, Misha is a multi-instrumentalist at heart — playing piano,
+        guitar, and occasionally lending his voice to songwriting and singing.
+        These early experiences laid the foundation for his music career,
+        igniting a lifelong passion for music performance that continues to
+        drive him today.
+      </p>
+    </TimelineItem>
+  </TimelineSection>
 
-  <p>
-    When DJ Misha first stepped behind the decks, the primary method for
-    spinning music was vinyl records and turntables &#8212; and that tradition
-    left an indelible mark. From the very beginning, Misha started building a
-    personal collection of records, digging through crates and hunting down rare
-    pressings with a passion that only deepened over time. His collection runs
-    deep in house music, featuring West Coast deep house, Chicago-style house,
-    and UK house &#8212; much of it sourced from the same early 2000s era when
-    he first started his DJ journey.
-  </p>
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack</h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 
-  <p>
-    Today, DJ Misha maintains a rich vinyl collection and can deliver an {' '}
-    <a
-      href="/services/vinyl-dj-san-diego/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_vinyl">all-vinyl DJ set</a
-    > ranging from house music and disco to 80s funk and beyond. From the very start,
-    Misha has been captivated by the aesthetics of working with vinyl &#8212; the
-    ritual of placing the needle, handling the turntables, the warmth and high fidelity
-    of analog sound, and the unmistakable quality it produces. Collecting and spinning
-    records is a lifelong journey, one he has dedicated himself to with the same energy
-    he brings to every dance floor.
-  </p>
-
-  <h2 class="wp-block-heading">Current Day Gigs and Performances</h2>
-
-  <p>
-    Over the last decade, DJ Misha has become a sought-after performer at <a
-      href="/services/wedding-dj-in-san-diego/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_wedding">weddings</a
-    >, corporate events, and private parties across the United States. Traveling
-    coast to coast, DJ Misha brings his aesthetic curated approach to music and
-    expertise to every event &#8211; captivating audiences and elevating the
-    musical experience to new heights &#8212; whether playing for an intimate
-    gathering or a party with thousands of attendees.
-  </p>
-
-  <h2 class="wp-block-heading">Professional DJ Gear and Equipment</h2>
-
-  <p>
-    DJ Misha has the capabilities to handle sound for events of any size. For
-    intimate gatherings and private parties up to a few hundred guests, Misha
-    brings his own professional setup &#8212; Technics turntables or DJ
-    Controller, JBL speakers, microphones for toasts and announcements, and
-    dance lighting to set the mood.
-  </p>
-
-  <p>
-    For larger-scale events, DJ Misha works with trusted partners and vendors
-    who can provide and install full sound and production systems, ensuring
-    seamless execution no matter the size of your celebration. Whether
-    it&#8217;s a <a
-      href="/services/wedding-dj-in-san-diego/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_wedding">wedding</a
-    >, a corporate gala, or a private party &#8212; whatever your event calls
-    for, DJ Misha can handle it.
-  </p>
-
-  <h2 class="wp-block-heading">Career Highlights and Experience</h2>
-
-  <h3 class="wp-block-heading">Starting Out as a DJ</h3>
-
-  <p>
-    DJ Misha&#8217;s journey as a disc jockey officially began in the summer of
-    2001 with two turntables, a mixer, and a handful of records. Inspired by the
-    late 1990s Southern California rave scene and the progressive house mixes of
-    legends like Sasha and Digweed, and Paul Oakenfold, he immersed himself in
-    the world of DJ&#8217;ing. During his college years and through
-    collaboration with other local DJs, he helped run a successful multi-year
-    club event focused on various flavors of house music, steadily building a
-    following of loyal fans while honing his craft.
-  </p>
-
-  <h3 class="wp-block-heading">Nightlife and Club Experience</h3>
-
-  <p>
-    DJ Misha further honed his skills in the vibrant nightlife scene of the San
-    Diego Gaslamp Quarter, holding residencies at popular venues. He has shared
-    the stage with world-renowned artists like <a
-      href="https://www.kaskademusic.com/">Kaskade</a
-    >, Mark Farina, Third Eye Blind, and various artists from San
-    Francisco&#8217;s Om Records label. His involvement in the nightlife scene
-    included hosting successful events and parties as part of a DJ and promoter
-    collaboration, establishing his presence and experience in the nightlife DJ
-    industry.
-  </p>
-
-  <h3 class="wp-block-heading">
-    Past Clients &#8212; Global Brands and Corporate Events
-  </h3>
-
-  <p>
-    DJ Misha has had the opportunity to set the vibe for some of the
-    world&#8217;s most recognized brands, bringing unforgettable energy to their
-    corporate events and celebrations. Among the names he has collaborated with
-    are Tiffany &amp; Co., Salesforce, Banana Republic, Intel, KPMG, and
-    Princess Hotels to name a few. Misha continues to partner with global brands
-    for corporate events of all sizes &#8212; setting the mood, curating the
-    music, and keeping the dance floor alive for their parties, celebrations,
-    and elegant soirees.
-  </p>
-
-  <h3 class="wp-block-heading">
-    Past Clients &#8212; Local Brands &amp; Venues in San Diego
-  </h3>
-
-  <p>
-    DJ Misha has partnered with many of San Diego&#8217;s most notable local
-    brands and venues to bring quality music and entertainment to the community.
-    For many years he was the resident DJ at Pacific Magazine events, and has
-    performed at Brian Malarkey&#8217;s acclaimed restaurants &#8212; including
-    Searsucker, Herb &amp; Wood. He has held residencies at popular nightlife
-    destinations like Vin De Syrah, Firehouse PB and many others. These
-    collaborations were formative &#8212; each one sharpening his musical ear
-    and deepening his connection to San Diego&#8217;s music and events scene.
-  </p>
-
-  <h3 class="wp-block-heading">Early Life Musical Influences</h3>
-
-  <p>
-    From a young age, DJ Misha was surrounded by music, thanks to his
-    father&#8217;s extensive vinyl record collection and reel-to-reel tapes.
-    Growing up, he listened to a diverse range of music, including disco, rock,
-    pop, and jazz, with influences from iconic artists like The Beatles, Pink
-    Floyd, and ABBA.
-  </p>
-
-  <p>
-    Coming from a family with a rich history of music performance and
-    appreciation, Misha is a multi-instrumentalist at heart &#8212; playing
-    piano, guitar, and occasionally lending his voice to songwriting and
-    singing. These early experiences laid the foundation for his music career,
-    igniting a lifelong passion for music performance that continues to drive
-    him today.
-  </p>
-</PageLayout>
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>
