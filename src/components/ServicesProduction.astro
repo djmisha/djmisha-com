@@ -1,0 +1,363 @@
+---
+import ServicesBanner from './ServicesBanner.astro';
+import ServicesCard from './ServicesCard.astro';
+import ServicesGrid from './ServicesGrid.astro';
+import ServicesSectionHeading from './ServicesSectionHeading.astro';
+import type { ProductionIconName } from './ServicesProductionIcon.astro';
+
+const sound: {
+  title: string;
+  icon: ProductionIconName;
+  copy: string;
+  barLeft: string;
+  barRight: string[];
+}[] = [
+  {
+    title: 'Essential Sound',
+    icon: 'essential-sound',
+    copy: 'Clean, crisp two-speaker setup built for clear speeches and a tight, punchy dance floor.',
+    barLeft: 'Up to about 100 guests',
+    barRight: ['Included with every DJ set'],
+  },
+  {
+    title: 'Club Sound',
+    icon: 'club-sound',
+    copy: 'Adds dedicated subwoofers for deep, club-level low end you actually feel on the floor.',
+    barLeft: 'Up to about 200 guests',
+    barRight: ['From $1,500'],
+  },
+  {
+    title: 'Concert Sound',
+    icon: 'concert-sound',
+    copy: 'Concert-grade sound and custom audio production, tailored to your venue, acoustics, and stage layout.',
+    barLeft: '200+ guests (scaled)',
+    barRight: ['From $3,500', 'Custom quote'],
+  },
+];
+
+const lighting: {
+  title: string;
+  icon: ProductionIconName;
+  copy: string;
+  barLeft: string;
+  barRight: string[];
+}[] = [
+  {
+    title: 'Dance Floor Lighting',
+    icon: 'dance-floor-lighting',
+    copy: 'Intentional dance floor lighting that turns the room into party mode.',
+    barLeft: 'Up to about 100 guests',
+    barRight: ['Included with every DJ set'],
+  },
+  {
+    title: 'Club Lighting',
+    icon: 'club-lighting',
+    copy: 'Moving effects, rich color washes, and atmospheric haze for a high-energy nightclub feel.',
+    barLeft: 'Up to about 200 guests',
+    barRight: ['Custom quote'],
+  },
+  {
+    title: 'Concert Lighting',
+    icon: 'concert-lighting',
+    copy: 'Concert-style beam and lighting effects, haze, and an on-site lighting tech running custom cues for big moments.',
+    barLeft: '200+ guests (scaled)',
+    barRight: ['Custom quote'],
+  },
+];
+---
+
+<section id="production" class="svc-section svc-section--production">
+  <div class="svc-inner">
+    <ServicesSectionHeading
+      eyebrow="build out your event"
+      title="Sound & Lighting Production"
+    />
+    <p class="svc-lead">
+      Whatever the size of your event, production scales cleanly from an
+      intimate room to a full-scale show.
+    </p>
+
+    <div class="svc-toggle">
+      <div class="svc-tabs" role="tablist" aria-label="Sound and lighting">
+        <button
+          type="button"
+          class="svc-tab"
+          role="tab"
+          id="tab-sound"
+          aria-controls="panel-sound"
+          aria-selected="true"
+          tabindex="0">Sound</button
+        >
+        <span class="svc-tabs__sep" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="svc-tab"
+          role="tab"
+          id="tab-lighting"
+          aria-controls="panel-lighting"
+          aria-selected="false"
+          tabindex="-1">Lighting</button
+        >
+      </div>
+
+      <div class="svc-panels">
+        <div
+          class="svc-panel"
+          role="tabpanel"
+          id="panel-sound"
+          aria-labelledby="tab-sound"
+          tabindex="0"
+        >
+          <p class="svc-panel__label" aria-hidden="true">Sound</p>
+          <ServicesGrid>
+            {
+              sound.map((card) => (
+                <ServicesCard
+                  variant="media"
+                  title={card.title}
+                  productionIcon={card.icon}
+                  copy={card.copy}
+                  barLeft={card.barLeft}
+                  barRight={card.barRight}
+                />
+              ))
+            }
+          </ServicesGrid>
+        </div>
+
+        <div
+          class="svc-panel"
+          role="tabpanel"
+          id="panel-lighting"
+          aria-labelledby="tab-lighting"
+          tabindex="0"
+        >
+          <p class="svc-panel__label" aria-hidden="true">Lighting</p>
+          <ServicesGrid>
+            {
+              lighting.map((card) => (
+                <ServicesCard
+                  variant="media"
+                  title={card.title}
+                  productionIcon={card.icon}
+                  copy={card.copy}
+                  barLeft={card.barLeft}
+                  barRight={card.barRight}
+                />
+              ))
+            }
+          </ServicesGrid>
+        </div>
+      </div>
+    </div>
+
+    <ServicesBanner
+      variant="uplight"
+      title="Architectural Uplighting"
+      copy="Warm, color-matched room uplighting for walls, columns, and ceilings—pairs with any sound or lighting tier."
+      meta="Popular Add-On · Custom quote"
+    />
+  </div>
+</section>
+
+<style>
+  .svc-inner {
+    max-width: 78em;
+    margin: 0 auto;
+  }
+
+  .svc-section {
+    padding: var(--section-padding-y) var(--section-padding-x);
+  }
+
+  .svc-section--production {
+    background: var(--color-bg-secondary);
+  }
+
+  .svc-lead {
+    max-width: var(--section-text-measure);
+    margin: calc(-1 * var(--section-heading-gap, 2.5rem) + 1.4rem) auto
+      var(--section-heading-gap, 2.5rem);
+    text-align: center;
+    font-weight: 200;
+    color: var(--color-text);
+  }
+
+  .svc-tabs {
+    display: none;
+    justify-content: center;
+    align-items: stretch;
+    width: max-content;
+    margin: 0 auto clamp(2rem, 3.5vw, 3rem);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .svc-toggle.is-enhanced .svc-tabs {
+    display: flex;
+  }
+
+  .svc-tabs__sep {
+    width: 1px;
+    background: rgba(255, 255, 255, 0.14);
+    margin: 0.7em 0;
+  }
+
+  .svc-tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    margin: 0;
+    padding: 0.85em 2.4em 0.75em;
+    min-width: 9.5em;
+    font-family: inherit;
+    font-size: 0.78em;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    box-shadow: none;
+    height: auto;
+    line-height: 1.4;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .svc-tab:hover {
+    color: var(--color-text-strong);
+  }
+
+  .svc-tab[aria-selected='true'] {
+    color: var(--color-text-strong);
+    border-bottom-color: var(--color-accent);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .svc-tab:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -2px;
+  }
+
+  .svc-panel__label {
+    display: block;
+    margin: 0 0 1rem;
+    font-size: 0.78em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .svc-toggle.is-enhanced .svc-panel__label {
+    display: none;
+  }
+
+  .svc-panel:focus-visible {
+    outline: none;
+  }
+
+  .svc-toggle.is-enhanced .svc-panel[hidden] {
+    display: none;
+  }
+
+  .svc-toggle:not(.is-enhanced) .svc-panel + .svc-panel {
+    margin-top: clamp(2rem, 3vw, 3rem);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .svc-toggle.is-enhanced .svc-panel.is-entering {
+      animation: svc-fade 0.28s ease both;
+    }
+  }
+
+  @keyframes svc-fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-tab {
+      transition: none !important;
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .svc-lead {
+      text-wrap: pretty;
+    }
+
+    .svc-tabs {
+      width: 100%;
+      margin-bottom: 1.75rem;
+    }
+
+    .svc-tab {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 52px;
+      padding: 0.9em 1em 0.8em;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.svc-toggle').forEach((toggle) => {
+    const tablist = toggle.querySelector<HTMLElement>('.svc-tabs');
+    const panels = toggle.querySelector<HTMLElement>('.svc-panels');
+    if (!tablist || !panels) return;
+
+    const tabs = [
+      ...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ];
+    const panelFor = (tab: HTMLButtonElement) =>
+      document.getElementById(tab.getAttribute('aria-controls') ?? '');
+
+    const select = (tab: HTMLButtonElement, focus = false) => {
+      tabs.forEach((candidate) => {
+        const on = candidate === tab;
+        candidate.setAttribute('aria-selected', String(on));
+        candidate.tabIndex = on ? 0 : -1;
+        const panel = panelFor(candidate);
+        if (!panel) return;
+        panel.hidden = !on;
+        if (on) {
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth;
+          panel.classList.add('is-entering');
+        }
+      });
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        const key = event.key;
+        let next = -1;
+        if (key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (key === 'Home') next = 0;
+        if (key === 'End') next = tabs.length - 1;
+        if (next >= 0) {
+          event.preventDefault();
+          select(tabs[next], true);
+        }
+      });
+    });
+
+    toggle.classList.add('is-enhanced');
+    select(
+      tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ??
+        tabs[0],
+    );
+  });
+</script>

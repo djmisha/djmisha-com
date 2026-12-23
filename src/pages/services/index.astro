@@ -1,411 +1,126 @@
 ---
-import FullWidthLayout from '../../layouts/FullWidthLayout.astro';
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
+import ServicesIntro from '../../components/ServicesIntro.astro';
+import ServicesPerformance from '../../components/ServicesPerformance.astro';
+import ServicesProduction from '../../components/ServicesProduction.astro';
+import ServicesEvents from '../../components/ServicesEvents.astro';
 import { buildJsonLd } from '../../data/schema';
+import { SITE_URL } from '../../data/config';
 
-const jsonLd = buildJsonLd({
-  '@context': 'http://schema.org/',
-  '@type': 'WebPage',
-  url: 'https://djmisha.com/services/',
-  headline: 'DJ Services',
-  mainEntityOfPage: 'https://djmisha.com/services/',
-});
+const title = 'DJ Services';
+const description =
+  'Wedding, corporate and party DJ services from DJ Misha, plus DJ and live sax, vinyl sets, destination weddings, lighting and add-ons. Check your date.';
+const canonicalUrl = `${SITE_URL}/services/`;
+const ogImage = `${SITE_URL}/images/Best-San-Diego-DJ-djmisha.com-12.jpg`;
+const ogTitle = 'DJ Services in San Diego, Weddings, Parties, Private Events';
+
+const jsonLd = buildJsonLd(
+  {
+    '@context': 'http://schema.org/',
+    '@type': 'WebPage',
+    url: canonicalUrl,
+    headline: 'DJ Services',
+    mainEntityOfPage: canonicalUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'DJ Services',
+        item: canonicalUrl,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Custom DJ Set',
+        url: `${SITE_URL}/music/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'DJ & Saxophone',
+        url: `${SITE_URL}/dj-saxophone/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Vinyl Record DJ Set',
+        url: `${SITE_URL}/services/vinyl-dj-san-diego/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: 'Destination Wedding DJ',
+        url: `${SITE_URL}/services/destination-wedding-dj/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 5,
+        name: 'Wedding DJ',
+        url: `${SITE_URL}/services/wedding-dj-in-san-diego/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 6,
+        name: 'Corporate Event DJ',
+        url: `${SITE_URL}/services/corporate-event-dj-in-san-diego/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 7,
+        name: 'Birthday Party DJ',
+        url: `${SITE_URL}/services/party-birthday-dj-in-san-diego/`,
+      },
+    ],
+  },
+);
 ---
 
-<FullWidthLayout
-  title="DJ Services"
-  description="Wedding, corporate and party DJ services from DJ Misha, plus DJ and live sax, vinyl sets, destination weddings, lighting and add-ons. Check your date."
-  canonicalUrl="https://djmisha.com/services/"
-  ogTitle="DJ Services in San Diego, Weddings, Parties, Private Events"
-  ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-  ogUrl="https://djmisha.com/services/"
+<LandingLayout
+  footer="default"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={ogTitle}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="website"
-  twitterTitle="DJ Services in San Diego, Weddings, Parties, Private Events"
-  twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
+  twitterTitle={ogTitle}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <p>
-    With professional experience and today&apos;s sound, DJ Misha has delivered
-    unforgettable music experiences for weddings, corporate events, private
-    parties, and destinations worldwide. From live DJ and saxophone fusion to
-    full-service wedding entertainment, explore our range of services designed
-    to make your event extraordinary.
-  </p>
+  <ServicesIntro
+    eyebrow="sound, craft, and production"
+    title="DJ Services"
+    lead="Real dance floor craft paired with scalable event production. Pick the performance format that fits your night, then scale sound and lighting to match your room and guest count."
+  />
+  <ServicesPerformance />
+  <ServicesProduction />
+  <ServicesEvents />
 
-  <section id="primary-services">
-    <h2>Our Services</h2>
-    <div class="row gtr-uniform">
-      <div class="col-12">
-        <div
-          class="service-box service-box--dark service-box--featured service-box--split"
-        >
-          <div class="service-box__copy">
-            <h3 class="service-box__title">
-              <a
-                class="service-box__title-link"
-                href="/dj-saxophone/"
-                data-track-event="service_card_click"
-                data-track-location="services_grid"
-                data-track-label="card_sax_title">DJ &amp; Saxophone</a
-              >
-            </h3>
-            <p class="service-box__subtitle">Live Music &amp; DJ Fusion</p>
-            <p class="service-box__description">
-              Experience the thrill of a live saxophonist improvising over DJ
-              Misha's dance beats, creating a one-of-a-kind fusion that keeps
-              your guests on the dance floor all night. Perfect for weddings,
-              corporate events, and private parties.
-            </p>
-          </div>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$4,000</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/dj-saxophone/"
-                  class="button"
-                  aria-label="Learn more about DJ and Saxophone"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_sax_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="row gtr-uniform" style="margin-top: 1.5em;">
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--dark">
-          <h3 class="service-box__title">
-            <a
-              class="service-box__title-link"
-              href="/services/wedding-dj-in-san-diego/"
-              data-track-event="service_card_click"
-              data-track-location="services_grid"
-              data-track-label="card_wedding_title">Wedding DJ</a
-            >
-          </h3>
-          <p class="service-box__subtitle">Your Perfect Soundtrack</p>
-          <p class="service-box__description">
-            We work closely with you to design a personalized DJ set that tells
-            your love story, from ceremony to last dance. With professional
-            experience and today's sound, we create seamless musical journeys
-            your guests will remember.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$2,500</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/services/wedding-dj-in-san-diego/"
-                  class="button"
-                  aria-label="Learn more about Wedding DJ"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_wedding_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--dark">
-          <h3 class="service-box__title">
-            <a
-              class="service-box__title-link"
-              href="/services/corporate-event-dj-in-san-diego/"
-              data-track-event="service_card_click"
-              data-track-location="services_grid"
-              data-track-label="card_corporate_title">Corporate Event DJ</a
-            >
-          </h3>
-          <p class="service-box__subtitle">Professional Entertainment</p>
-          <p class="service-box__description">
-            Bring polished, high-energy entertainment to your company event with
-            a DJ trusted by brands like KPMG, Intel, and Banana Republic. We
-            curate every set to match your crowd and vision, with optional live
-            saxophone and MC services.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$2,500</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/services/corporate-event-dj-in-san-diego/"
-                  class="button"
-                  aria-label="Learn more about Corporate Event DJ"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_corporate_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--dark">
-          <h3 class="service-box__title">
-            <a
-              class="service-box__title-link"
-              href="/services/party-birthday-dj-in-san-diego/"
-              data-track-event="service_card_click"
-              data-track-location="services_grid"
-              data-track-label="card_party_title">Party DJ</a
-            >
-          </h3>
-          <p class="service-box__subtitle">Private Events &amp; Celebrations</p>
-          <p class="service-box__description">
-            Keep your guests dancing all night with a professional DJ who
-            tailors every set to your musical taste and crowd. Includes a
-            top-grade sound system, setup, and a collaborative music planning
-            session.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$2,000</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/services/party-birthday-dj-in-san-diego/"
-                  class="button"
-                  aria-label="Learn more about Party DJ"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_party_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--dark">
-          <h3 class="service-box__title">
-            <a
-              class="service-box__title-link"
-              href="/services/destination-wedding-dj/"
-              data-track-event="service_card_click"
-              data-track-location="services_grid"
-              data-track-label="card_destination_title">Destination DJ</a
-            >
-          </h3>
-          <p class="service-box__subtitle">Worldwide Wedding Entertainment</p>
-          <p class="service-box__description">
-            We bring our signature DJ and live music experience to your wedding
-            anywhere in the world. From travel and equipment coordination to
-            vendor planning, we handle every detail so you can focus on
-            celebrating.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$5,000</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/services/destination-wedding-dj/"
-                  class="button"
-                  aria-label="Learn more about Destination DJ"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_destination_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="row gtr-uniform" style="margin-top: 1.5em;">
-      <div class="col-12">
-        <div
-          class="service-box service-box--dark service-box--featured service-box--split"
-        >
-          <div class="service-box__copy">
-            <h3 class="service-box__title">
-              <a
-                class="service-box__title-link"
-                href="/services/vinyl-dj-san-diego/"
-                data-track-event="service_card_click"
-                data-track-location="services_grid"
-                data-track-label="card_vinyl_title">Vinyl Record DJ Set</a
-              >
-            </h3>
-            <p class="service-box__subtitle">Real Records. Real Dance Floor.</p>
-            <p class="service-box__description">
-              Two turntables, a crate of hand-picked vinyl, and your whole night
-              mixed live. DJ Misha cues and blends each record by ear, reading
-              the room and shaping a DJ set full of his love for dance music.
-            </p>
-          </div>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$2,500</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/services/vinyl-dj-san-diego/"
-                  class="button"
-                  aria-label="Learn more about Vinyl Record DJ Set"
-                  data-track-event="service_card_click"
-                  data-track-location="services_grid"
-                  data-track-label="card_vinyl_button">Learn More</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack</h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 
-  <section id="addons" style="margin-top: 3em;">
-    <h2>Additional Capabilities &amp; Add-ons</h2>
-    <p style="margin-bottom: 2em;">
-      These services are offered in partnership with our trusted vendors,
-      ensuring the same level of quality and professionalism you expect from DJ
-      Misha.
-    </p>
-    <div class="row gtr-uniform">
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--darker">
-          <h3 class="service-box__title">Lighting</h3>
-          <p class="service-box__subtitle">Custom Event Ambiance</p>
-          <p class="service-box__description">
-            Transform your venue with professional lighting design that sets the
-            perfect mood for every moment of your event. From warm uplighting
-            during dinner to dynamic dance floor effects, we create an immersive
-            atmosphere tailored to your vision.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">
-              <span class="service-box__price-label">Starting from</span>
-              <span class="service-box__price-amount">$1,500</span>
-            </p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/contact/"
-                  class="button"
-                  aria-label="Ask about Lighting"
-                  data-track-event="cta_click"
-                  data-track-location="services_addons"
-                  data-track-label="addon_lighting">Ask About This</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--darker">
-          <h3 class="service-box__title">Portrait Lounge</h3>
-          <p class="service-box__subtitle">Photo Booth Experience</p>
-          <p class="service-box__description">
-            Give your guests a memorable keepsake with our modern portrait
-            lounge featuring professional lighting and curated backdrops. Each
-            session delivers high-quality photos your guests can share instantly
-            and treasure for years.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">Pricing varies by package</p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/contact/"
-                  class="button"
-                  aria-label="Ask about Portrait Lounge"
-                  data-track-event="cta_click"
-                  data-track-location="services_addons"
-                  data-track-label="addon_portrait_lounge">Ask About This</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--darker">
-          <h3 class="service-box__title">Live Guitar</h3>
-          <p class="service-box__subtitle">Acoustic Accompaniment</p>
-          <p class="service-box__description">
-            Add a live acoustic guitarist to your event for an elegant touch
-            during cocktail hour, dinner, or ceremony. The blend of live strings
-            with curated DJ sets creates a rich, layered soundscape your guests
-            will love.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">Pricing varies by package</p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/contact/"
-                  class="button"
-                  aria-label="Ask about Live Guitar"
-                  data-track-event="cta_click"
-                  data-track-location="services_addons"
-                  data-track-label="addon_live_guitar">Ask About This</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="col-6 col-12-medium">
-        <div class="service-box service-box--darker">
-          <h3 class="service-box__title">Dance Floor LED Effects</h3>
-          <p class="service-box__subtitle">Visual Dance Experience</p>
-          <p class="service-box__description">
-            Elevate your dance floor with stunning LED visuals that sync to the
-            music and energize the crowd. Our programmable lighting effects turn
-            any space into a vibrant, club-quality dance experience your guests
-            won't forget.
-          </p>
-          <div class="service-box__aside">
-            <p class="service-box__price">Pricing varies by package</p>
-            <ul class="actions">
-              <li>
-                <a
-                  href="/contact/"
-                  class="button"
-                  aria-label="Ask about Dance Floor LED Effects"
-                  data-track-event="cta_click"
-                  data-track-location="services_addons"
-                  data-track-label="addon_led">Ask About This</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <p style="margin-top: 3em;">
-    Every event is unique, and we'd love to help you create the perfect
-    experience. Whether you need a custom package or want to discuss your
-    event's specific needs, <a
-      href="/contact/"
-      data-track-event="cta_click"
-      data-track-location="body"
-      data-track-label="inline_get_in_touch">get in touch</a
-    > for a personalized quote.
-  </p>
-</FullWidthLayout>
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>

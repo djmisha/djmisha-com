@@ -1,0 +1,283 @@
+---
+import ServicesProductionIcon from './ServicesProductionIcon.astro';
+
+export interface Props {
+  variant: 'destination' | 'uplight';
+  title: string;
+  copy: string;
+  meta: string;
+  href?: string;
+  trackEvent?: string;
+  trackLocation?: string;
+  trackLabel?: string;
+}
+
+const {
+  variant,
+  title,
+  copy,
+  meta,
+  href,
+  trackEvent,
+  trackLocation,
+  trackLabel,
+} = Astro.props;
+---
+
+<aside
+  class:list={[
+    'svc-banner',
+    variant === 'destination' && 'svc-banner--destination',
+    variant === 'uplight' && 'svc-banner--uplight',
+    href && 'svc-card--linked',
+  ]}
+>
+  {
+    variant === 'uplight' && (
+      <div class="svc-banner__icon" aria-hidden="true">
+        <ServicesProductionIcon name="architectural-uplighting" />
+      </div>
+    )
+  }
+  <div class="svc-banner__main">
+    {
+      variant === 'destination' ? (
+        <div class="svc-card__head svc-card__head--banner">
+          <p class="svc-banner__title">
+            {href ? (
+              <a
+                href={href}
+                data-track-event={trackEvent}
+                data-track-location={trackLocation}
+                data-track-label={trackLabel}
+              >
+                {title}
+              </a>
+            ) : (
+              title
+            )}
+          </p>
+          {href && (
+            <span class="svc-card__arrow" aria-hidden="true">
+              &#8594;
+            </span>
+          )}
+        </div>
+      ) : (
+        <h3 class="svc-banner__title svc-banner__title--h3">{title}</h3>
+      )
+    }
+    <p class="svc-banner__copy">{copy}</p>
+  </div>
+  <p
+    class:list={[
+      'svc-banner__meta',
+      variant === 'uplight' && 'svc-banner__meta--pill',
+    ]}
+  >
+    {meta}
+  </p>
+</aside>
+
+<style>
+  .svc-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+    margin-top: clamp(1.25rem, 2vw, 1.75rem);
+    padding: clamp(1.6rem, 2.4vw, 2.1rem) clamp(1.75rem, 2.8vw, 2.75rem);
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-left: 2px solid var(--color-accent);
+  }
+
+  .svc-banner__main {
+    flex: 1 1 auto;
+  }
+
+  .svc-banner__title {
+    margin: 0 0 0.35em 0;
+    font-size: 1.35em;
+    line-height: 1.35;
+    font-weight: 200;
+    color: var(--color-text-strong);
+  }
+
+  .svc-banner__title a {
+    color: var(--color-text-strong) !important;
+    border: 0 !important;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+
+  .svc-banner__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .svc-card__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55em;
+  }
+
+  .svc-card__head--banner {
+    margin-bottom: 0.35em;
+  }
+
+  .svc-card__head--banner .svc-banner__title {
+    margin-bottom: 0;
+  }
+
+  .svc-card__head--banner .svc-card__arrow {
+    font-size: 1.05em;
+  }
+
+  .svc-card__arrow {
+    line-height: 1;
+    pointer-events: none;
+    display: inline-block;
+    font-size: 0.8em;
+    color: var(--color-accent);
+    transform: translateX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .svc-banner--destination:hover .svc-card__arrow,
+  .svc-banner--destination:focus-within .svc-card__arrow {
+    transform: translateX(5px);
+  }
+
+  .svc-banner--destination:hover .svc-banner__title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .svc-banner__copy {
+    margin: 0;
+    font-weight: 200;
+    line-height: 1.7;
+    color: var(--color-text);
+  }
+
+  .svc-banner__meta {
+    flex: 0 0 auto;
+    margin: 0;
+    padding-left: clamp(1.5rem, 3vw, 2.5rem);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    font-size: 0.75em;
+    font-weight: 300;
+    letter-spacing: 0.14em;
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .svc-banner--uplight {
+    background: var(--color-bg-primary);
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .svc-banner__icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    color: var(--color-accent);
+  }
+
+  .svc-banner__title--h3 {
+    font-size: 1.35em;
+  }
+
+  .svc-banner__meta--pill {
+    color: var(--color-text-strong);
+    letter-spacing: 0.12em;
+  }
+
+  .svc-banner--destination:has(a:focus-visible) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .svc-banner__title a:focus-visible {
+    outline: none;
+  }
+
+  @media screen and (max-width: 736px) {
+    .svc-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 1.6rem 1.5rem 1.35rem;
+      margin-top: 1.25rem;
+    }
+
+    .svc-banner__title {
+      font-size: 1.3em;
+    }
+
+    .svc-banner__copy {
+      text-wrap: pretty;
+    }
+
+    .svc-banner__meta {
+      margin-top: 1.25rem;
+      padding: 0.95rem 0 0;
+      border-left: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      white-space: normal;
+    }
+
+    .svc-card__head--banner {
+      display: block;
+    }
+
+    .svc-card__head--banner .svc-banner__title {
+      display: inline;
+    }
+
+    .svc-card__head--banner .svc-banner__title a {
+      display: inline;
+    }
+
+    .svc-card__head--banner .svc-card__arrow {
+      margin-left: 0.45em;
+    }
+
+    .svc-banner--uplight {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1.1rem;
+      align-items: start;
+      margin-top: 1.75rem;
+    }
+
+    .svc-banner--uplight .svc-banner__icon {
+      grid-row: 1;
+      padding-top: 0.1rem;
+    }
+
+    .svc-banner--uplight .svc-banner__main {
+      grid-row: 1;
+      grid-column: 2;
+    }
+
+    .svc-banner--uplight .svc-banner__meta {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .svc-card__arrow {
+      transition: none !important;
+    }
+  }
+</style>

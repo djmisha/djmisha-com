@@ -1,0 +1,70 @@
+---
+/**
+ * Inline v2 production SVGs for /services/. Loaded at build time so the page
+ * ships only the icons it uses, with no extra network requests or client JS.
+ */
+import architecturalUplighting from '../assets/services-production/architectural-uplighting.svg?raw';
+import clubLighting from '../assets/services-production/club-lighting.svg?raw';
+import clubSound from '../assets/services-production/club-sound.svg?raw';
+import concertLighting from '../assets/services-production/concert-lighting.svg?raw';
+import concertSound from '../assets/services-production/concert-sound.svg?raw';
+import danceFloorLighting from '../assets/services-production/dance-floor-lighting.svg?raw';
+import essentialSound from '../assets/services-production/essential-sound.svg?raw';
+
+export type ProductionIconName =
+  | 'essential-sound'
+  | 'club-sound'
+  | 'concert-sound'
+  | 'dance-floor-lighting'
+  | 'club-lighting'
+  | 'concert-lighting'
+  | 'architectural-uplighting';
+
+export interface Props {
+  name: ProductionIconName;
+}
+
+const { name } = Astro.props;
+
+const icons: Record<ProductionIconName, string> = {
+  'essential-sound': essentialSound,
+  'club-sound': clubSound,
+  'concert-sound': concertSound,
+  'dance-floor-lighting': danceFloorLighting,
+  'club-lighting': clubLighting,
+  'concert-lighting': concertLighting,
+  'architectural-uplighting': architecturalUplighting,
+};
+
+const markup = icons[name];
+---
+
+<span
+  class:list={[
+    'svc-production-icon',
+    name === 'architectural-uplighting' && 'svc-production-icon--uplight',
+  ]}
+  aria-hidden="true"
+  set:html={markup}
+/>
+
+<style>
+  .svc-production-icon {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--color-accent);
+  }
+
+  .svc-production-icon :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .svc-production-icon--uplight {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+  }
+</style>

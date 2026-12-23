@@ -1,0 +1,50 @@
+---
+/**
+ * Services-page section heading. Reproduces the shared SectionHeading look
+ * without importing or editing that component.
+ */
+export interface Props {
+  eyebrow?: string;
+  title: string;
+}
+
+const { eyebrow, title } = Astro.props;
+---
+
+<header class="svc-section-heading">
+  {eyebrow && <p class="svc-section-heading__eyebrow">{eyebrow}</p>}
+  <h2 class="svc-section-heading__title">{title}</h2>
+  <hr class="svc-section-heading__rule" />
+</header>
+
+<style>
+  .svc-section-heading {
+    margin: 0 0 var(--section-heading-gap, 2.5rem) 0;
+    text-align: center;
+  }
+
+  .svc-section-heading__eyebrow {
+    margin: 0 0 0.6em 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .svc-section-heading__title {
+    margin: 0;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    line-height: 1.15;
+    color: var(--color-text-strong);
+    font-weight: 200;
+  }
+
+  .svc-section-heading__rule {
+    width: 4em;
+    height: 3px;
+    border: none;
+    background: var(--color-accent);
+    margin: 1em auto 0;
+  }
+</style>
