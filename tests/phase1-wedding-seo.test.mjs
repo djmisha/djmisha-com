@@ -25,6 +25,8 @@ const weddingTitle = 'San Diego Wedding DJ - Ceremony to Dance Floor - DJ Misha'
 const weddingDescription =
   'San Diego wedding DJ for your ceremony, cocktail hour and dance floor. Packages start at $2,500 for a 4-hour reception. Check your date with DJ Misha.';
 const weddingUrl = 'https://djmisha.com/services/wedding-dj-in-san-diego/';
+const weddingIntroAbout =
+  "Think about the most fun wedding you've attended. What do you remember? There's a good chance your time on the dance floor stands out. The music was pumping, the atmosphere was electric, and every track hit at the right moment. That's the kind of experience DJ Misha creates. The music is one of the most important parts of the reception. With DJ Misha, it's not just about playing track after track. He builds a custom DJ set built for you that shapes the atmosphere of the night and keeps your dance floor alive. Your wedding is about you. The music should match your vision.";
 
 describe('Phase 1 homepage service card links', () => {
   const $ = loadPage('index.html');
@@ -106,9 +108,9 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       'Why Choose DJ Misha for Your Wedding',
       'Testimonials for DJ Misha',
       'How the Music Is Chosen for Your Wedding',
-      'The Timeline of Your Wedding Day Music',
-      'Our Wedding DJ Service Package',
+      'Wedding DJ Service Package',
       'Tailored to your celebration',
+      'The Timeline of Your Wedding Day Music',
       'San Diego Wedding DJ FAQs',
       'Exceptional events deserve the right soundtrack',
     ]);
@@ -116,13 +118,35 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       [
         'intro',
         'why-choose-dj-misha-for-your-wedding',
+        'testimonials-for-dj-misha',
         'how-the-music-is-chosen-for-your-wedding',
-        'the-timeline-of-your-wedding-day-music',
         'our-wedding-dj-service-package',
         'cost-of-our-dj-services',
+        'the-timeline-of-your-wedding-day-music',
         'frequently-asked-questions-about-wedding-djs',
       ].every((id) => $(`#${id}`).length === 1),
     ).toBe(true);
+    expect(
+      $('.section-nav__link')
+        .toArray()
+        .map((el) => [normalizeText($(el).text()), $(el).attr('href')]),
+    ).toEqual([
+      ['Why Choose DJ Misha', '#why-choose-dj-misha-for-your-wedding'],
+      [
+        'How Your Music Is Chosen',
+        '#how-the-music-is-chosen-for-your-wedding',
+      ],
+      ['Wedding DJ Service Package', '#our-wedding-dj-service-package'],
+      ['Cost of Our Wedding DJ', '#cost-of-our-dj-services'],
+      [
+        'Timeline of Wedding Day Music',
+        '#the-timeline-of-your-wedding-day-music',
+      ],
+      [
+        'Frequently Asked Questions',
+        '#frequently-asked-questions-about-wedding-djs',
+      ],
+    ]);
   });
 
   it('follows the body About link and leaves the flyout nofollow', () => {
@@ -154,6 +178,22 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     expect(
       $('#why-choose-dj-misha-for-your-wedding figcaption').text().trim(),
     ).toBe('DJ Misha performing at a wedding');
+    expect($('#how-the-music-is-chosen-for-your-wedding img').attr('alt')).toBe(
+      'Couple dancing together at their San Diego wedding reception',
+    );
+    expect(
+      $('#how-the-music-is-chosen-for-your-wedding figcaption'),
+    ).toHaveLength(0);
+    expect($('#our-wedding-dj-service-package img').attr('alt')).toBe(
+      'Wedding couple entering their reception with arms raised',
+    );
+    expect($('#our-wedding-dj-service-package figcaption')).toHaveLength(0);
+    expect($('#the-timeline-of-your-wedding-day-music img').attr('alt')).toBe(
+      'Bride lifted on a packed wedding dance floor with pink uplighting',
+    );
+    expect($('#the-timeline-of-your-wedding-day-music figcaption')).toHaveLength(
+      0,
+    );
     expect($('main').text()).not.toMatch(/spinning dance records/);
   });
 
@@ -165,7 +205,7 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       (schema) => schema['@type'] === 'BreadcrumbList',
     );
 
-    expect(webPage.about).toBe(weddingDescription);
+    expect(webPage.about).toBe(weddingIntroAbout);
     expect(webPage.about).not.toMatch(/…|\.\.\./);
     expect(webPage.about).not.toMatch(/Perfect Soundtrack/);
 
@@ -194,6 +234,97 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       [1, 'Home', 'https://djmisha.com/'],
       [2, 'DJ Services', 'https://djmisha.com/services/'],
       [3, 'Wedding DJ', weddingUrl],
+    ]);
+  });
+
+  it('publishes eight FAQPage entries with real apostrophes and matching questions', () => {
+    const faq = schemas($).find((schema) => schema['@type'] === 'FAQPage');
+    const questions = $('.faq-question-text')
+      .map((_, el) => normalizeText($(el).text()))
+      .get();
+
+    expect(faq.mainEntity).toHaveLength(8);
+    expect(questions).toEqual(faq.mainEntity.map((item) => item.name));
+    expect(JSON.stringify(faq)).not.toMatch(/&apos;/);
+    expect(faq.mainEntity.map((item) => item.name)).toEqual([
+      'Can we see examples of the music you play at weddings?',
+      'What does the booking process look like?',
+      'What does the planning process look like?',
+      'How do you handle our must-play and do-not-play lists?',
+      'Can a Wedding DJ Take Song Requests?',
+      'What Questions Should I Ask My Wedding DJ?',
+      'How Many Hours Does a DJ Play at a Wedding?',
+      'Does DJ Misha Perform at Destination Weddings?',
+    ]);
+    expect(faq.mainEntity[0].acceptedAnswer.text).toContain(
+      "DJ Misha's Spotify profile",
+    );
+    expect(faq.mainEntity[5].acceptedAnswer.text).toContain(
+      'hiring a wedding DJ',
+    );
+  });
+
+  it('keeps required internal links followed and uses the wedding photo review pool', () => {
+    const requiredLinks = [
+      ['#intro a[href="/about/"]', 'DJ Misha'],
+      [
+        '#intro a[href="/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/"]',
+        'custom DJ set built for you',
+      ],
+      [
+        'main a[href="/services/destination-wedding-dj/"]',
+        'destination wedding',
+      ],
+      ['#how-the-music-is-chosen-for-your-wedding a[href="/music/"]', 'music page'],
+      ['main a[href="/dj-saxophone/"]', 'DJ and saxophone'],
+    ];
+
+    requiredLinks.forEach(([selector, label]) => {
+      const links = $(selector);
+      expect(links.length).toBeGreaterThan(0);
+      expect(normalizeText(links.first().text())).toBe(label);
+      links.each((_, el) => {
+        expect($(el).attr('rel') || '').not.toMatch(/nofollow/);
+      });
+    });
+    expect(
+      $('#frequently-asked-questions-about-wedding-djs a[href="/services/destination-wedding-dj/"]'),
+    ).toHaveLength(1);
+
+    const testimonials = $('#testimonials-for-dj-misha');
+    expect(testimonials).toHaveLength(1);
+    expect(testimonials.attr('data-desktop-card-count')).toBe('6');
+    expect($('.testimonial-quote')).toHaveLength(0);
+    expect($('main').text()).not.toMatch(/seamless|unforgettable/i);
+
+    const reviewIds = testimonials
+      .find('.homepage-review-candidate')
+      .map((_, el) => $(el).attr('data-review-id'))
+      .get();
+    expect(reviewIds).toEqual([
+      '4f8d5396',
+      'fb39dea6',
+      '3d9e2594',
+      'ef4a5e47',
+      '6bb6dbf4',
+      'e099315f',
+      'a6f06f92',
+      'cd3a0979',
+      '94fe245a',
+      'ef671e33',
+    ]);
+    expect(reviewIds).not.toContain('6714707f');
+    expect(reviewIds).not.toContain('944b38ad');
+    expect(
+      $('#our-wedding-dj-service-package li')
+        .map((_, el) => normalizeText($(el).text()))
+        .get(),
+    ).toEqual([
+      'Direct music planning and full timeline review',
+      'Vendor coordination with your planner and venue',
+      'Arrival 2 hours before music starts for soundcheck and setup',
+      'Professional MC duties for introductions, toasts, and key moments',
+      'Backup equipment on site for every event',
     ]);
   });
 });

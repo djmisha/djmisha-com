@@ -322,7 +322,7 @@ describe('vinyl DJ service page', () => {
     );
   });
 
-  it('keeps the wedding page feature grids on their default vertical layout', () => {
+  it('uses the horizontal layout on both wedding page feature grids', () => {
     const weddingPage = load(
       fs.readFileSync(
         path.join(root, 'dist/services/wedding-dj-in-san-diego/index.html'),
@@ -333,9 +333,7 @@ describe('vinyl DJ service page', () => {
 
     expect(weddingGrids).toHaveLength(2);
     weddingGrids.each((_, grid) => {
-      expect(weddingPage(grid).hasClass('feature-grid--horizontal')).toBe(
-        false,
-      );
+      expect(weddingPage(grid).hasClass('feature-grid--horizontal')).toBe(true);
     });
   });
 
