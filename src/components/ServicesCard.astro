@@ -1,16 +1,12 @@
 ---
-import Icon from './Icon.astro';
 import ServicesProductionIcon from './ServicesProductionIcon.astro';
 import type { ProductionIconName } from './ServicesProductionIcon.astro';
 
-type FormatIconName = 'turntable' | 'saxophone' | 'record-sleeves';
-
 export interface Props {
-  variant: 'format' | 'media';
+  variant?: 'media';
   title: string;
   copy: string;
   href?: string;
-  formatIcon?: FormatIconName;
   productionIcon?: ProductionIconName;
   barLeft: string;
   barRight: string[];
@@ -20,11 +16,9 @@ export interface Props {
 }
 
 const {
-  variant,
   title,
   copy,
   href,
-  formatIcon,
   productionIcon,
   barLeft,
   barRight,
@@ -37,68 +31,43 @@ const isLinked = Boolean(href);
 ---
 
 <article
-  class:list={[
-    'svc-card',
-    variant === 'media' && 'svc-card--media',
-    isLinked && 'svc-card--linked',
-  ]}
+  class:list={['svc-card', 'svc-card--media', isLinked && 'svc-card--linked']}
 >
   {
-    variant === 'format' && formatIcon && (
-      <div class="svc-card__icon" aria-hidden="true">
-        <Icon name={formatIcon} size="3.2em" />
-      </div>
-    )
-  }
-  {
-    variant === 'media' && productionIcon && (
+    productionIcon && (
       <div class="svc-card__media" aria-hidden="true">
         <ServicesProductionIcon name={productionIcon} />
       </div>
     )
   }
-  {
-    variant === 'media' ? (
-      <div class="svc-card__body">
+  <div class="svc-card__body">
+    {
+      isLinked ? (
+        <div class="svc-card__head">
+          <h3 class="svc-card__title">
+            <a
+              class="svc-card__link"
+              href={href}
+              data-track-event={trackEvent}
+              data-track-location={trackLocation}
+              data-track-label={trackLabel}
+            >
+              <span>{title}</span>
+            </a>
+          </h3>
+          <span class="svc-card__arrow" aria-hidden="true">
+            &#8594;
+          </span>
+        </div>
+      ) : (
         <h3 class="svc-card__title">
           <span>{title}</span>
         </h3>
-        <p class="svc-card__copy">{copy}</p>
-      </div>
-    ) : (
-      <>
-        <div class="svc-card__head">
-          <h3 class="svc-card__title">
-            {href ? (
-              <a
-                class="svc-card__link"
-                href={href}
-                data-track-event={trackEvent}
-                data-track-location={trackLocation}
-                data-track-label={trackLabel}
-              >
-                <span>{title}</span>
-              </a>
-            ) : (
-              <span>{title}</span>
-            )}
-          </h3>
-          {isLinked && (
-            <span class="svc-card__arrow" aria-hidden="true">
-              &#8594;
-            </span>
-          )}
-        </div>
-        <p class="svc-card__copy">{copy}</p>
-      </>
-    )
-  }
-  <div
-    class:list={[
-      'svc-card__bar',
-      variant === 'format' && 'svc-card__bar--single',
-    ]}
-  >
+      )
+    }
+    <p class="svc-card__copy">{copy}</p>
+  </div>
+  <div class="svc-card__bar">
     <span class="svc-card__meta">{barLeft}</span>
     <span class="svc-card__sep"> · </span>
     <span class="svc-card__price">
@@ -126,12 +95,6 @@ const isLinked = Boolean(href);
     transition:
       border-color 0.25s ease,
       background-color 0.25s ease;
-  }
-
-  .svc-card__icon {
-    display: inline-flex;
-    color: var(--color-accent);
-    margin-bottom: 1.6rem;
   }
 
   .svc-card__title {
@@ -249,7 +212,7 @@ const isLinked = Boolean(href);
     font-weight: 300;
   }
 
-  .svc-card:not(.svc-card--media) .svc-card__price {
+  .svc-card--linked .svc-card__price {
     color: rgba(255, 255, 255, 0.7);
     font-weight: 300;
   }
@@ -303,16 +266,6 @@ const isLinked = Boolean(href);
     margin-right: clamp(1.5rem, 2.2vw, 2.25rem);
   }
 
-  @media screen and (min-width: 981px) {
-    .svc-card:not(.svc-card--media) {
-      padding-top: 2rem;
-    }
-
-    .svc-card:not(.svc-card--media) .svc-card__icon {
-      margin-bottom: 1.25rem;
-    }
-  }
-
   @media screen and (min-width: 737px) and (max-width: 820px) {
     .svc-card--media .svc-card__bar {
       margin-left: 1rem;
@@ -340,26 +293,6 @@ const isLinked = Boolean(href);
   }
 
   @media screen and (max-width: 736px) {
-    .svc-card:not(.svc-card--media) {
-      padding: 1.6rem 1.5rem 0;
-    }
-
-    .svc-card:not(.svc-card--media) .svc-card__icon {
-      margin-bottom: 1.25rem;
-    }
-
-    .svc-card:not(.svc-card--media) .svc-card__title {
-      font-size: 1.45em;
-    }
-
-    .svc-card:not(.svc-card--media) .svc-card__copy {
-      margin-bottom: 1.5rem;
-    }
-
-    .svc-card:not(.svc-card--media) .svc-card__bar {
-      padding: 1rem 0 1.1rem;
-    }
-
     .svc-card__copy {
       text-wrap: pretty;
     }

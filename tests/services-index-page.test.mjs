@@ -142,7 +142,7 @@ describe('services index page', () => {
   });
 
   it('keeps approved card copy, bars, and destination/uplighting text', () => {
-    const formatCards = $('#the-performance .svc-card:not(.svc-card--media)');
+    const formatCards = $('#the-performance .svc-card.svc-card--media');
     expect(formatCards).toHaveLength(3);
     expect(normalizeText(formatCards.eq(0).find('.svc-card__copy').text())).toBe(
       'A custom DJ set built for you. Live room-reading, tight transitions, and low-key, confident MC work from first track to last call.',
@@ -235,9 +235,14 @@ describe('services index page', () => {
     expect($('#panel-sound a, #panel-lighting a').length).toBe(0);
   });
 
-  it('renders all 7 v2 production SVGs inline and keeps format icons from Icon.astro', () => {
+  it('renders all 10 v9 SVGs inline in Performance, Sound, Lighting, and uplighting slots', () => {
+    const performanceSlots = $('#the-performance .svc-card--media .svc-card__media');
+    expect(performanceSlots).toHaveLength(3);
+    expect($('#the-performance .svc-card__icon').length).toBe(0);
+    expect($('#the-performance .svc-card__media svg')).toHaveLength(3);
+
     const mediaSlots = $('.svc-card--media .svc-card__media');
-    expect(mediaSlots).toHaveLength(6);
+    expect(mediaSlots).toHaveLength(9);
     mediaSlots.each((_, slot) => {
       const svg = $(slot).find('svg');
       expect(svg).toHaveLength(1);
@@ -250,16 +255,10 @@ describe('services index page', () => {
     expect(uplight).toHaveLength(1);
     expect(uplight.attr('viewBox')).toBe('0 0 32 32');
 
-    const formatIcons = $(
-      '#the-performance .svc-card:not(.svc-card--media) .svc-card__icon svg',
-    );
-    expect(formatIcons).toHaveLength(3);
-    formatIcons.each((_, svg) => {
-      expect($(svg).attr('viewBox')).toBe('0 0 64 64');
-      expect($(svg).attr('width')).toBe('3.2em');
-    });
-
     const sourceIcons = [
+      'custom-dj-set',
+      'dj-and-sax',
+      'vinyl-only',
       'essential-sound',
       'club-sound',
       'concert-sound',
@@ -274,6 +273,25 @@ describe('services index page', () => {
         'utf8',
       );
       expect(html).toContain(source.trim());
+    });
+
+    const concertSoundPath = path.join(
+      root,
+      'src/assets/services-production/concert-sound.svg',
+    );
+    expect(fs.statSync(concertSoundPath).size).toBe(9759);
+    expect(html).toContain('viewBox="0 0 280 175"');
+  });
+
+  it('uses the media-card layout on Performance cards with linked titles and arrows', () => {
+    const formatCards = $('#the-performance .svc-card.svc-card--media');
+    expect(formatCards).toHaveLength(3);
+    formatCards.each((_, card) => {
+      expect($(card).find('.svc-card__media').attr('aria-hidden')).toBe('true');
+      expect($(card).find('.svc-card__head .svc-card__link').length).toBe(1);
+      expect($(card).find('.svc-card__arrow').text()).toContain('→');
+      expect($(card).find('.svc-card__body').length).toBe(1);
+      expect($(card).find('.svc-card__bar').length).toBe(1);
     });
   });
 
@@ -325,7 +343,7 @@ describe('services index page', () => {
 
   it('tracks format, destination, and event cards with consistent GA4 labels', () => {
     const formatLinks = $(
-      '#the-performance .svc-card:not(.svc-card--media) a.svc-card__link',
+      '#the-performance .svc-card.svc-card--media a.svc-card__link',
     );
     expect(formatLinks).toHaveLength(3);
     expect(
@@ -393,7 +411,7 @@ describe('services index page', () => {
     );
   });
 
-  it('encodes the 3-2-1 grids, desktop fold tightening, and tablet bar insets', () => {
+  it('encodes the 3-2-1 grids, natural v5 spacing, and tablet bar insets', () => {
     const css = pageCss();
     expect(css).toMatch(
       /\.svc-grid(?:\[[^\]]+\])?\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
@@ -414,8 +432,15 @@ describe('services index page', () => {
     expect(css).toMatch(
       /\.svc-grid(?:\[[^\]]+\])?\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
     );
-    expect(css).toMatch(/@media screen and \(width>=981px\)/);
-    expect(css).toMatch(/padding-top:\s*calc\(3\.5em \+ 1\.5rem\)/);
+    expect(css).toMatch(
+      /padding:\s*calc\(3\.5em \+ clamp\(3rem,\s*6vw,\s*5\.5rem\)\)/,
+    );
+    expect(css).toMatch(/margin:\s*1\.6em auto 0/);
+    expect(css).toMatch(
+      /padding-top:\s*clamp\(2\.5rem,\s*5vw,\s*4\.5rem\)/,
+    );
+    expect(css).not.toMatch(/padding-top:\s*calc\(3\.5em \+ 1\.5rem\)/);
+    expect(css).not.toMatch(/@media screen and \(width>=981px\)/);
     expect(css).toMatch(
       /@media screen and \(width>=737px\) and \(width<=820px\)/,
     );

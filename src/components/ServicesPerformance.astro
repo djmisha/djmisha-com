@@ -3,12 +3,21 @@ import ServicesBanner from './ServicesBanner.astro';
 import ServicesCard from './ServicesCard.astro';
 import ServicesGrid from './ServicesGrid.astro';
 import ServicesSectionHeading from './ServicesSectionHeading.astro';
+import type { ProductionIconName } from './ServicesProductionIcon.astro';
 
-const formats = [
+const formats: {
+  title: string;
+  href: string;
+  icon: ProductionIconName;
+  copy: string;
+  barLeft: string;
+  barRight: string[];
+  trackLabel: string;
+}[] = [
   {
     title: 'Custom DJ Set',
     href: '/music/',
-    icon: 'turntable' as const,
+    icon: 'custom-dj-set',
     copy: 'A custom DJ set built for you. Live room-reading, tight transitions, and low-key, confident MC work from first track to last call.',
     barLeft: 'DJ + MC',
     barRight: ['From $2,500'],
@@ -17,7 +26,7 @@ const formats = [
   {
     title: 'DJ & Saxophone',
     href: '/dj-saxophone/',
-    icon: 'saxophone' as const,
+    icon: 'dj-and-sax',
     copy: 'Live saxophone layered right over the DJ set—stepping straight onto the dance floor to take the party to its peak.',
     barLeft: 'Live Sax + DJ Fusion',
     barRight: ['From $4,500'],
@@ -26,7 +35,7 @@ const formats = [
   {
     title: 'Vinyl Only',
     href: '/services/vinyl-dj-san-diego/',
-    icon: 'record-sleeves' as const,
+    icon: 'vinyl-only',
     copy: 'Real records, two turntables, mixed live by ear. Warm analog sound and genuine selector craft for music-forward events.',
     barLeft: 'All-Vinyl Set',
     barRight: ['From $2,500'],
@@ -47,10 +56,10 @@ const formats = [
       {
         formats.map((format) => (
           <ServicesCard
-            variant="format"
+            variant="media"
             title={format.title}
             href={format.href}
-            formatIcon={format.icon}
+            productionIcon={format.icon}
             copy={format.copy}
             barLeft={format.barLeft}
             barRight={format.barRight}
@@ -96,21 +105,6 @@ const formats = [
     text-align: center;
     font-weight: 200;
     color: var(--color-text);
-  }
-
-  @media screen and (min-width: 981px) {
-    .svc-section--performance {
-      padding-top: 1.75rem;
-    }
-
-    .svc-section--performance :global(.svc-section-heading) {
-      margin-bottom: 1.25rem;
-    }
-
-    .svc-section--performance .svc-lead {
-      margin-top: calc(-1.25rem + 0.75rem);
-      margin-bottom: 1.75rem;
-    }
   }
 
   @media screen and (max-width: 736px) {
