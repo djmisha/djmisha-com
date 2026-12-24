@@ -287,7 +287,6 @@ const strobe = strobeDots(0, 0, 54.9, 90);
   const flyout = document.querySelector<HTMLElement>('.lets-chat');
 
   if (flyout) {
-    const photoWrap = flyout.querySelector<HTMLElement>('.flyout-photo');
     const photo = flyout.querySelector<HTMLImageElement>('.flyout-photo img');
     const rotor = flyout.querySelector<SVGGElement>('.hw-front .rotor');
     const link = flyout.querySelector<HTMLAnchorElement>('a.show-form');
@@ -304,8 +303,12 @@ const strobe = strobeDots(0, 0, 54.9, 90);
     const AUTO_SPIN_MS = 6200;
     const FADE_OUT_MS = 500;
     const HOVER_SPINUP_MS = 1100;
-    const HOVER_COAST_MS = 1350;
     const STEADY_DEG_PER_SEC = 360 / 1.2;
+    const COAST_EASE_P = 2;
+    const COAST_MIN_MS = 500;
+    const COAST_MAX_MS = 2400;
+    const COAST_MIN_DELTA = 180;
+    const COAST_MIN_VELOCITY = 60;
     const AUTO_EASE = 'cubic-bezier(.33, 0, .67, 1)';
 
     const reduceMotion = window.matchMedia(
@@ -327,8 +330,11 @@ const strobe = strobeDots(0, 0, 54.9, 90);
     let lastTs = 0;
     let hoverMode: 'idle' | 'spinup' | 'steady' | 'coast' = 'idle';
     let hoverStartedAt = 0;
+    let spinupFrom = 0;
     let coastStartedAt = 0;
-    let coastFrom = 0;
+    let coastStart = 0;
+    let coastDelta = 0;
+    let coastDurationMs = COAST_MIN_MS;
     let autoAnims: Animation[] = [];
     let fadeTimer = 0;
     let firstTimer = 0;
@@ -366,6 +372,21 @@ const strobe = strobeDots(0, 0, 54.9, 90);
       const transform = `rotate(${deg}deg)`;
       if (photo) photo.style.transform = transform;
       if (rotor) rotor.style.transform = transform;
+    };
+
+    const readVisualAngle = () => {
+      if (!photo) return angle;
+      const transform = getComputedStyle(photo).transform;
+      if (!transform || transform === 'none') return angle;
+      const matrix = new DOMMatrix(transform);
+      let deg = (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
+      if (deg < 0) deg += 360;
+      return deg;
+    };
+
+    const uprightDelta = (deg: number) => {
+      const mod = ((deg % 360) + 360) % 360;
+      return Math.min(mod, 360 - mod);
     };
 
     const clearTransforms = () => {
@@ -500,25 +521,31 @@ const strobe = strobeDots(0, 0, 54.9, 90);
       if (hoverMode === 'spinup') {
         const t = Math.min(1, (ts - hoverStartedAt) / HOVER_SPINUP_MS);
         const eased = 1 - Math.pow(1 - t, 3);
-        velocity = STEADY_DEG_PER_SEC * eased;
+        velocity = spinupFrom + (STEADY_DEG_PER_SEC - spinupFrom) * eased;
         if (t >= 1) hoverMode = 'steady';
+        applyAngle(angle + velocity * dt);
       } else if (hoverMode === 'steady') {
         velocity = STEADY_DEG_PER_SEC;
+        applyAngle(angle + velocity * dt);
       } else if (hoverMode === 'coast') {
-        const t = Math.min(1, (ts - coastStartedAt) / HOVER_COAST_MS);
-        const eased = 1 - Math.pow(1 - t, 2);
-        velocity = coastFrom * (1 - eased);
-        if (t >= 1 || velocity <= 0.5) {
-          applyAngle(angle + velocity * dt);
+        const durationSec = Math.max(coastDurationMs, 1) / 1000;
+        const t = Math.min(1, (ts - coastStartedAt) / coastDurationMs);
+        const eased = 1 - Math.pow(1 - t, COAST_EASE_P);
+        velocity =
+          ((COAST_EASE_P * coastDelta) / durationSec) *
+          Math.pow(1 - t, COAST_EASE_P - 1);
+        if (t >= 1) {
+          applyAngle(0);
+          velocity = 0;
           finishRest();
           return;
         }
+        applyAngle(coastStart + coastDelta * eased);
       } else {
         stopRaf();
         return;
       }
 
-      applyAngle(angle + velocity * dt);
       rafId = requestAnimationFrame(tickHover);
     };
 
@@ -526,11 +553,15 @@ const strobe = strobeDots(0, 0, 54.9, 90);
       if (!photo || !rotor || reduceMotion || !hoverQuery.matches) return;
       window.clearTimeout(fadeTimer);
       if (autoSpinning) {
+        const visualAngle = readVisualAngle();
         cancelAutoAnims();
         autoSpinning = false;
+        applyAngle(visualAngle);
+        velocity = 0;
       }
+      spinupFrom = velocity;
       hoverSpinning = true;
-      hoverMode = 'spinup';
+      hoverMode = spinupFrom >= STEADY_DEG_PER_SEC - 0.5 ? 'steady' : 'spinup';
       hoverStartedAt = performance.now();
       setHardware(true);
       stopRaf();
@@ -542,9 +573,58 @@ const strobe = strobeDots(0, 0, 54.9, 90);
         if (!autoSpinning) finishRest();
         return;
       }
+
+      coastStart = angle;
+      let coastTarget = Math.ceil(angle / 360) * 360;
+      let delta = coastTarget - coastStart;
+      const atRestUpright =
+        uprightDelta(angle) < 0.75 && Math.abs(velocity) < 8;
+
+      if (atRestUpright) {
+        applyAngle(0);
+        finishRest();
+        return;
+      }
+
+      const coastSpeed = Math.max(velocity, COAST_MIN_VELOCITY);
+      const durationFor = (distance: number) =>
+        ((COAST_EASE_P * distance) / coastSpeed) * 1000;
+
+      if (delta < 0.75) {
+        coastTarget += 360;
+        delta = coastTarget - coastStart;
+      }
+
+      let extraTurns = 0;
+      while (
+        extraTurns < 3 &&
+        (delta < COAST_MIN_DELTA || durationFor(delta) < COAST_MIN_MS)
+      ) {
+        const extraDelta = delta + 360;
+        const tooShort = durationFor(delta) < COAST_MIN_MS || delta < 0.75;
+        if (!tooShort && durationFor(extraDelta) > COAST_MAX_MS) break;
+        coastTarget += 360;
+        delta = extraDelta;
+        extraTurns += 1;
+      }
+
+      const matchedDurationMs = durationFor(delta);
+      coastDelta = delta;
+      if (matchedDurationMs < COAST_MIN_MS) {
+        coastDurationMs = COAST_MIN_MS;
+      } else if (matchedDurationMs > COAST_MAX_MS) {
+        const clampedStartVelocity =
+          (COAST_EASE_P * delta) / (COAST_MAX_MS / 1000);
+        coastDurationMs =
+          Math.abs(clampedStartVelocity - velocity) <=
+          Math.max(12, velocity * 0.08)
+            ? COAST_MAX_MS
+            : matchedDurationMs;
+      } else {
+        coastDurationMs = matchedDurationMs;
+      }
       hoverMode = 'coast';
       coastStartedAt = performance.now();
-      coastFrom = Math.max(velocity, STEADY_DEG_PER_SEC * 0.35);
       if (!rafId) rafId = requestAnimationFrame(tickHover);
     };
 
