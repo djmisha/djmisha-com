@@ -26,7 +26,7 @@ const formMarkup = `
           (step) => `<span class="mscf-step-dot" data-step="${step}"></span>`,
         )
         .join('')}
-      <form id="mscf-form">
+      <form id="mscf-form" novalidate>
         <div class="mscf-step" data-step="1">
           <input id="mscf-input-name" name="name">
           <span id="mscf-error-name"></span>
@@ -108,6 +108,7 @@ function bindGlobals() {
 async function setup({
   savedState,
   hostname = 'localhost',
+  pathname = '/contact/',
   search = '',
   eventType = '',
   format = '',
@@ -116,7 +117,7 @@ async function setup({
     .replace('data-event-type=""', `data-event-type="${eventType}"`)
     .replace('data-format=""', `data-format="${format}"`);
   dom = new JSDOM(`<body>${markup}</body>`, {
-    url: `http://${hostname}/contact/${search}`,
+    url: `http://${hostname}${pathname}${search}`,
     pretendToBeVisual: true,
   });
   dom.window.fetch = () =>
@@ -1006,5 +1007,189 @@ describe('multi-step contact form markup contract', () => {
     expect(componentSource).toContain(
       "import '../scripts/multi-step-contact-form.js';",
     );
+  });
+});
+
+describe('adversarial form edge cases', () => {
+  it('resets a hidden Venue provides sound choice after switching to Wedding or Private', async () => {
+    await setup();
+    advanceTo(2);
+    selectRadio('event_type', 'corporate');
+    selectRadio('mscf-sound', 'venue');
+    expect(checkedValue('mscf-sound')).toBe('venue');
+
+    selectRadio('event_type', 'wedding');
+    expect(checkedValue('mscf-sound')).not.toBe('venue');
+    expect(checkedValue('mscf-sound')).toBe('club');
+    expect(
+      dom.window.document.getElementById('mscf-sound-venue').hidden,
+    ).toBe(true);
+
+    selectRadio('event_type', 'destination');
+    selectRadio('mscf-sound', 'venue');
+    selectRadio('event_type', 'private');
+    expect(checkedValue('mscf-sound')).toBe('club');
+  });
+
+  it('updates the Step 5 recap after Edit, Back, and revised Step 4 choices', async () => {
+    await setup();
+    fillStep1();
+    advanceTo(5);
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).toContain('Custom DJ Set');
+
+    dom.window.document.getElementById('mscf-recap-edit').click();
+    selectRadio('mscf-format', 'vinyl');
+    selectRadio('mscf-lighting', 'concert');
+    dom.window.document.getElementById('mscf-next-btn').click();
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).toBe(
+      'Wedding · 100 guests · Vinyl Only · Club Sound · Lighting: Concert',
+    );
+
+    dom.window.document.getElementById('mscf-back-btn').click();
+    expect(
+      dom.window.document.querySelector('.mscf-step[data-step="4"]').hidden,
+    ).toBe(false);
+  });
+
+  it('maps guest-count boundaries onto Sound and the Step 5 recap', async () => {
+    await setup();
+    advanceTo(2);
+    const slider = dom.window.document.getElementById('mscf-input-attendance');
+    for (const [value, sound] of [
+      ['25', 'essential'],
+      ['95', 'essential'],
+      ['100', 'club'],
+      ['200', 'club'],
+      ['205', 'concert'],
+      ['250', 'concert'],
+    ]) {
+      slider.value = value;
+      dispatch(slider, 'input');
+      expect(checkedValue('mscf-sound')).toBe(sound);
+    }
+
+    fillStep2();
+    goToStep5FromStep2();
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).toContain('250+ guests');
+  });
+
+  it('reapplies page format after a previous page left Sax selected', async () => {
+    await setup({
+      pathname: '/dj-saxophone/',
+      format: 'dj-sax',
+    });
+    expect(checkedValue('mscf-format')).toBe('dj-sax');
+    const saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/services/wedding-dj-in-san-diego/',
+      eventType: 'wedding',
+      savedState: saved,
+    });
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+    expect(checkedValue('event_type')).toBe('wedding');
+  });
+
+  it('lets /contact/ query params override a previous manual event type', async () => {
+    await setup({
+      savedState: {
+        event_type: 'private',
+        eventTypeManual: true,
+        format: 'vinyl',
+        formatManual: true,
+        pageKey: '/services/party-birthday-dj-in-san-diego/',
+      },
+    });
+    expect(checkedValue('event_type')).toBe('private');
+
+    await setup({
+      search: '?eventType=Corporate&format=DJ-SAX',
+      savedState: {
+        event_type: 'private',
+        eventTypeManual: true,
+        format: 'vinyl',
+        formatManual: true,
+        pageKey: '/contact/',
+      },
+    });
+    expect(checkedValue('event_type')).toBe('corporate');
+    expect(checkedValue('mscf-format')).toBe('dj-sax');
+  });
+
+  it('ignores invalid query params and keeps Event Type required', async () => {
+    await setup({ search: '?event=unknown&format=nope' });
+    expect(checkedValue('event_type')).toBe('');
+    fillStep1();
+    dom.window.document.getElementById('mscf-next-btn').click();
+    input('mscf-input-date_time', 'June 15, 2027');
+    expect(
+      dom.window.document.getElementById('mscf-next-btn').disabled,
+    ).toBe(true);
+  });
+
+  it('allows empty, whitespace, and short optional messages', async () => {
+    await setup();
+    fillStep1();
+    advanceTo(5);
+    for (const message of ['', '   ', 'Hi']) {
+      input('mscf-input-message', message);
+      expect(
+        dom.window.document.getElementById('mscf-submit-btn').disabled,
+      ).toBe(false);
+      expect(
+        dom.window.document.getElementById('mscf-error-message').textContent,
+      ).toBe('');
+    }
+  });
+
+  it('advances on Enter for steps 1-4 and does not native-submit the form', async () => {
+    await setup();
+    fillStep1();
+    const form = dom.window.document.getElementById('mscf-form');
+    form.dispatchEvent(
+      new dom.window.Event('submit', { bubbles: true, cancelable: true }),
+    );
+    expect(
+      dom.window.document.querySelector('.mscf-step[data-step="2"]').hidden,
+    ).toBe(false);
+  });
+
+  it('locks double submit while a request is in flight and recovers after a server error', async () => {
+    await setup();
+    fillStep1();
+    advanceTo(5);
+    let resolveFetch;
+    const fetchMock = vi.fn().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+    dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.click();
+    submit.click();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    resolveFetch({
+      status: 422,
+      text: () =>
+        Promise.resolve(
+          JSON.stringify({ success: false, message: 'Try again' }),
+        ),
+    });
+    await vi.waitFor(() =>
+      expect(
+        dom.window.document.getElementById('mscf-error-banner').textContent,
+      ).toContain('Try again'),
+    );
+    expect(submit.disabled).toBe(false);
   });
 });

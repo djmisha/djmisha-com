@@ -47,6 +47,24 @@ describe('mscf form rules', () => {
     expect(soundDefaultForGuests(200)).toBe('club');
     expect(soundDefaultForGuests(201)).toBe('concert');
     expect(soundDefaultForGuests(250)).toBe('concert');
+    expect(soundDefaultForGuests(25)).toBe('essential');
+    expect(soundDefaultForGuests(95)).toBe('essential');
+    expect(soundDefaultForGuests(205)).toBe('concert');
+  });
+
+  it('ignores invalid, empty, and mixed-case query values safely', () => {
+    expect(parseContactQuery('?event=UNKNOWN&format=nope')).toEqual({
+      eventType: '',
+      format: '',
+    });
+    expect(parseContactQuery('?event=&format=')).toEqual({
+      eventType: '',
+      format: '',
+    });
+    expect(parseContactQuery('?eventType=Corporate&format=DJ-SAX')).toEqual({
+      eventType: 'corporate',
+      format: 'dj-sax',
+    });
   });
 
   it('shows Venue provides sound only for Corporate and Destination', () => {

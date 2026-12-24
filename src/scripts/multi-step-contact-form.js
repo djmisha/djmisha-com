@@ -44,6 +44,7 @@ import {
   };
   var openSource = 'unknown';
   var submitted = false;
+  var submitting = false;
 
   function track(name, params) {
     if (typeof window.djmTrack === 'function') window.djmTrack(name, params);
@@ -90,6 +91,7 @@ import {
     lightingManual: false,
     eventTypeManual: false,
     formatManual: false,
+    pageKey: '',
     service: '',
     message: '',
     formLoadedAt: 0,
@@ -167,8 +169,19 @@ import {
     syncServiceSummary();
   }
 
+  function currentPageKey() {
+    return String(location.pathname || '') + String(location.search || '');
+  }
+
   function applyPreselection() {
     var modal = byId('mscf-modal');
+    var pageKey = currentPageKey();
+    if (state.pageKey && state.pageKey !== pageKey) {
+      state.eventTypeManual = false;
+      state.formatManual = false;
+    }
+    state.pageKey = pageKey;
+
     var preselect = resolvePreselection({
       search: window.location.search,
       propEventType: modal ? modal.getAttribute('data-event-type') : '',
@@ -906,6 +919,7 @@ import {
         setLoading(false);
         if (result.data && result.data.success) {
           submitted = true;
+          submitting = true;
           track(
             'generate_lead',
             Object.assign(
@@ -925,16 +939,19 @@ import {
           clearState();
           window.location.href = '/thank-you/';
         } else if (result.data && !result.data.success) {
+          submitting = false;
           track('form_submit_error', { error_type: 'server' });
           showBanner(
             result.data.message || 'Submission failed. Please try again.',
           );
         } else {
+          submitting = false;
           track('form_submit_error', { error_type: 'bad_response' });
           showBanner('Something went wrong. Please try again later.');
         }
       })
       .catch(function () {
+        submitting = false;
         setLoading(false);
         track('form_submit_error', { error_type: 'network' });
         showBanner(
@@ -944,11 +961,13 @@ import {
   }
 
   function handleSubmit() {
+    if (submitting) return;
     if (!validateStep(5)) {
       track('form_step_error', { step_number: 5, step_name: STEP_NAMES[5] });
       return;
     }
     hideBanner();
+    submitting = true;
 
     // Honeypot check on client side
     var honeypot = byId('mscf-input-website');
@@ -972,14 +991,25 @@ import {
             submitForm(token);
           })
           .catch(function () {
+            submitting = false;
             track('form_submit_error', { error_type: 'recaptcha' });
             showBanner('Verification failed. Please try again.');
           });
       });
     } else {
+      submitting = false;
       track('form_submit_error', { error_type: 'recaptcha' });
       showBanner('reCAPTCHA failed to load. Please refresh and try again.');
     }
+  }
+
+  function handleFormSubmit(event) {
+    if (event) event.preventDefault();
+    if (state.step < TOTAL_STEPS) {
+      handleNextClick();
+      return;
+    }
+    handleSubmit();
   }
 
   // ── Initialization ───────────────────────────────────────────────────────
@@ -1018,6 +1048,9 @@ import {
     // Submit button (step 5)
     var submitBtn = byId('mscf-submit-btn');
     if (submitBtn) submitBtn.addEventListener('click', handleSubmit);
+
+    var form = byId('mscf-form');
+    if (form) form.addEventListener('submit', handleFormSubmit);
 
     // Close modal when clicking the overlay backdrop
     var modal = byId('mscf-modal');

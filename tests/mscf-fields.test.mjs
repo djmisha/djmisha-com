@@ -246,4 +246,80 @@ echo json_encode([
       expect(parsed.confirm).toContain('Below is a copy of your inquiry:');
     },
   );
+
+  it.skipIf(!hasPhp())(
+    'accepts omitted, empty, and whitespace messages and escapes special characters',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_bundle($data) {
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane <Doe> & Co',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The "Pearl"',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '150',
+    'service' => 'Custom DJ Set',
+    'vibes' => ['Chill'],
+];
+
+$omitted = render_bundle($base);
+$empty = render_bundle($base + ['message' => '']);
+$spaces = render_bundle($base + ['message' => trim('   ')]);
+$special = render_bundle($base + ['message' => "Line 1\\nQuote \\"hi\\" & <b>x</b> 🎧"]);
+
+$processor = file_get_contents(${JSON.stringify(path.join(root, 'php/process-multistep-form.php'))});
+
+echo json_encode([
+    'omitted' => $omitted,
+    'empty' => $empty,
+    'spaces' => $spaces,
+    'special' => $special,
+    'rejectsNewlines' => str_contains($processor, 'preg_match("/[\\r\\n]/"'),
+    'jsonKeys' => str_contains($processor, "['success' => \\$success, 'message' => \\$message]"),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      for (const key of ['omitted', 'empty', 'spaces']) {
+        expect(parsed[key].owner).not.toContain('<b>Message:</b>');
+        expect(parsed[key].confirm).not.toContain('<b>Message:</b>');
+        expect(parsed[key].verizon).not.toMatch(/Message:/);
+        expect(parsed[key].text).not.toMatch(/^Message:/m);
+      }
+      expect(parsed.special.owner).toContain('Jane &lt;Doe&gt; &amp; Co');
+      expect(parsed.special.owner).toContain('The &quot;Pearl&quot;');
+      expect(parsed.special.owner).toContain('Line 1<br>');
+      expect(parsed.special.owner).toContain('&lt;b&gt;x&lt;/b&gt;');
+      expect(parsed.special.owner).toContain('🎧');
+      expect(parsed.special.text).toContain('Line 1\nQuote "hi" & <b>x</b> 🎧');
+      expect(parsed.rejectsNewlines).toBe(true);
+      expect(parsed.jsonKeys).toBe(true);
+    },
+  );
 });
