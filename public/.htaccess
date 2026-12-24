@@ -53,6 +53,7 @@ RedirectMatch 301 ^/a-guide-to-planning-for-your-wedding-with-dj-misha/?$ https:
 RedirectMatch 301 ^/edm-dj-for-party-or-private-event-electronic-dance-music/?$ https://djmisha.com/blog/edm-dj-for-party-or-private-event-electronic-dance-music/
 
 # Pages that moved
+RedirectMatch 301 ^/archive/wedding-dj-in-san-diego/?$ https://djmisha.com/services/wedding-dj-in-san-diego/
 RedirectMatch 301 ^/about-dj-misha/?$ https://djmisha.com/about/
 RedirectMatch 301 ^/jason-whitmore-on-saxophone/?$ https://djmisha.com/dj-saxophone/
 RedirectMatch 301 ^/dance-and-house-music-by-dj-misha/?$ https://djmisha.com/music/
