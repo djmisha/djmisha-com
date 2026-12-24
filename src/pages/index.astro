@@ -174,7 +174,6 @@ const bannerPreload =
             <a
               href="/services/"
               class="button"
-              rel="nofollow"
               aria-label="Learn more about DJ services"
               data-track-event="service_card_click"
               data-track-location="home_spotlight"
@@ -284,12 +283,12 @@ const bannerPreload =
                 <li>
                   <a
                     href="/services/wedding-dj-in-san-diego/"
-                    class="button"
-                    rel="nofollow"
-                    aria-label="Learn more about wedding DJ services"
+                    class="service-card-link"
                     data-track-event="service_card_click"
                     data-track-location="home_services"
-                    data-track-label="card_wedding">Learn More</a
+                    data-track-label="card_wedding"
+                    ><span>San Diego Wedding DJ</span>
+                    <span aria-hidden="true">→</span></a
                   >
                 </li>
               </ul>
@@ -320,12 +319,12 @@ const bannerPreload =
                 <li>
                   <a
                     href="/services/corporate-event-dj-in-san-diego/"
-                    class="button"
-                    rel="nofollow"
-                    aria-label="Learn more about corporate event DJ services"
+                    class="service-card-link"
                     data-track-event="service_card_click"
                     data-track-location="home_services"
-                    data-track-label="card_corporate">Learn More</a
+                    data-track-label="card_corporate"
+                    ><span>San Diego Corporate Event DJ</span>
+                    <span aria-hidden="true">→</span></a
                   >
                 </li>
               </ul>
@@ -356,12 +355,12 @@ const bannerPreload =
                 <li>
                   <a
                     href="/services/party-birthday-dj-in-san-diego/"
-                    class="button"
-                    rel="nofollow"
-                    aria-label="Learn more about private party DJ services"
+                    class="service-card-link"
                     data-track-event="service_card_click"
                     data-track-location="home_services"
-                    data-track-label="card_party">Learn More</a
+                    data-track-label="card_party"
+                    ><span>Birthday Party DJ</span>
+                    <span aria-hidden="true">→</span></a
                   >
                 </li>
               </ul>
@@ -632,6 +631,52 @@ const bannerPreload =
     position: relative;
     z-index: 2;
     width: 100%;
+  }
+
+  .service-card-link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    color: var(--color-text-strong);
+    text-decoration: none;
+    border: 0;
+    font-weight: 300;
+  }
+
+  .service-card-link span[aria-hidden='true'] {
+    display: inline-block;
+    color: var(--color-accent);
+    line-height: 1;
+    transition: transform 0.25s ease;
+  }
+
+  .service-card-link:hover,
+  .service-card-link:focus-visible {
+    color: var(--color-text-strong);
+  }
+
+  .service-card-link:hover span:first-child,
+  .service-card-link:focus-visible span:first-child {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    text-decoration-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .service-card-link:hover span[aria-hidden='true'],
+  .service-card-link:focus-visible span[aria-hidden='true'] {
+    transform: translateX(5px);
+  }
+
+  .service-card-link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-card-link span[aria-hidden='true'] {
+      transition: none;
+    }
   }
 
   @media (min-width: 769px) {

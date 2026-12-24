@@ -155,19 +155,16 @@ describe('site accessibility structure', () => {
     expect($('main a[rel~="nofollow"]').length).toBe(0);
   });
 
-  it('gives homepage Learn More links descriptive names', () => {
+  it('gives the remaining homepage Learn More link a descriptive name', () => {
     const $ = load(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8'));
     const linkLabels = $('a.button')
       .filter((_, link) => $(link).text().trim() === 'Learn More')
       .map((_, link) => $(link).attr('aria-label'))
       .get();
 
-    expect(linkLabels).toEqual([
-      'Learn more about DJ services',
-      'Learn more about wedding DJ services',
-      'Learn more about corporate event DJ services',
-      'Learn more about private party DJ services',
-    ]);
+    expect(linkLabels).toEqual(['Learn more about DJ services']);
+    expect($('#services a.button').length).toBe(0);
+    expect($('#services').text()).not.toMatch(/Learn More/);
   });
 
   it('matches the review shuffle button name to its visible label', () => {

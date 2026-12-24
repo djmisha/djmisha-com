@@ -43,8 +43,52 @@ const jsonLd = buildJsonLd(
     url: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
     headline: 'Wedding DJ in San Diego',
     mainEntityOfPage: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
-    about:
-      "The Perfect Soundtrack for Your Special Day. Think about the most fun wedding you&apos;ve attended. What do you remember? There&apos;s a good chance your time on the dance floor stands out. The music was pumping; the atmosphere was electric; and every song seemed to capture the essence of the couple's love story. That's the kind…",
+    about: desc,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': 'https://djmisha.com/services/wedding-dj-in-san-diego/#service',
+    name: 'Wedding DJ in San Diego',
+    serviceType: 'Wedding DJ',
+    url: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
+    provider: {
+      '@id': '#LocalBusiness',
+    },
+    areaServed: [
+      {
+        '@type': 'City',
+        name: 'San Diego',
+      },
+      {
+        '@type': 'AdministrativeArea',
+        name: 'San Diego County',
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://djmisha.com/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'DJ Services',
+        item: 'https://djmisha.com/services/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Wedding DJ',
+        item: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
+      },
+    ],
   },
   {
     '@context': 'https://schema.org',
@@ -156,11 +200,11 @@ const navLinks = [
   title="San Diego Wedding DJ - Ceremony to Dance Floor - DJ Misha"
   description={desc}
   canonicalUrl="https://djmisha.com/services/wedding-dj-in-san-diego/"
-  ogTitle="Wedding DJ"
+  ogTitle="San Diego Wedding DJ - Ceremony to Dance Floor - DJ Misha"
   ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
   ogUrl="https://djmisha.com/services/wedding-dj-in-san-diego/"
   ogType="website"
-  twitterTitle="Wedding DJ"
+  twitterTitle="San Diego Wedding DJ - Ceremony to Dance Floor - DJ Misha"
   twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
   jsonLd={jsonLd}
 >
@@ -183,7 +227,6 @@ const navLinks = [
       of the couple&#8217;s love story. <br /><br />That&#8217;s the kind of
       unforgettable experience <a
         href="/about/"
-        rel="nofollow"
         title=""
         data-track-event="internal_link_click"
         data-track-location="body"
@@ -217,8 +260,8 @@ const navLinks = [
   <ImageTextSplit
     id="why-choose-dj-misha-for-your-wedding"
     image="/images/10-i-4lhqfht-l.jpg"
-    alt="DJ Misha spinning dance records"
-    caption="DJ Misha spinning dance records"
+    alt="DJ Misha performing at a wedding"
+    caption="DJ Misha performing at a wedding"
   >
     <SectionHeading
       eyebrow="Why DJ Misha"
@@ -722,7 +765,6 @@ const navLinks = [
     <p>
       So what are you waiting for? Let's rock your wedding party together! <a
         href="/contact/"
-        rel="nofollow"
         title=""
         data-track-event="cta_click"
         data-track-location="cta_band"
