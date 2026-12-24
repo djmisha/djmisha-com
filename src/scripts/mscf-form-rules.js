@@ -124,10 +124,12 @@ export function buildStep5RecapTokens({
       weddingPackageLabel(weddingPackage) || weddingPackageLabel('essentials'),
     ].filter(Boolean);
 
-    normalizeWeddingAddons(weddingAddons).forEach(function (addon) {
-      const label = weddingAddonLabel(addon);
-      if (label) tokens.push(label);
-    });
+    if (normalizeWeddingTier(weddingPackage) === 'essentials') {
+      normalizeWeddingAddons(weddingAddons).forEach(function (addon) {
+        const label = weddingAddonLabel(addon);
+        if (label) tokens.push(label);
+      });
+    }
     return tokens;
   }
 

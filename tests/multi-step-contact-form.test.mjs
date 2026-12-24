@@ -719,6 +719,49 @@ describe('wedding mode step 4', () => {
     expect(checkedValue('mscf-wedding-package')).toBe('luxury');
   });
 
+  it('validates the Wedding package and omits modular fields and cleared add-ons from the payload', async () => {
+    await setup();
+    fillStep1();
+    advanceTo(4);
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+    expect(dom.window.document.getElementById('mscf-next-btn').disabled).toBe(
+      false,
+    );
+
+    const addon = dom.window.document.querySelector(
+      'input[name="mscf-wedding-addon"][value="live-saxophone"]',
+    );
+    addon.checked = true;
+    dispatch(addon, 'change');
+    selectRadio('mscf-wedding-package', 'signature');
+    expect(addon.checked).toBe(false);
+    dom.window.document.getElementById('mscf-next-btn').click();
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).toBe('Wedding · 100 guests · Signature');
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 422,
+      text: () =>
+        Promise.resolve(
+          JSON.stringify({ success: false, message: 'Try again' }),
+        ),
+    });
+    dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    const body = fetchMock.mock.calls[0][1].body;
+    expect(body).toContain('wedding_package=signature');
+    expect(body).not.toContain('wedding_addons');
+    expect(body).not.toContain('format=');
+    expect(body).not.toContain('sound=');
+    expect(body).not.toContain('lighting=');
+    expect(body).not.toContain('uplighting=');
+  });
+
   it('restores modular Step 4 after leaving Wedding and clears wedding add-ons', async () => {
     await setup();
     advanceTo(4);

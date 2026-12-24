@@ -31,6 +31,7 @@ $showLegacyService = mscfShowLegacyServiceLine($data);
 $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
+$isWeddingEvent = mscfIsWeddingEvent($data);
 $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_replace(' ', '%20', trim((string) ($data['name'] ?? '')));
 ?>
 <!DOCTYPE html>
@@ -62,16 +63,16 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_repla
 <?php if ($isWeddingPackage && $weddingAddons !== ''): ?>
 <b>Essentials add-ons:</b> <?= $e($weddingAddons) ?><br>
 <?php endif; ?>
-<?php if (!$isWeddingPackage && $performanceFormat !== ''): ?>
+<?php if (!$isWeddingEvent && $performanceFormat !== ''): ?>
 <b>Performance Format:</b> <?= $e($performanceFormat) ?><br>
 <?php endif; ?>
-<?php if (!$isWeddingPackage && !empty($data['sound_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['sound_label'])): ?>
 <b>Sound:</b> <?= $e($data['sound_label']) ?><br>
 <?php endif; ?>
-<?php if (!$isWeddingPackage && !empty($data['lighting_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['lighting_label'])): ?>
 <b>Lighting:</b> <?= $e($data['lighting_label']) ?><br>
 <?php endif; ?>
-<?php if (!$isWeddingPackage && !empty($data['uplighting_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['uplighting_label'])): ?>
 <b>Architectural Uplighting:</b> <?= $e($data['uplighting_label']) ?><br>
 <?php endif; ?>
 <?php if ($showLegacyService): ?>

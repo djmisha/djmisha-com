@@ -161,6 +161,14 @@ describe('mscf form rules', () => {
         weddingPackage: 'luxury',
       }),
     ).toBe('Wedding · 160 guests · Luxury');
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '160',
+        weddingPackage: 'signature',
+        weddingAddons: ['live-saxophone'],
+      }),
+    ).toBe('Wedding · 160 guests · Signature');
   });
 
   it('maps wedding package tiers onto Step 4 presets', () => {

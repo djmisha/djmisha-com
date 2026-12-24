@@ -209,6 +209,19 @@ foreach ($singleLineFields as $value) {
     }
 }
 
+$weddingPackageError = mscfWeddingPackageValidationError($optionalLead);
+if ($weddingPackageError !== '') {
+    jsonResponse(false, $weddingPackageError, 422);
+}
+
+if (
+    mscfIsWeddingEvent($optionalLead) &&
+    $service === '' &&
+    $optionalLead['wedding_package_label'] !== ''
+) {
+    $service = $optionalLead['wedding_package_label'];
+}
+
 // ── 7. Validate required fields ─────────────────────────────────────────────
 if (
     $name === '' ||

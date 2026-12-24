@@ -21,6 +21,7 @@ $showLegacyService = mscfShowLegacyServiceLine($data);
 $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
+$isWeddingEvent = mscfIsWeddingEvent($data);
 
 $lines = [];
 $lines[] = 'New lead from djmisha.com:';
@@ -42,16 +43,16 @@ if ($isWeddingPackage && $weddingPackage !== '') {
 if ($isWeddingPackage && $weddingAddons !== '') {
     $lines[] = 'Essentials add-ons: ' . $e($weddingAddons);
 }
-if (!$isWeddingPackage && $performanceFormat !== '') {
+if (!$isWeddingEvent && $performanceFormat !== '') {
     $lines[] = 'Performance Format: ' . $e($performanceFormat);
 }
-if (!$isWeddingPackage && !empty($data['sound_label'])) {
+if (!$isWeddingEvent && !empty($data['sound_label'])) {
     $lines[] = 'Sound: ' . $e($data['sound_label']);
 }
-if (!$isWeddingPackage && !empty($data['lighting_label'])) {
+if (!$isWeddingEvent && !empty($data['lighting_label'])) {
     $lines[] = 'Lighting: ' . $e($data['lighting_label']);
 }
-if (!$isWeddingPackage && !empty($data['uplighting_label'])) {
+if (!$isWeddingEvent && !empty($data['uplighting_label'])) {
     $lines[] = 'Architectural Uplighting: ' . $e($data['uplighting_label']);
 }
 

@@ -189,8 +189,9 @@ function mscfCollectOptionalLeadFields(array $post): array
         $formatDisplay = $formatLabel;
     }
 
-    $isWeddingPackage = strtolower($eventType) === 'wedding' && $weddingPackage !== '';
-    if ($isWeddingPackage) {
+    $isWeddingEvent = strtolower($eventType) === 'wedding';
+    $isWeddingPackage = $isWeddingEvent && $weddingPackage !== '';
+    if ($isWeddingEvent) {
         $format = '';
         $formatRate = '';
         $sound = '';
@@ -208,9 +209,9 @@ function mscfCollectOptionalLeadFields(array $post): array
         'uplighting' => $uplighting,
         'event_type_label' => mscfEventTypeLabel($eventType),
         'format_label' => $formatDisplay,
-        'sound_label' => $isWeddingPackage ? '' : mscfSoundLabel($sound),
-        'lighting_label' => $isWeddingPackage ? '' : mscfLightingLabel($lighting),
-        'uplighting_label' => $isWeddingPackage ? '' : mscfUplightingLabel($uplighting),
+        'sound_label' => $isWeddingEvent ? '' : mscfSoundLabel($sound),
+        'lighting_label' => $isWeddingEvent ? '' : mscfLightingLabel($lighting),
+        'uplighting_label' => $isWeddingEvent ? '' : mscfUplightingLabel($uplighting),
         'wedding_package' => $weddingPackage,
         'wedding_package_label' => mscfWeddingPackageLabel($weddingPackage),
         'wedding_addons' => $weddingAddons,
@@ -232,13 +233,34 @@ function mscfHasNewLeadFields(array $data): bool
     return false;
 }
 
-function mscfIsWeddingPackageLead(array $data): bool
+function mscfIsWeddingEvent(array $data): bool
 {
     $eventType = strtolower(trim((string) ($data['event_type'] ?? '')));
+    $label = strtolower(trim((string) ($data['event_type_label'] ?? '')));
+
+    return $eventType === 'wedding' || $label === 'wedding';
+}
+
+function mscfIsWeddingPackageLead(array $data): bool
+{
     $package = trim((string) ($data['wedding_package'] ?? ''));
     $label = trim((string) ($data['wedding_package_label'] ?? ''));
 
-    return $eventType === 'wedding' && ($package !== '' || $label !== '');
+    return mscfIsWeddingEvent($data) && ($package !== '' || $label !== '');
+}
+
+function mscfWeddingPackageValidationError(array $data): string
+{
+    if (!mscfIsWeddingEvent($data)) {
+        return '';
+    }
+
+    $package = strtolower(trim((string) ($data['wedding_package'] ?? '')));
+    if (mscfWeddingPackageLabel($package) === '') {
+        return 'Please select a wedding package';
+    }
+
+    return '';
 }
 
 function mscfWeddingPackageDisplay(array $data): string
@@ -276,7 +298,7 @@ function mscfWeddingAddonsDisplay(array $data): string
  */
 function mscfPerformanceFormatDisplay(array $data): string
 {
-    if (mscfIsWeddingPackageLead($data)) {
+    if (mscfIsWeddingEvent($data)) {
         return '';
     }
 
@@ -315,5 +337,7 @@ function mscfHasPerformanceFormat(array $data): bool
  */
 function mscfShowLegacyServiceLine(array $data): bool
 {
-    return !mscfHasPerformanceFormat($data) && !mscfIsWeddingPackageLead($data);
+    return !mscfHasPerformanceFormat($data)
+        && !mscfIsWeddingPackageLead($data)
+        && !mscfIsWeddingEvent($data);
 }

@@ -326,6 +326,9 @@ import {
   }
 
   function isStep4Valid() {
+    if (isWeddingMode()) {
+      return normalizeWeddingTier(state.weddingPackage) !== '';
+    }
     return (normalizeFormat(state.format) || '') !== '';
   }
 
@@ -435,9 +438,12 @@ import {
 
     if (n === 4) {
       var serviceErr = byId('mscf-error-service');
-      if ((normalizeFormat(state.format) || '') === '') {
+      var step4Ok = isStep4Valid();
+      if (!step4Ok) {
         if (serviceErr) {
-          serviceErr.textContent = 'Please select a performance format.';
+          serviceErr.textContent = isWeddingMode()
+            ? 'Please select a wedding package.'
+            : 'Please select a performance format.';
           serviceErr.style.display = 'block';
         }
         ok = false;
@@ -1067,13 +1073,19 @@ import {
       params.append('vibes[]', mood);
     });
     if (isWeddingMode()) {
-      params.append(
-        'wedding_package',
-        normalizeWeddingTier(state.weddingPackage) || 'essentials',
-      );
-      normalizeWeddingAddons(state.weddingAddons).forEach(function (addon) {
-        params.append('wedding_addons[]', addon);
-      });
+      var weddingPackage = normalizeWeddingTier(state.weddingPackage);
+      if (!weddingPackage) {
+        submitting = false;
+        setLoading(false);
+        showBanner('Please select a wedding package.');
+        return;
+      }
+      params.append('wedding_package', weddingPackage);
+      if (weddingPackage === 'essentials') {
+        normalizeWeddingAddons(state.weddingAddons).forEach(function (addon) {
+          params.append('wedding_addons[]', addon);
+        });
+      }
     } else {
       params.append('format', state.format);
       params.append('format_rate', formatPrice(state.format, state.event_type));
@@ -1221,8 +1233,11 @@ import {
 
   function handleSubmit() {
     if (submitting) return;
-    if (!validateStep(5)) {
-      track('form_step_error', { step_number: 5, step_name: STEP_NAMES[5] });
+    if (!validateStep(4) || !validateStep(5)) {
+      track('form_step_error', {
+        step_number: !validateStep(4) ? 4 : 5,
+        step_name: !validateStep(4) ? STEP_NAMES[4] : STEP_NAMES[5],
+      });
       return;
     }
     hideBanner();
