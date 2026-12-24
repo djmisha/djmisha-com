@@ -18,14 +18,18 @@ function pngSize(filePath) {
 }
 
 describe('site-wide favicon', () => {
-  it('ships the approved Option B SVG and square PNG fallbacks', () => {
+  it('ships the approved v6 Option 2 SVG and square PNG fallbacks', () => {
     const svgPath = path.join(root, 'public/favicon.svg');
     const svg = fs.readFileSync(svgPath);
-    expect(svg.length).toBe(1187);
-    expect(md5(svgPath)).toBe('64c524675615489a64ae4392bd8cc2dc');
+    expect(svg.length).toBe(1163);
+    expect(md5(svgPath)).toBe('c6cddcc0c1bbfe8a2bdeb75a21157cdb');
     expect(svg.toString('utf8')).toContain('viewBox="0 0 64 64"');
     expect(svg.toString('utf8')).toContain('fill="#1c1d26"');
-    expect(svg.toString('utf8')).toContain('stroke="#ff2d8a"');
+    expect(svg.toString('utf8')).toContain('fill="#ff2d8a"');
+    expect(svg.toString('utf8')).toContain('fill="#3a3d50"');
+    expect(svg.toString('utf8')).toContain(
+      'DJ Misha favicon v6 option 2: clean turntable, brightened disc, raised tonearm',
+    );
 
     expect(pngSize(path.join(root, 'public/favicon-32x32.png'))).toEqual({
       width: 32,
