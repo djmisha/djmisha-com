@@ -1,5 +1,21 @@
 ---
 // BookDateFlyout — fixed "Book Your Date / Let's Connect" badge linking to /contact/.
+
+function strobeDots(cx: number, cy: number, r: number, n: number) {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  return Array.from({ length: n }, (_, i) => {
+    const angle = (i / n) * Math.PI * 2;
+    const big = i % 5 === 0;
+    return {
+      cx: round(cx + Math.cos(angle) * r),
+      cy: round(cy + Math.sin(angle) * r),
+      r: big ? 0.62 : 0.42,
+      fill: big ? 'rgba(236,239,244,.62)' : 'rgba(236,239,244,.34)',
+    };
+  });
+}
+
+const strobe = strobeDots(0, 0, 54.9, 90);
 ---
 
 <div class="lets-chat">
@@ -13,6 +29,76 @@
     data-track-label="flyout_book_your_date"
   >
     <span class="flyout-photo">
+      <svg
+        class="hw hw-back"
+        viewBox="-76 -78 152 148"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <radialGradient id="bdf-aPlinth" cx="38%" cy="30%" r="80%">
+            <stop offset="0" stop-color="#30323e"></stop>
+            <stop offset=".6" stop-color="#23242e"></stop>
+            <stop offset="1" stop-color="#191a21"></stop>
+          </radialGradient>
+          <radialGradient id="bdf-aPlat" cx="40%" cy="34%" r="75%">
+            <stop offset="0" stop-color="#26272f"></stop>
+            <stop offset="1" stop-color="#111217"></stop>
+          </radialGradient>
+        </defs>
+        <circle cx="0" cy="0" r="64.2" fill="url(#bdf-aPlinth)"></circle>
+        <circle
+          cx="0"
+          cy="0"
+          r="64.2"
+          fill="none"
+          stroke="rgba(255,255,255,.20)"
+          stroke-width=".6"></circle>
+        <circle
+          cx="0"
+          cy="0"
+          r="62.6"
+          fill="none"
+          stroke="rgba(255,255,255,.06)"
+          stroke-width=".5"></circle>
+        <circle cx="0" cy="0" r="58" fill="url(#bdf-aPlat)"></circle>
+        <circle
+          cx="0"
+          cy="0"
+          r="58"
+          fill="none"
+          stroke="rgba(255,255,255,.10)"
+          stroke-width=".5"></circle>
+        <g class="strobe">
+          {
+            strobe.map((dot) => (
+              <circle cx={dot.cx} cy={dot.cy} r={dot.r} fill={dot.fill} />
+            ))
+          }
+        </g>
+        <circle
+          cx="0"
+          cy="0"
+          r="52"
+          fill="none"
+          stroke="rgba(255,255,255,.07)"
+          stroke-width=".4"></circle>
+        <rect x="59.8" y="-1.1" width="3.2" height="2.2" fill="#ff2d8a"></rect>
+        <g transform="translate(58.5 -1)">
+          <path
+            d="M-2.6 -3 L-2.6 3.4 L2.6 3.4 L2.6 -3"
+            fill="none"
+            stroke="#9aa1ac"
+            stroke-width=".6"></path>
+          <line
+            x1="2.6"
+            y1="3.4"
+            x2="5"
+            y2="3.4"
+            stroke="#9aa1ac"
+            stroke-width=".6"></line>
+        </g>
+      </svg>
       <img
         src="/images/djmisha-chat.webp"
         alt="Book Your Date, Let's Connect"
@@ -20,44 +106,180 @@
         height="240"
         decoding="async"
       />
-      <span class="record-platter" aria-hidden="true"></span>
-      <span class="record-label" aria-hidden="true"></span>
-      <span class="record-spindle" aria-hidden="true"></span>
       <svg
-        class="record-tonearm"
-        viewBox="0 0 100 100"
+        class="hw hw-front"
+        viewBox="-76 -78 152 148"
         aria-hidden="true"
         focusable="false"
       >
-        <circle
-          cx="89"
-          cy="11"
-          r="8"
-          fill="#2a2a2a"
-          stroke="#d7dbe0"
-          stroke-width="1.5"></circle>
-        <circle cx="89" cy="11" r="3.5" fill="#d7dbe0"></circle>
-        <path
-          d="M85 17 C82 26 81.5 35 81.3 43"
-          fill="none"
-          stroke="#d7dbe0"
-          stroke-width="2.6"
-          stroke-linecap="round"></path>
-        <path
-          d="M81.3 43.2 L86.3 48.2 L82.3 56.2 L77.3 51.2 Z"
-          fill="#d7dbe0"
-          stroke="#aab1b8"
-          stroke-width="0.7"
-          stroke-linejoin="round"></path>
-        <path
-          d="M82.3 55.3 L81.3 57.5"
-          stroke="#f4f6f8"
-          stroke-width="1.4"
-          stroke-linecap="round"></path>
-        <circle cx="81.3" cy="57.5" r="1.3" fill="#f4f6f8"></circle>
+        <defs>
+          <clipPath id="bdf-aRecClip">
+            <circle cx="0" cy="0" r="49.2"></circle>
+          </clipPath>
+          <linearGradient id="bdf-aSweep" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"></stop>
+            <stop offset=".42" stop-color="#fff" stop-opacity="0"></stop>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".13"></stop>
+            <stop offset=".58" stop-color="#fff" stop-opacity="0"></stop>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <g clip-path="url(#bdf-aRecClip)">
+          <g class="rotor">
+            <g fill="none" stroke="#000">
+              <circle r="47.4" stroke-opacity=".34" stroke-width=".55"></circle>
+              <circle r="45.2" stroke-opacity=".26" stroke-width=".45"></circle>
+              <circle r="42.8" stroke-opacity=".24" stroke-width=".45"></circle>
+              <circle r="40.4" stroke-opacity=".22" stroke-width=".45"></circle>
+              <circle r="38" stroke-opacity=".18" stroke-width=".45"></circle>
+            </g>
+            <g fill="none" stroke="#fff">
+              <circle r="46.3" stroke-opacity=".12" stroke-width=".35"></circle>
+              <circle r="44" stroke-opacity=".10" stroke-width=".35"></circle>
+              <circle r="41.6" stroke-opacity=".10" stroke-width=".35"></circle>
+              <circle r="39.2" stroke-opacity=".08" stroke-width=".35"></circle>
+            </g>
+            <path
+              d="M0 -48.6 A48.6 48.6 0 0 1 9.7 -47.6"
+              fill="none"
+              stroke="#ff2d8a"
+              stroke-width="1.2"></path>
+            <circle r="15.5" fill="#0c0d12"></circle>
+          </g>
+          <g class="sheen">
+            <rect
+              x="-52"
+              y="-52"
+              width="104"
+              height="104"
+              fill="url(#bdf-aSweep)"></rect>
+            <path
+              d="M-40 -30 A50 50 0 0 1 -8 -49.3"
+              fill="none"
+              stroke="#fff"
+              stroke-opacity=".18"
+              stroke-width="2.2"
+              stroke-linecap="round"></path>
+          </g>
+          <circle
+            r="49.2"
+            fill="none"
+            stroke="rgba(255,255,255,.22)"
+            stroke-width=".6"></circle>
+        </g>
+        <circle r="2.1" fill="#f4f6f8"></circle>
+        <circle r="1.6" fill="none" stroke="#6b717b" stroke-width=".35"
+        ></circle>
+        <g transform="translate(58.5 -57)">
+          <g class="arm" transform="rotate(7)">
+            <rect
+              x="-3.1"
+              y="-14.2"
+              width="6.2"
+              height="8.6"
+              fill="#17181f"
+              stroke="#b9bfc9"
+              stroke-width=".6"></rect>
+            <line
+              x1="-3.1"
+              y1="-11.3"
+              x2="3.1"
+              y2="-11.3"
+              stroke="#b9bfc9"
+              stroke-width=".4"
+              opacity=".65"></line>
+            <line
+              x1="-3.1"
+              y1="-8.6"
+              x2="3.1"
+              y2="-8.6"
+              stroke="#b9bfc9"
+              stroke-width=".4"
+              opacity=".65"></line>
+            <line
+              x1="0"
+              y1="-5.6"
+              x2="0"
+              y2="-4.4"
+              stroke="#c9ced6"
+              stroke-width="1.2"></line>
+            <circle
+              cx="0"
+              cy="0"
+              r="4.4"
+              fill="#1a1b22"
+              stroke="#c9ced6"
+              stroke-width=".7"></circle>
+            <circle
+              cx="0"
+              cy="0"
+              r="2.6"
+              fill="none"
+              stroke="#c9ced6"
+              stroke-width=".4"
+              opacity=".6"></circle>
+            <circle cx="0" cy="0" r=".9" fill="#c9ced6"></circle>
+            <path
+              d="M0 4.4 L0 27 C0 36 -1.4 43 -4.6 49.2"
+              fill="none"
+              stroke="#0d0e12"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              opacity=".55"
+              transform="translate(.5 .4)"></path>
+            <path
+              d="M0 4.4 L0 27 C0 36 -1.4 43 -4.6 49.2"
+              fill="none"
+              stroke="#cdd2da"
+              stroke-width="1.6"
+              stroke-linecap="round"></path>
+            <path
+              d="M-.45 5 L-.45 27 C-.45 35.6 -1.8 42.6 -4.95 48.8"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width=".4"
+              stroke-linecap="round"
+              opacity=".6"></path>
+            <g transform="translate(-4.6 49.2) rotate(14)">
+              <path
+                d="M-2.7 -1.2 L2.7 -1.2 L3.1 8.4 L-3.1 8.4 Z"
+                fill="#1d1e26"
+                stroke="#cdd2da"
+                stroke-width=".6"
+                stroke-linejoin="miter"></path>
+              <line
+                x1="-1.3"
+                y1="1.6"
+                x2="1.3"
+                y2="1.6"
+                stroke="#cdd2da"
+                stroke-width=".45"
+                opacity=".8"></line>
+              <line
+                x1="-1.3"
+                y1="3.4"
+                x2="1.3"
+                y2="3.4"
+                stroke="#cdd2da"
+                stroke-width=".45"
+                opacity=".8"></line>
+              <path
+                d="M3 0.4 C5.2 0.4 5.6 2.2 5.2 3.6"
+                fill="none"
+                stroke="#cdd2da"
+                stroke-width=".55"
+                stroke-linecap="round"></path>
+              <rect x="-1.4" y="8.4" width="2.8" height="1.6" fill="#ff2d8a"
+              ></rect>
+            </g>
+          </g>
+        </g>
       </svg>
     </span>
     <span class="flyout-label">Book Your Date<br />Let's Connect</span>
+    <span class="flyout-label-top" aria-hidden="true"
+      >Book Your Date<br />Let's Connect</span
+    >
   </a>
 </div>
 
@@ -65,40 +287,383 @@
   const flyout = document.querySelector<HTMLElement>('.lets-chat');
 
   if (flyout) {
-    const onScroll = () => {
-      if (window.scrollY <= 1200) return;
-      flyout.classList.add('fly-out');
-      window.removeEventListener('scroll', onScroll);
-      watchBottom();
+    const photoWrap = flyout.querySelector<HTMLElement>('.flyout-photo');
+    const photo = flyout.querySelector<HTMLImageElement>('.flyout-photo img');
+    const rotor = flyout.querySelector<SVGGElement>('.hw-front .rotor');
+    const link = flyout.querySelector<HTMLAnchorElement>('a.show-form');
+
+    const COUNT_KEY = 'bdfAutoSpinCount';
+    const LAST_KEY = 'bdfAutoSpinAt';
+    const TAB_KEY = 'bdfTabSpinAt';
+    const SESSION_CAP = 3;
+    const FIRST_DELAY_MS = 17000;
+    const SPIN_GAP_MS = 50000;
+    const TAB_AWAY_MS = 15000;
+    const TAB_RETURN_DELAY_MS = 1000;
+    const TAB_COOLDOWN_MS = 60000;
+    const AUTO_SPIN_MS = 6200;
+    const FADE_OUT_MS = 500;
+    const HOVER_SPINUP_MS = 1100;
+    const HOVER_COAST_MS = 1350;
+    const STEADY_DEG_PER_SEC = 360 / 1.2;
+    const AUTO_EASE = 'cubic-bezier(.33, 0, .67, 1)';
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    const hoverQuery = window.matchMedia(
+      '(hover: hover) and (pointer: fine) and (min-width: 768px)',
+    );
+
+    let flownIn = false;
+    let hiddenAt = 0;
+    let hoverActive = false;
+    let focusActive = false;
+    let autoSpinning = false;
+    let hoverSpinning = false;
+    let angle = 0;
+    let velocity = 0;
+    let rafId = 0;
+    let lastTs = 0;
+    let hoverMode: 'idle' | 'spinup' | 'steady' | 'coast' = 'idle';
+    let hoverStartedAt = 0;
+    let coastStartedAt = 0;
+    let coastFrom = 0;
+    let autoAnims: Animation[] = [];
+    let fadeTimer = 0;
+    let firstTimer = 0;
+    let scrollPauseTimer = 0;
+    let tabReturnTimer = 0;
+    let retryTimer = 0;
+    let firstTriggerArmed = true;
+
+    const readCount = () => {
+      try {
+        return Number(sessionStorage.getItem(COUNT_KEY) || '0') || 0;
+      } catch {
+        return 0;
+      }
     };
-    window.addEventListener('scroll', onScroll);
 
-    const record = flyout.querySelector<HTMLElement>('.flyout-photo');
-    const photo = record?.querySelector('img');
-    if (record && photo) {
-      photo.addEventListener('animationend', () => {
-        photo.classList.remove('record-spin');
-        record.classList.remove('is-spinning');
+    const readStamp = (key: string) => {
+      try {
+        return Number(sessionStorage.getItem(key) || '0') || 0;
+      } catch {
+        return 0;
+      }
+    };
+
+    const writeStore = (key: string, value: string) => {
+      try {
+        sessionStorage.setItem(key, value);
+      } catch {
+        /* sessionStorage may be unavailable */
+      }
+    };
+
+    const applyAngle = (deg: number) => {
+      angle = deg;
+      const transform = `rotate(${deg}deg)`;
+      if (photo) photo.style.transform = transform;
+      if (rotor) rotor.style.transform = transform;
+    };
+
+    const clearTransforms = () => {
+      angle = 0;
+      velocity = 0;
+      if (photo) photo.style.transform = '';
+      if (rotor) rotor.style.transform = '';
+    };
+
+    const setHardware = (on: boolean) => {
+      flyout.classList.toggle('is-hw-on', on);
+    };
+
+    const flyoutVisible = () =>
+      flownIn && flyout.classList.contains('fly-out') && !document.hidden;
+
+    const hoverBusy = () => hoverActive || focusActive || hoverSpinning;
+
+    const stopRaf = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      lastTs = 0;
+    };
+
+    const cancelAutoAnims = () => {
+      autoAnims.forEach((anim) => anim.cancel());
+      autoAnims = [];
+    };
+
+    const bottomZoneElements = () => {
+      const nodes = [
+        ...document.querySelectorAll<HTMLElement>('[data-flyout-hide-trigger]'),
+        document.getElementById('footer'),
+        ...document.querySelectorAll<HTMLElement>('.trust-footer'),
+      ];
+      return [
+        ...new Set(nodes.filter((node): node is HTMLElement => Boolean(node))),
+      ];
+    };
+
+    const isInBottomZone = () => {
+      const els = bottomZoneElements();
+      if (!els.length) return false;
+      const top = Math.min(...els.map((el) => el.getBoundingClientRect().top));
+      return top < window.innerHeight;
+    };
+
+    const syncFlyoutVisibility = () => {
+      if (!flownIn) return;
+      flyout.classList.toggle('fly-out', !isInBottomZone());
+    };
+
+    const watchBottom = () => {
+      const els = bottomZoneElements();
+      syncFlyoutVisibility();
+      window.addEventListener('scroll', syncFlyoutVisibility, {
+        passive: true,
       });
-      window.setInterval(() => {
-        photo.classList.remove('record-spin');
-        void photo.offsetWidth;
-        photo.classList.add('record-spin');
-        record.classList.add('is-spinning');
-      }, 60000);
+      window.addEventListener('resize', syncFlyoutVisibility);
+      if (!els.length || typeof IntersectionObserver !== 'function') return;
+      const observer = new IntersectionObserver(() => {
+        syncFlyoutVisibility();
+      });
+      els.forEach((el) => observer.observe(el));
+    };
+
+    const onScrollFlyIn = () => {
+      if (window.scrollY <= 1200) return;
+      flownIn = true;
+      flyout.classList.add('fly-out');
+      window.removeEventListener('scroll', onScrollFlyIn);
+      watchBottom();
+      scheduleRetry();
+    };
+    window.addEventListener('scroll', onScrollFlyIn, { passive: true });
+
+    const finishRest = () => {
+      autoSpinning = false;
+      hoverSpinning = false;
+      hoverMode = 'idle';
+      stopRaf();
+      cancelAutoAnims();
+      setHardware(false);
+      window.clearTimeout(fadeTimer);
+      fadeTimer = window.setTimeout(() => {
+        clearTransforms();
+      }, FADE_OUT_MS);
+    };
+
+    const runAutoSpin = () => {
+      if (!photo || !rotor || reduceMotion) return;
+      autoSpinning = true;
+      window.clearTimeout(fadeTimer);
+      cancelAutoAnims();
+      stopRaf();
+      clearTransforms();
+      setHardware(true);
+
+      const keyframes = [
+        { transform: 'rotate(0deg)' },
+        { transform: 'rotate(1800deg)' },
+      ];
+      const options: KeyframeAnimationOptions = {
+        duration: AUTO_SPIN_MS,
+        easing: AUTO_EASE,
+        fill: 'forwards',
+      };
+      const imgAnim = photo.animate(keyframes, options);
+      const rotorAnim = rotor.animate(keyframes, options);
+      autoAnims = [imgAnim, rotorAnim];
+
+      imgAnim.finished
+        .then(() => {
+          if (!autoSpinning || hoverBusy()) return;
+          applyAngle(0);
+          autoSpinning = false;
+          setHardware(false);
+          fadeTimer = window.setTimeout(() => {
+            if (!hoverBusy()) clearTransforms();
+          }, FADE_OUT_MS);
+        })
+        .catch(() => {
+          /* animation cancelled */
+        });
+    };
+
+    const tickHover = (ts: number) => {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (hoverMode === 'spinup') {
+        const t = Math.min(1, (ts - hoverStartedAt) / HOVER_SPINUP_MS);
+        const eased = 1 - Math.pow(1 - t, 3);
+        velocity = STEADY_DEG_PER_SEC * eased;
+        if (t >= 1) hoverMode = 'steady';
+      } else if (hoverMode === 'steady') {
+        velocity = STEADY_DEG_PER_SEC;
+      } else if (hoverMode === 'coast') {
+        const t = Math.min(1, (ts - coastStartedAt) / HOVER_COAST_MS);
+        const eased = 1 - Math.pow(1 - t, 2);
+        velocity = coastFrom * (1 - eased);
+        if (t >= 1 || velocity <= 0.5) {
+          applyAngle(angle + velocity * dt);
+          finishRest();
+          return;
+        }
+      } else {
+        stopRaf();
+        return;
+      }
+
+      applyAngle(angle + velocity * dt);
+      rafId = requestAnimationFrame(tickHover);
+    };
+
+    const startHoverSpin = () => {
+      if (!photo || !rotor || reduceMotion || !hoverQuery.matches) return;
+      window.clearTimeout(fadeTimer);
+      if (autoSpinning) {
+        cancelAutoAnims();
+        autoSpinning = false;
+      }
+      hoverSpinning = true;
+      hoverMode = 'spinup';
+      hoverStartedAt = performance.now();
+      setHardware(true);
+      stopRaf();
+      rafId = requestAnimationFrame(tickHover);
+    };
+
+    const startHoverCoast = () => {
+      if (!hoverSpinning) {
+        if (!autoSpinning) finishRest();
+        return;
+      }
+      hoverMode = 'coast';
+      coastStartedAt = performance.now();
+      coastFrom = Math.max(velocity, STEADY_DEG_PER_SEC * 0.35);
+      if (!rafId) rafId = requestAnimationFrame(tickHover);
+    };
+
+    const syncHoverState = () => {
+      if (reduceMotion || !hoverQuery.matches) return;
+      if (hoverActive || focusActive) {
+        if (!hoverSpinning || hoverMode === 'coast') startHoverSpin();
+      } else if (hoverSpinning) {
+        startHoverCoast();
+      }
+    };
+
+    if (link && hoverQuery.matches) {
+      link.addEventListener('mouseenter', () => {
+        hoverActive = true;
+        syncHoverState();
+      });
+      link.addEventListener('mouseleave', () => {
+        hoverActive = false;
+        syncHoverState();
+      });
+      link.addEventListener('focusin', () => {
+        if (link.matches(':focus-visible')) {
+          focusActive = true;
+          syncHoverState();
+        }
+      });
+      link.addEventListener('focusout', () => {
+        focusActive = false;
+        syncHoverState();
+      });
     }
 
-    function watchBottom() {
-      const trigger =
-        document.querySelector('[data-flyout-hide-trigger]') ??
-        document.getElementById('footer');
-      if (!trigger || typeof IntersectionObserver !== 'function') return;
+    const canAutoSpin = (kind: 'first' | 'gap' | 'tab') => {
+      if (reduceMotion) return false;
+      if (!flyoutVisible()) return false;
+      if (hoverBusy() || autoSpinning) return false;
+      if (readCount() >= SESSION_CAP) return false;
+      const now = Date.now();
+      const last = readStamp(LAST_KEY);
+      if (last && now - last < SPIN_GAP_MS) return false;
+      if (kind === 'tab') {
+        const lastTab = readStamp(TAB_KEY);
+        if (lastTab && now - lastTab < TAB_COOLDOWN_MS) return false;
+      }
+      return true;
+    };
 
-      new IntersectionObserver((entries) => {
-        const atBottom = entries.some((entry) => entry.isIntersecting);
-        flyout!.classList.toggle('fly-out', !atBottom);
-      }).observe(trigger);
-    }
+    const recordAutoSpin = (kind: 'first' | 'gap' | 'tab') => {
+      const now = Date.now();
+      writeStore(COUNT_KEY, String(readCount() + 1));
+      writeStore(LAST_KEY, String(now));
+      if (kind === 'tab') writeStore(TAB_KEY, String(now));
+    };
+
+    const tryAutoSpin = (kind: 'first' | 'gap' | 'tab') => {
+      if (!canAutoSpin(kind)) {
+        scheduleRetry();
+        return;
+      }
+      recordAutoSpin(kind);
+      firstTriggerArmed = false;
+      runAutoSpin();
+    };
+
+    const scheduleRetry = () => {
+      window.clearTimeout(retryTimer);
+      if (reduceMotion || readCount() >= SESSION_CAP) return;
+      retryTimer = window.setTimeout(() => {
+        if (firstTriggerArmed) tryAutoSpin('first');
+        else tryAutoSpin('gap');
+      }, 1200);
+    };
+
+    const armFirstTriggers = () => {
+      if (reduceMotion) return;
+      firstTimer = window.setTimeout(() => {
+        tryAutoSpin('first');
+      }, FIRST_DELAY_MS);
+
+      const onScrollPastTop = () => {
+        const topSection =
+          document.querySelector<HTMLElement>(
+            '#banner, .hero, main > section:first-of-type, main',
+          ) ?? document.body;
+        const passed =
+          window.scrollY > Math.max(240, topSection.offsetHeight * 0.6);
+        if (!passed) return;
+        window.clearTimeout(scrollPauseTimer);
+        scrollPauseTimer = window.setTimeout(() => {
+          if (firstTriggerArmed) tryAutoSpin('first');
+        }, 700);
+      };
+
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!firstTriggerArmed) return;
+          onScrollPastTop();
+        },
+        { passive: true },
+      );
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenAt = Date.now();
+        return;
+      }
+      const away = hiddenAt ? Date.now() - hiddenAt : 0;
+      hiddenAt = 0;
+      if (away < TAB_AWAY_MS) return;
+      window.clearTimeout(tabReturnTimer);
+      tabReturnTimer = window.setTimeout(() => {
+        tryAutoSpin('tab');
+      }, TAB_RETURN_DELAY_MS);
+    });
+
+    armFirstTriggers();
   }
 </script>
 
@@ -131,22 +696,26 @@
     }
   }
 
+  .lets-chat a.show-form {
+    position: relative;
+    display: block;
+  }
+
   .lets-chat img {
-    -webkit-transition: all 0.2s ease-in-out;
-    transition: all 0.2s ease-in-out;
+    -webkit-transition: none;
+    transition: none;
     width: 70px;
     height: auto;
     display: block;
     margin: 0 auto;
     border-radius: 50%;
+    position: relative;
+    z-index: 5;
   }
 
   @media only screen and (min-width: 768px) {
     .lets-chat img {
       width: 90px;
-    }
-    .lets-chat:hover img {
-      width: 120px;
     }
   }
 
@@ -166,6 +735,25 @@
     padding: 2px 4px;
     display: block;
     border-radius: var(--border-radius);
+    position: relative;
+    z-index: 3;
+  }
+
+  .lets-chat .flyout-label-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 7;
+    display: block;
+    padding: 2px 4px;
+    color: #fff;
+    font-size: 11px;
+    line-height: 15px;
+    letter-spacing: 0.5px;
+    font-weight: 300;
+    text-align: center;
+    pointer-events: none;
   }
 
   .contact-page .lets-chat {
@@ -176,132 +764,56 @@
     position: relative;
     display: inline-block;
     line-height: 0;
-    z-index: 0;
+    z-index: auto;
   }
 
-  .record-platter {
+  .lets-chat .hw {
     position: absolute;
-    top: -12%;
-    left: -12%;
-    width: 124%;
-    height: 124%;
-    border-radius: 50%;
-    background:
-      conic-gradient(
-        from 0deg,
-        rgba(255, 255, 255, 0.12),
-        transparent 14%,
-        transparent 86%,
-        rgba(255, 255, 255, 0.12)
-      ),
-      radial-gradient(
-        circle at 50% 50%,
-        #1c1c1c 0 55%,
-        #2c2c2c 56% 72%,
-        #141414 73% 100%
-      );
-    box-shadow:
-      0 2px 6px rgba(0, 0, 0, 0.5),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  .record-platter::before {
-    content: '';
-    position: absolute;
-    inset: 5%;
-    border: 2px dotted rgba(235, 240, 245, 0.55);
-    border-radius: 50%;
-  }
-
-  .record-platter::after {
-    content: '';
-    position: absolute;
-    top: 7%;
     left: 50%;
-    width: 3%;
-    height: 6%;
-    transform: translateX(-50%);
-    border-radius: 2px;
-    background: rgba(244, 246, 248, 0.7);
-  }
-
-  .record-label {
-    position: absolute;
     top: 50%;
-    left: 50%;
-    width: 28%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: var(--color-black);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .record-spindle {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 3%;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(
-      circle at 35% 30%,
-      #fff,
-      #d9dde2 45%,
-      #8d949b 75%,
-      #5c6268
-    );
-    box-shadow:
-      0 1px 2px rgba(0, 0, 0, 0.55),
-      inset 0 0 1px rgba(255, 255, 255, 0.85);
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  .record-tonearm {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-    pointer-events: none;
+    width: calc(70px * 152 / 98.4);
+    height: calc(70px * 148 / 98.4);
+    transform: translate(-50%, -52.7027%);
     overflow: visible;
-    z-index: 3;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
   }
 
-  .flyout-photo.is-spinning .record-platter,
-  .flyout-photo.is-spinning .record-label,
-  .flyout-photo.is-spinning .record-spindle,
-  .flyout-photo.is-spinning .record-tonearm {
+  .lets-chat .hw-back {
+    z-index: 4;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+
+  .lets-chat .hw-front {
+    z-index: 6;
+    filter: none;
+  }
+
+  .lets-chat.is-hw-on .hw {
     opacity: 1;
   }
 
-  .flyout-photo.is-spinning .record-platter {
-    animation: record-spin 4s cubic-bezier(0.33, 0, 0.67, 1) both;
+  .lets-chat .hw .rotor {
+    transform-box: view-box;
+    transform-origin: 0 0;
   }
 
-  .lets-chat img.record-spin {
-    animation: record-spin 4s cubic-bezier(0.33, 0, 0.67, 1) both;
+  .lets-chat .hw .arm {
+    transform-box: view-box;
+    transform-origin: 0 0;
   }
 
-  @keyframes record-spin {
-    from {
-      transform: rotate(0deg);
+  @media only screen and (min-width: 768px) {
+    .lets-chat .hw {
+      width: calc(90px * 152 / 98.4);
+      height: calc(90px * 148 / 98.4);
     }
+  }
 
-    to {
-      transform: rotate(1080deg);
+  @media (prefers-reduced-motion: reduce) {
+    .lets-chat .hw {
+      transition: none;
     }
   }
 </style>
