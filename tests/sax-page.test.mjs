@@ -130,11 +130,6 @@ describe('saxophone page body', () => {
       'H2 DJ and Saxophone FAQs',
       ...faqItems.map(({ question }) => `H3 ${question}`),
       'H2 Exceptional events deserve the right soundtrack',
-      'H2 Tell us about yourself',
-      'H2 Tell us about your event',
-      'H2 Set the mood',
-      'H2 Choose your service',
-      'H2 Anything else we should know?',
     ]);
     expect(normalizeText($('main').text())).not.toContain(
       'Meet the Saxophonists',

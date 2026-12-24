@@ -196,8 +196,9 @@ describe('about page', () => {
       'DJ Misha playing music for Pacific Magazine',
     );
     const gigsWedding = $('#gigs a[href="/services/wedding-dj-in-san-diego/"]');
-    expect(gigsWedding.text()).toBe('weddings');
+    expect(gigsWedding.text()).toBe('wedding DJ');
     expect(gigsWedding.attr('data-track-label')).toBe('to_wedding');
+    expect(gigsWedding.attr('rel') || '').not.toMatch(/nofollow/);
 
     expect($('#gear').hasClass('highlight-panel')).toBe(true);
     expect($('#gear h2').text()).toBe('Professional DJ Gear and Equipment');

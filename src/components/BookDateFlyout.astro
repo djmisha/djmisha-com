@@ -1,5 +1,7 @@
 ---
-// BookDateFlyout — fixed "Book Your Date / Let's Connect" badge linking to /contact/.
+// BookDateFlyout — fixed "Book Your Date / Let's Connect" badge.
+// Pages without MultiStepContactForm keep the /contact/ link. Pages that already
+// mount the form intercept the click and open the modal in place.
 
 function strobeDots(cx: number, cy: number, r: number, n: number) {
   const round = (value: number) => Math.round(value * 100) / 100;
@@ -289,7 +291,7 @@ const strobe = strobeDots(0, 0, 54.9, 90);
   if (flyout) {
     const photo = flyout.querySelector<HTMLImageElement>('.flyout-photo img');
     const rotor = flyout.querySelector<SVGGElement>('.hw-front .rotor');
-    const link = flyout.querySelector<HTMLAnchorElement>('a.show-form');
+    const link = flyout.querySelector<HTMLElement>('.show-form');
 
     const COUNT_KEY = 'bdfAutoSpinCount';
     const LAST_KEY = 'bdfAutoSpinAt';
