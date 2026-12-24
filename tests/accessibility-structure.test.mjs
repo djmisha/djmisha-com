@@ -155,14 +155,17 @@ describe('site accessibility structure', () => {
     expect($('main a[rel~="nofollow"]').length).toBe(0);
   });
 
-  it('gives the remaining homepage Learn More link a descriptive name', () => {
+  it('uses visible text for the homepage services button', () => {
     const $ = load(fs.readFileSync(path.join(distDir, 'index.html'), 'utf8'));
-    const linkLabels = $('a.button')
-      .filter((_, link) => $(link).text().trim() === 'Learn More')
-      .map((_, link) => $(link).attr('aria-label'))
-      .get();
+    const servicesLink = $('#two a.button[href="/services/"]');
 
-    expect(linkLabels).toEqual(['Learn more about DJ services']);
+    expect(
+      $('a.button').filter((_, link) => $(link).text().trim() === 'Learn More')
+        .length,
+    ).toBe(0);
+    expect(servicesLink).toHaveLength(1);
+    expect(servicesLink.text().trim()).toBe('View All Services');
+    expect(servicesLink.attr('aria-label')).toBeUndefined();
     expect($('#services a.button').length).toBe(0);
     expect($('#services').text()).not.toMatch(/Learn More/);
   });

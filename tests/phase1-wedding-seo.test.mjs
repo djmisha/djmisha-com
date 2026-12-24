@@ -65,10 +65,11 @@ describe('Phase 1 homepage service card links', () => {
     });
   });
 
-  it('keeps the Tools of the DJ Learn More button followed', () => {
+  it('keeps the Tools of the DJ services button followed', () => {
     const link = $('#two a.button[href="/services/"]');
     expect(link).toHaveLength(1);
-    expect(link.text().trim()).toBe('Learn More');
+    expect(link.text().trim()).toBe('View All Services');
+    expect(link.attr('aria-label')).toBeUndefined();
     expect(link.attr('rel') || '').not.toMatch(/nofollow/);
   });
 });
