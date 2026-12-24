@@ -12,6 +12,8 @@ import {
   resolvePreselection,
   showsVenueSound,
   soundDefaultForGuests,
+  normalizeWeddingTier,
+  weddingTierPreset,
 } from '../src/scripts/mscf-form-rules.js';
 
 describe('mscf form rules', () => {
@@ -141,6 +143,32 @@ describe('mscf form rules', () => {
     });
     expect(tokens[tokens.length - 1]).toBe('Lighting: None');
     expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
+  });
+
+  it('maps wedding package tiers onto Step 4 presets', () => {
+    expect(normalizeWeddingTier('Signature')).toBe('signature');
+    expect(normalizeWeddingTier('nope')).toBe('');
+    expect(weddingTierPreset('essentials')).toEqual({
+      eventType: 'wedding',
+      format: 'custom-dj',
+      sound: 'essential',
+      lighting: 'dance-floor',
+      uplighting: false,
+    });
+    expect(weddingTierPreset('signature')).toEqual({
+      eventType: 'wedding',
+      format: 'dj-sax',
+      sound: 'club',
+      lighting: 'club',
+      uplighting: true,
+    });
+    expect(weddingTierPreset('luxury')).toEqual({
+      eventType: 'wedding',
+      format: 'dj-sax',
+      sound: 'concert',
+      lighting: 'concert',
+      uplighting: true,
+    });
   });
 
   it('parses /contact/ query params and prefers them over page props', () => {

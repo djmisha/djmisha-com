@@ -175,3 +175,41 @@ export function resolvePreselection({
     format: query.format || normalizeFormat(propFormat),
   };
 }
+
+export const WEDDING_TIERS = ['essentials', 'signature', 'luxury'];
+
+export const WEDDING_TIER_PRESETS = {
+  essentials: {
+    eventType: 'wedding',
+    format: 'custom-dj',
+    sound: 'essential',
+    lighting: 'dance-floor',
+    uplighting: false,
+  },
+  signature: {
+    eventType: 'wedding',
+    format: 'dj-sax',
+    sound: 'club',
+    lighting: 'club',
+    uplighting: true,
+  },
+  luxury: {
+    eventType: 'wedding',
+    format: 'dj-sax',
+    sound: 'concert',
+    lighting: 'concert',
+    uplighting: true,
+  },
+};
+
+export function normalizeWeddingTier(value) {
+  const raw = String(value || '')
+    .trim()
+    .toLowerCase();
+  return WEDDING_TIERS.indexOf(raw) !== -1 ? raw : '';
+}
+
+export function weddingTierPreset(value) {
+  const tier = normalizeWeddingTier(value);
+  return tier ? WEDDING_TIER_PRESETS[tier] : null;
+}

@@ -23,6 +23,7 @@ import {
   resolvePreselection,
   showsVenueSound,
   soundDefaultForGuests,
+  weddingTierPreset,
 } from './mscf-form-rules.js';
 
 (function () {
@@ -91,6 +92,7 @@ import {
     lightingManual: false,
     eventTypeManual: false,
     formatManual: false,
+    tierPreset: '',
     pageKey: '',
     service: '',
     message: '',
@@ -179,6 +181,10 @@ import {
     if (state.pageKey && state.pageKey !== pageKey) {
       state.eventTypeManual = false;
       state.formatManual = false;
+      state.soundManual = false;
+      state.lightingManual = false;
+      state.tierPreset = '';
+      state.uplighting = false;
     }
     state.pageKey = pageKey;
 
@@ -213,6 +219,39 @@ import {
 
     syncServiceSummary();
     saveState();
+  }
+
+  function applyWeddingTier(tier) {
+    var preset = weddingTierPreset(tier);
+    if (!preset) return;
+
+    state.tierPreset = tier;
+    state.event_type = preset.eventType;
+    state.format = preset.format;
+    state.sound = preset.sound;
+    state.lighting = preset.lighting;
+    state.uplighting = !!preset.uplighting;
+    state.eventTypeManual = false;
+    state.formatManual = true;
+    state.soundManual = true;
+    state.lightingManual = true;
+    syncServiceSummary();
+    saveState();
+    setPillSelection('event_type', state.event_type);
+    renderStep4();
+  }
+
+  function clearWeddingTierPreset() {
+    if (!state.tierPreset) return;
+
+    state.tierPreset = '';
+    state.formatManual = false;
+    state.soundManual = false;
+    state.lightingManual = false;
+    state.uplighting = false;
+    applyPreselection();
+    setPillSelection('event_type', state.event_type);
+    renderStep4();
   }
 
   // ── Validation ───────────────────────────────────────────────────────────
@@ -714,7 +753,10 @@ import {
         var changed = state.event_type !== nextType;
         state.event_type = nextType;
         state.eventTypeManual = true;
-        if (changed) applyStep4Defaults(true);
+        if (changed) {
+          state.tierPreset = '';
+          applyStep4Defaults(true);
+        }
         saveState();
         setPillSelection('event_type', state.event_type);
         renderStep4();
@@ -780,6 +822,7 @@ import {
       r.addEventListener('change', function () {
         state.format = normalizeFormat(this.value) || 'custom-dj';
         state.formatManual = true;
+        state.tierPreset = '';
         syncServiceSummary();
         saveState();
         qsa('.mscf-service-card').forEach(function (card) {
@@ -801,6 +844,7 @@ import {
       r.addEventListener('change', function () {
         state.sound = this.value;
         state.soundManual = true;
+        state.tierPreset = '';
         if (state.sound === 'venue') {
           state.lighting = 'none';
           state.lightingManual = false;
@@ -815,6 +859,7 @@ import {
       r.addEventListener('change', function () {
         state.lighting = this.value;
         state.lightingManual = true;
+        state.tierPreset = '';
         saveState();
         setPillSelection('mscf-lighting', state.lighting);
       });
@@ -825,6 +870,7 @@ import {
     if (uplightEl) {
       uplightEl.addEventListener('change', function () {
         state.uplighting = !!this.checked;
+        state.tierPreset = '';
         saveState();
         var chip = this.closest('.mscf-chip');
         if (chip) chip.classList.toggle('is-selected', this.checked);
@@ -1092,6 +1138,7 @@ import {
     if (triggerBtn)
       triggerBtn.addEventListener('click', function () {
         openSource = 'contact_trigger';
+        clearWeddingTierPreset();
         openModal();
       });
 
@@ -1099,6 +1146,9 @@ import {
     qsa('[data-mscf-open]').forEach(function (opener) {
       opener.addEventListener('click', function () {
         openSource = opener.getAttribute('data-track-location') || 'cta_band';
+        var tier = opener.getAttribute('data-mscf-tier');
+        if (tier) applyWeddingTier(tier);
+        else clearWeddingTierPreset();
         openModal();
       });
     });
@@ -1167,6 +1217,8 @@ import {
       state: state,
       applyStep4Defaults: applyStep4Defaults,
       applyPreselection: applyPreselection,
+      applyWeddingTier: applyWeddingTier,
+      clearWeddingTierPreset: clearWeddingTierPreset,
     };
   }
 })();

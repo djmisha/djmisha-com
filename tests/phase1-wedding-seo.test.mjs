@@ -97,7 +97,9 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     );
     expect($('h1').text()).toBe('Wedding DJ in San Diego');
     expect(
-      $('main h2.section-heading__title, main .call-to-action h2')
+      $(
+        'main h2.section-heading__title, main h2.svc-section-heading__title, main .call-to-action h2',
+      )
         .map((_, el) => normalizeText($(el).text()))
         .get(),
     ).toEqual([
@@ -106,7 +108,7 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       'How the Music Is Chosen for Your Wedding',
       'The Timeline of Your Wedding Day Music',
       'Our Wedding DJ Service Package',
-      'San Diego Wedding DJ Cost',
+      'Tailored to your celebration',
       'San Diego Wedding DJ FAQs',
       'Hire San Diego Wedding DJ',
     ]);
