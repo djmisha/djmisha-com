@@ -62,7 +62,7 @@ const pages: SitemapEntry[] = [
   },
   {
     loc: `${site}/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/`,
-    lastmod: '2025-02-19T23:03:11+00:00',
+    lastmod: '2026-12-24T00:00:00+00:00',
   },
   {
     loc: `${site}/dj-saxophone/`,

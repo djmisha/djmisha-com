@@ -1,237 +1,265 @@
 ---
-import PageLayout from '../../../layouts/PageLayout.astro';
-import { buildJsonLd, SITE_NAME } from '../../../data/schema';
-const desc =
-  "As a wedding DJ, I've had the pleasure of witnessing countless toasts \u2013 the heartwarming, the funny, and occasionally, the ones that miss the mark. A well-delivered toast can be a truly special moment, and I'm happy to share some insights to help you create one that resonates. Whether you're the best man, maid of";
+import LandingLayout from '../../../layouts/LandingLayout.astro';
+import HeroSection from '../../../components/HeroSection.astro';
+import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import FeatureCard from '../../../components/FeatureCard.astro';
+import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import ChecklistSection from '../../../components/ChecklistSection.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
+import { buildJsonLd } from '../../../data/schema';
+import { SITE_URL, YEARS_OF_EXPERIENCE } from '../../../data/config';
+
+const title = 'Wedding Toast & Microphone Tips - DJ Misha';
+const description =
+  'Practical wedding toast tips from DJ Misha: how long to speak, how to hold the microphone, what to avoid, and how to deliver a speech guests love.';
+const canonicalUrl = `${SITE_URL}/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/`;
+const ogImage = `${SITE_URL}/images/blog/wedding-toast.webp`;
+const headline =
+  'Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech';
+const datePublished = '2025-02-19T14:51:58-08:00';
+const dateModified = '2026-12-24';
+const toastAlt =
+  'Maid of honor giving a wedding toast into a microphone at the head table';
+
 const jsonLd = buildJsonLd(
   {
-    '@context': 'http://schema.org/',
-    '@type': 'WebPage',
-    url: 'https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/',
-    headline:
-      'Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech',
-    mainEntityOfPage:
-      'https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/',
-    about:
-      'As a wedding DJ, I’ve had the pleasure of witnessing countless toasts – the heartwarming, the funny, and occasionally, the ones that miss the mark. A well-delivered toast can be a truly special moment, and I’m happy to share some insights to help you create one that resonates. Whether you’re the best man, maid of…',
-  },
-  {
-    '@context': 'http://schema.org/',
-    '@type': 'Article',
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id':
-        'https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/',
-    },
-    headline:
-      'Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech',
-    datePublished: '2025-02-19T14:51:58-08:00',
-    description:
-      'As a wedding DJ, I’ve had the pleasure of witnessing countless toasts – the heartwarming, the funny, and occasionally, the ones that miss the mark. A well-delivered toast can be […]',
-    author: { '@type': 'Person', name: 'admin' },
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      logo: {
-        '@type': 'ImageObject',
-        url: '/images/logo-djmisha-150x150.png',
-        width: 150,
-      },
-    },
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline,
+    datePublished,
+    dateModified,
+    mainEntityOfPage: canonicalUrl,
+    url: canonicalUrl,
+    description,
     image: {
       '@type': 'ImageObject',
-      url: '/images/wedding-dj-toast.jpg',
-      height: 500,
-      width: 338,
+      url: ogImage,
     },
-    dateModified: '2025-02-19T15:03:11-08:00',
+    author: { '@id': '#Person', name: 'DJ Misha' },
+    publisher: { '@id': '#Organization' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${SITE_URL}/blog/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: headline,
+        item: canonicalUrl,
+      },
+    ],
   },
 );
 ---
 
-<PageLayout
-  title="Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech"
-  description={desc}
-  canonicalUrl="https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/"
-  ogTitle="Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech"
-  ogImage="https://djmisha.com/images/wedding-dj-toast.jpg"
-  ogUrl="https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/"
+<LandingLayout
+  footer="default"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="article"
-  twitterTitle="Crafting the Perfect Toast: DJ Tips for a Memorable Wedding Speech"
-  twitterImage="https://djmisha.com/images/wedding-dj-toast.jpg"
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <p>
-    As a <a
-      href="/services/wedding-dj-in-san-diego/"
-      title="Wedding DJ in San Diego">San Diego wedding DJ</a
-    >, I&#8217;ve had the pleasure of witnessing countless toasts – the
-    heartwarming, the funny, and occasionally, the ones that miss the mark. A
-    well-delivered toast can be a truly special moment, and I&#8217;m happy to
-    share some insights to help you create one that resonates.
-  </p>
+  <HeroSection
+    backgroundImage="/images/blog/wedding-toast.webp"
+    alt={toastAlt}
+    scrollTarget="#intro"
+  >
+    <p slot="headline">Wedding Guide</p>
+    <h1 slot="title">{headline}</h1>
+  </HeroSection>
 
-  <figure class="wp-block-image size-full">
-    <img
-      fetchpriority="high"
-      decoding="async"
-      width="1000"
-      height="667"
-      src="/images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech.jpg"
-      alt=""
-      class="wp-image-2447"
-      srcset="/images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech.jpg 1000w, /images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech-300x200.jpg 300w, /images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech-768x512.jpg 768w"
-      sizes="(max-width: 1000px) 100vw, 1000px"
-    />
-  </figure>
+  <CenteredTextBlock id="intro" align="left">
+    <p>
+      After {YEARS_OF_EXPERIENCE} years as a <a
+        href="/services/wedding-dj-in-san-diego/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_wedding">San Diego wedding DJ</a
+      >, DJ Misha has handed the microphone to hundreds of best men, maids of
+      honor, parents, and close friends. The best speeches are never the longest
+      or the most rehearsed — they're clear, genuine, and easy for the whole
+      room to follow.
+    </p>
+    <p>
+      Here's a quick, practical guide to writing, delivering, and nailing the
+      microphone technique for a wedding toast everyone actually enjoys.
+    </p>
+  </CenteredTextBlock>
 
-  <p>
-    <br />Whether you&#8217;re the best man, maid of honor, or a close friend,
-    these tips will guide you in crafting a wedding toast that&#8217;s both
-    meaningful and entertaining.
-  </p>
+  <FeatureGrid
+    id="great-toast"
+    heading="What Makes a Great Wedding Toast"
+    layout="grid"
+    alt={true}
+  >
+    <FeatureCard title="Keep it to 3–5 minutes">
+      <p>
+        Short and punchy beats long and rambling every single time. Leave the
+        room wanting a little more, not checking their watches.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Know the room">
+      <p>
+        Grandparents, coworkers, and college friends are all sitting at the same
+        tables. Keep stories easy to follow and skip anything embarrassing or
+        awkward.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Rehearse out loud">
+      <p>
+        Reading it in your head feels different than saying it into a room. Two
+        or three read-throughs out loud help you catch tongue-twisters and lock
+        in your pacing.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Open strong">
+      <p>
+        Grab attention with one simple line — a quick observation about the
+        couple, why they mean so much to you, or a warm "Welcome everyone, thank
+        you for celebrating [Names]."
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Tell one focused story">
+      <p>
+        Pick one real moment that shows who the couple is together. Keep it
+        tight and tie it back to why you're happy for them.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Be yourself">
+      <p>
+        You don't need to sound like a stand-up comic or a poet. Honest words
+        land harder than polished clichés.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Actually raise your glass">
+      <p>
+        Finish with a clear cue — "Everyone, please raise your glass to
+        [Names]!" — so the room knows it's time to cheer and take a sip.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
 
-  <p>
-    Think of this as a helpful guide to ensure your toast contributes positively
-    to the celebration.
-  </p>
+  <ImageTextSplit
+    id="toast-photo"
+    image="/images/blog/wedding-toast.webp"
+    alt={toastAlt}
+  >
+    <p>
+      The best speeches are clear, genuine, and easy for the whole room to
+      follow.
+    </p>
+  </ImageTextSplit>
 
-  <h2 class="wp-block-heading">
-    <strong>Key Elements of a Successful Toast</strong>
-  </h2>
+  <FeatureGrid
+    id="delivery"
+    heading="Delivery That Lands"
+    layout="horizontal"
+    alt={true}
+  >
+    <FeatureCard title="Make eye contact">
+      <p>
+        Look at the couple when you're speaking to them, and scan the room when
+        you're telling a story. It keeps everyone locked in.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Slow down and pause">
+      <p>
+        Nerves make almost everyone talk faster than usual. Pause for a beat
+        after a laugh or big line so guests don't miss what comes next.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Keep humor tasteful">
+      <p>
+        A light laugh opens the room up fast — just make sure the joke fits the
+        couple's personality and lands for every generation at the tables.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
 
-  <p>
-    <strong>Conciseness is Key:</strong> Respect everyone&#8217;s time by keeping
-    your toast to a reasonable length, ideally 3-5 minutes. A shorter, impactful message
-    is far more effective than a lengthy, rambling one.
-  </p>
+  <FeatureGrid
+    id="microphone"
+    heading="Microphone Technique (The Part Everyone Forgets)"
+    layout="grid"
+  >
+    <FeatureCard title="Hold it close">
+      <p>
+        Keep the mic 1–2 inches from your mouth and speak straight into the top
+        of it — not down at your chest or off to the side.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Keep it steady">
+      <p>
+        Talking with your hands is natural, just don't wave the microphone hand
+        around. Moving it back and forth makes your volume cut in and out.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Don't tap or blow into it">
+      <p>
+        The mic is already live when DJ Misha hands it to you. Tapping or
+        blowing blasts the speakers and can damage the capsule — just lift it up
+        and start speaking.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Speak clearly and handle with care">
+      <p>
+        Project naturally so the audio stays crisp, and hold onto the mic (no
+        mic drops — wireless mics are sensitive gear).
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
 
-  <p>
-    <strong>Audience Awareness:</strong> Consider the mix of guests present. While
-    personal anecdotes are valuable, ensure they&#8217;re appropriate and easily understood
-    by everyone. Avoid anything potentially embarrassing or controversial.
-  </p>
+  <ChecklistSection id="things-to-avoid" heading="Things to Avoid" alt={true}>
+    <ul>
+      <li>
+        <strong>Reading every word off your phone:</strong> Bullet points on a card
+        or phone are totally fine, just glance down instead of burying your face in
+        the screen.
+      </li>
+      <li>
+        <strong>Too many drinks beforehand:</strong> One drink to take the edge off
+        is fine; overdoing it before speeches rarely ends well.
+      </li>
+      <li>
+        <strong>Inside jokes:</strong> If only three people at table 4 get the reference,
+        cut it and save it for the after-party.
+      </li>
+      <li>
+        <strong>Off-topic tangents:</strong> Keep the spotlight squarely on the couple.
+      </li>
+      <li>
+        <strong>Guessed names or details:</strong> Double-check spelling and pronunciation
+        of names, venues, or hometowns before you step up.
+      </li>
+    </ul>
+  </ChecklistSection>
 
-  <p>
-    <strong>Practice Makes Perfect:</strong> Rehearsing your toast aloud, even to
-    yourself, will significantly boost your confidence and help you refine your delivery.
-    This will also help with pacing and memorization of key points.
-  </p>
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
 
-  <p>
-    <strong>Engaging Opening:</strong> Capture attention from the start with a compelling
-    opening line. A brief, sincere sentiment about the couple, a relevant observation,
-    or a simple &#8220;To [Couple&#8217;s Names]!&#8221; can be very effective.
-  </p>
-
-  <p>
-    <strong>Storytelling:</strong> A concise, relevant story about the couple can
-    add a personal touch and highlight the unique aspects of their relationship. Keep
-    the story focused and to the point.
-  </p>
-
-  <p>
-    <strong>Sincerity:</strong> Authenticity is paramount. Speak genuinely and let
-    your well wishes for the couple shine through.
-  </p>
-
-  <p>
-    <strong>The Toast Itself:</strong> Don&#8217;t forget the traditional gesture!
-    Raise your glass, propose a heartfelt toast, and take a sip.
-  </p>
-
-  <h2 class="wp-block-heading"><strong>Enhancing Your Delivery</strong></h2>
-
-  <p>
-    <strong>Eye Contact and Presence:</strong> Engage with the audience and the couple
-    by maintaining eye contact. This makes your speech feel more personal and heartfelt.
-  </p>
-
-  <p>
-    <strong>Pacing and Pauses:</strong> Avoid rushing through your speech. A well-placed
-    pause can emphasize key moments and allow laughter or applause to settle.
-  </p>
-
-  <p>
-    <strong>Injecting Humor Thoughtfully:</strong> A little humor can lighten the
-    mood, but ensure it&#8217;s tasteful and aligns with the couple's personality.
-  </p>
-
-  <h2 class="wp-block-heading">
-    <strong>Microphone Technique (Important Considerations)</strong>
-  </h2>
-
-  <p>
-    <strong>Optimal Placement:</strong> Hold the microphone close to your mouth, about
-    an inch or two away, and speak directly into it. This ensures clear sound projection.
-  </p>
-
-  <p>
-    <strong>Handling with Care:</strong> Microphones are sensitive equipment. Avoid
-    dropping them, as this will cause damage and lead to costly repairs.
-  </p>
-
-  <p>
-    <strong>Maintaining a Steady Position:</strong> Try to keep the microphone relatively
-    still as you speak. Excessive movement can cause fluctuations in volume.
-  </p>
-
-  <p>
-    <strong>Resist the Tap:</strong> Please refrain from tapping or blowing into the
-    microphone to test it. It&#8217;s already active when handed to you. Tapping causes
-    distracting and unpleasant noise for the audience, and it can also damage the
-    microphone&#8217;s internal components. When you receive the microphone, simply
-    raise it up and begin speaking by greeting the audience.
-  </p>
-
-  <h3 class="wp-block-heading"><strong>Things to Avoid</strong></h3>
-
-  <p>
-    <strong>Reading from a Phone:</strong> Using notes and referencing your phone
-    is fine, but try to avoid reading your entire toast from your phone. It can create
-    a disconnect with the audience.
-  </p>
-
-  <p>
-    <strong>Overindulging:</strong> While a bit of nervousness is understandable,
-    avoid excessive alcohol consumption before your toast. Clarity and coherence are
-    essential.
-  </p>
-
-  <p>
-    <strong>Off-Topic Remarks:</strong> Stay focused on the purpose of the toast –
-    celebrating the couple. Avoid introducing unrelated topics.
-  </p>
-
-  <p>
-    <strong>Name and Detail Accuracy:</strong> Double-check all names and relevant
-    details beforehand to avoid any awkward errors.
-  </p>
-
-  <p>
-    <strong>Volume and Clarity:</strong> Speak clearly and project your voice so everyone
-    can hear you comfortably.
-  </p>
-
-  <p>
-    <strong>Avoid Inside Jokes:</strong> While humor is great, inside jokes can alienate
-    most of the audience. Stick to stories that everyone can appreciate.
-  </p>
-
-  <h2 class="wp-block-heading"><strong>Final Thoughts</strong></h2>
-
-  <p>
-    A well-crafted toast is a wonderful gift to the newlyweds. It&#8217;s an
-    opportunity to express your joy and celebrate their union. By keeping these
-    suggestions in mind, you can deliver a memorable and meaningful speech.
-    I&#8217;m sure it will be a fantastic addition to their special day.
-  </p>
-
-  <p>
-    So, let&#8217;s raise a glass to your toasting success! Here&#8217;s to
-    delivering meaningful and entertaining toasts that&#8217;ll have everyone
-    cheering! <br /><br />Cheers!
-  </p>
-  <div class="clear"></div>
-  <p class="tags"></p>
-</PageLayout>
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>
