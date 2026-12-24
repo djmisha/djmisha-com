@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildStep5RecapText,
+  buildStep5RecapTokens,
+  composeServiceSummary,
+  customDjPrice,
+  formatPrice,
+  lightingDefault,
+  normalizeEventType,
+  normalizeFormat,
+  parseContactQuery,
+  resolvePreselection,
+  showsVenueSound,
+  soundDefaultForGuests,
+} from '../src/scripts/mscf-form-rules.js';
+
+describe('mscf form rules', () => {
+  it('normalizes event types and formats, including aliases', () => {
+    expect(normalizeEventType('Wedding')).toBe('wedding');
+    expect(normalizeEventType('party')).toBe('private');
+    expect(normalizeEventType('unknown')).toBe('');
+    expect(normalizeFormat('DJ & Saxophone')).toBe('dj-sax');
+    expect(normalizeFormat('vinyl-only')).toBe('vinyl');
+    expect(normalizeFormat('custom')).toBe('custom-dj');
+    expect(normalizeFormat('nope')).toBe('');
+  });
+
+  it('switches Custom DJ Set pricing for Private and keeps other rates stable', () => {
+    expect(customDjPrice('private')).toBe('From $2,000');
+    expect(customDjPrice('wedding')).toBe('From $2,500');
+    expect(customDjPrice('corporate')).toBe('From $2,500');
+    expect(customDjPrice('destination')).toBe('From $2,500');
+    expect(customDjPrice('')).toBe('From $2,500');
+    expect(formatPrice('dj-sax', 'private')).toBe('$4,000 – $5,000');
+    expect(formatPrice('dj-sax', 'wedding')).toBe('$4,000 – $5,000');
+    expect(formatPrice('dj-sax', 'wedding')).not.toBe('$4,000');
+    expect(formatPrice('vinyl', 'corporate')).toBe('From $2,500');
+    expect(composeServiceSummary('custom-dj', 'private')).toBe(
+      'Custom DJ Set — 4 hrs (From $2,000)',
+    );
+  });
+
+  it('maps guest-count cutoffs onto Sound defaults', () => {
+    expect(soundDefaultForGuests(25)).toBe('essential');
+    expect(soundDefaultForGuests(99)).toBe('essential');
+    expect(soundDefaultForGuests(100)).toBe('club');
+    expect(soundDefaultForGuests(200)).toBe('club');
+    expect(soundDefaultForGuests(201)).toBe('concert');
+    expect(soundDefaultForGuests(250)).toBe('concert');
+    expect(soundDefaultForGuests(25)).toBe('essential');
+    expect(soundDefaultForGuests(95)).toBe('essential');
+    expect(soundDefaultForGuests(205)).toBe('concert');
+  });
+
+  it('ignores invalid, empty, and mixed-case query values safely', () => {
+    expect(parseContactQuery('?event=UNKNOWN&format=nope')).toEqual({
+      eventType: '',
+      format: '',
+    });
+    expect(parseContactQuery('?event=&format=')).toEqual({
+      eventType: '',
+      format: '',
+    });
+    expect(parseContactQuery('?eventType=Corporate&format=DJ-SAX')).toEqual({
+      eventType: 'corporate',
+      format: 'dj-sax',
+    });
+  });
+
+  it('shows Venue provides sound only for Corporate and Destination', () => {
+    expect(showsVenueSound('corporate')).toBe(true);
+    expect(showsVenueSound('destination')).toBe(true);
+    expect(showsVenueSound('wedding')).toBe(false);
+    expect(showsVenueSound('private')).toBe(false);
+    expect(showsVenueSound('')).toBe(false);
+  });
+
+  it('defaults Lighting to None for every event type', () => {
+    expect(lightingDefault('wedding')).toBe('none');
+    expect(lightingDefault('private')).toBe('none');
+    expect(lightingDefault('corporate')).toBe('none');
+    expect(lightingDefault('destination')).toBe('none');
+    expect(lightingDefault()).toBe('none');
+  });
+
+  it('builds Step 5 recap strings for standard, full production, venue PA, and 250+ guests', () => {
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        format: 'custom-dj',
+        sound: 'club',
+        lighting: 'none',
+        uplighting: false,
+      }),
+    ).toBe('Wedding · 120 guests · Custom DJ Set · Club Sound · Lighting: None');
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        format: 'dj-sax',
+        sound: 'club',
+        lighting: 'dance-floor',
+        uplighting: true,
+      }),
+    ).toBe(
+      'Wedding · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
+    );
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'corporate',
+        attendance: '120',
+        format: 'custom-dj',
+        sound: 'venue',
+        lighting: 'none',
+      }),
+    ).toBe(
+      'Corporate · 120 guests · Custom DJ Set · Venue provides sound · Lighting: None',
+    );
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'destination',
+        attendance: '250',
+        format: 'vinyl',
+        sound: 'concert',
+        lighting: 'club',
+      }),
+    ).toBe(
+      'Destination · 250+ guests · Vinyl Only · Concert Sound · Lighting: Club',
+    );
+
+    const tokens = buildStep5RecapTokens({
+      eventType: 'wedding',
+      attendance: '120',
+      format: 'custom-dj',
+      sound: 'club',
+      lighting: 'none',
+    });
+    expect(tokens[tokens.length - 1]).toBe('Lighting: None');
+    expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
+  });
+
+  it('parses /contact/ query params and prefers them over page props', () => {
+    expect(parseContactQuery('?event=wedding&format=vinyl')).toEqual({
+      eventType: 'wedding',
+      format: 'vinyl',
+    });
+    expect(parseContactQuery('eventType=destination&format=dj-sax')).toEqual({
+      eventType: 'destination',
+      format: 'dj-sax',
+    });
+    expect(
+      resolvePreselection({
+        search: '?event=corporate',
+        propEventType: 'wedding',
+        propFormat: 'vinyl',
+      }),
+    ).toEqual({
+      eventType: 'corporate',
+      format: 'vinyl',
+    });
+  });
+});

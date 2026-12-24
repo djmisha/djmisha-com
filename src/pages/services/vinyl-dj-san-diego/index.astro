@@ -9,6 +9,7 @@ import HeroSection from '../../../components/HeroSection.astro';
 import HighlightPanel from '../../../components/HighlightPanel.astro';
 import ImageTextSplit from '../../../components/ImageTextSplit.astro';
 import LandingLayout from '../../../layouts/LandingLayout.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import SectionNav from '../../../components/SectionNav.astro';
 import ChecklistSection from '../../../components/ChecklistSection.astro';
 import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
@@ -579,4 +580,6 @@ const navLinks = [
       <p>Let's bring your musical vision to life</p>
     </CallToAction>
   </div>
+
+  <MultiStepContactForm showTrigger={false} format="vinyl" />
 </LandingLayout>

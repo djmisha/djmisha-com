@@ -11,6 +11,7 @@ import HomepageTestimonials from '../../components/HomepageTestimonials.astro';
 import FaqSection from '../../components/FaqSection.astro';
 import FaqItem from '../../components/FaqItem.astro';
 import CallToAction from '../../components/CallToAction.astro';
+import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 import { saxHero } from '../../data/sax-hero';
 import { buildJsonLd } from '../../data/schema';
 import { SITE_URL } from '../../data/config';
@@ -386,4 +387,6 @@ const navLinks = [
     <h2>Exceptional events deserve the right soundtrack</h2>
     <p>Let's bring your musical vision to life</p>
   </CallToAction>
+
+  <MultiStepContactForm showTrigger={false} format="dj-sax" />
 </LandingLayout>

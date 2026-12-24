@@ -1,0 +1,325 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function hasPhp() {
+  try {
+    execFileSync('php', ['-r', 'exit(0);'], { stdio: 'ignore' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function runPhp(script, env = {}) {
+  const runnerPath = path.join(
+    os.tmpdir(),
+    `mscf-fields-${process.pid}-${Math.random().toString(16).slice(2)}.php`,
+  );
+  fs.writeFileSync(runnerPath, script);
+  try {
+    return execFileSync('php', ['-d', 'display_errors=1', runnerPath], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    });
+  } finally {
+    fs.unlinkSync(runnerPath);
+  }
+}
+
+describe('mscf PHP field helpers', () => {
+  it.skipIf(!hasPhp())('php -l accepts the touched PHP files', () => {
+    for (const file of [
+      'php/mscf-fields.php',
+      'php/mscf-mail.php',
+      'php/process-multistep-form.php',
+      'php/templates/mscf-owner-notification.php',
+      'php/templates/mscf-user-confirmation.php',
+      'php/templates/mscf-verizon-notification.php',
+    ]) {
+      const output = execFileSync('php', ['-l', path.join(root, file)], {
+        encoding: 'utf8',
+      });
+      expect(output).toContain('No syntax errors detected');
+    }
+  });
+
+  it.skipIf(!hasPhp())(
+    'sanitizes a new 5-step payload and a legacy payload without notices',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+
+$legacy = mscfCollectOptionalLeadFields([
+    'name' => 'Jane Doe',
+    'service' => 'Wedding — 4 hrs (from $2,500)',
+]);
+$fresh = mscfCollectOptionalLeadFields([
+    'event_type' => 'private',
+    'format' => 'custom-dj',
+    'format_rate' => 'From $2,000',
+    'sound' => 'club',
+    'lighting' => 'dance-floor',
+    'uplighting' => 'yes',
+]);
+$unsafe = mscfCollectOptionalLeadFields([
+    'event_type' => '<b>wedding</b>',
+    'format' => 'dj-sax',
+    'sound' => 'venue',
+    'lighting' => 'none',
+    'uplighting' => 'no',
+]);
+
+echo json_encode([
+    'legacy' => $legacy,
+    'fresh' => $fresh,
+    'unsafe' => $unsafe,
+    'legacyHasNew' => mscfHasNewLeadFields($legacy),
+    'freshHasNew' => mscfHasNewLeadFields($fresh),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      expect(parsed.legacy.event_type).toBe('');
+      expect(parsed.legacy.format_label).toBe('');
+      expect(parsed.legacyHasNew).toBe(false);
+      expect(parsed.fresh.event_type_label).toBe('Private');
+      expect(parsed.fresh.format_label).toBe(
+        'Custom DJ Set — 4 hrs (From $2,000)',
+      );
+      expect(parsed.fresh.sound_label).toBe('Club');
+      expect(parsed.fresh.lighting_label).toBe('Dance Floor');
+      expect(parsed.fresh.uplighting_label).toBe('Yes');
+      expect(parsed.freshHasNew).toBe(true);
+      expect(parsed.unsafe.event_type).toBe('wedding');
+      expect(parsed.unsafe.format_label).toBe('DJ & Saxophone');
+      expect(parsed.unsafe.uplighting_label).toBe('No');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'renders new and legacy inquiry emails without PHP notices',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_all($data) {
+    $owner = '';
+    $confirm = '';
+    $verizon = '';
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2026 at 5:00 PM',
+    'attendance' => '150',
+    'service' => 'Wedding',
+    'vibes' => ['Chill', 'Epic'],
+    'message' => 'We love disco & jazz.',
+];
+
+$legacy = render_all($base);
+$freshFields = mscfCollectOptionalLeadFields([
+    'event_type' => 'corporate',
+    'format' => 'dj-sax',
+    'format_rate' => '$4,000 – $5,000',
+    'sound' => 'venue',
+    'lighting' => 'none',
+    'uplighting' => 'yes',
+]);
+$fresh = render_all(array_merge($base, $freshFields, [
+    'service' => 'DJ & Saxophone — 4 hrs ($4,000 – $5,000)',
+]));
+
+echo json_encode(['legacy' => $legacy, 'fresh' => $fresh], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      expect(parsed.legacy.owner).toContain('Select a service:</b> Wedding');
+      expect(parsed.legacy.owner).not.toContain('Event Type:');
+      expect(parsed.legacy.text).toContain('Select a service: Wedding');
+      expect(parsed.legacy.text).not.toContain('Event Type:');
+      expect(parsed.fresh.owner).toContain('Event Type:</b> Corporate');
+      expect(parsed.fresh.owner).toContain(
+        'Performance Format:</b> DJ &amp; Saxophone — 4 hrs ($4,000 – $5,000)',
+      );
+      expect(parsed.fresh.owner).toContain('Sound:</b> Venue provides sound');
+      expect(parsed.fresh.owner).toContain('Lighting:</b> None');
+      expect(parsed.fresh.owner).toContain(
+        'Architectural Uplighting:</b> Yes',
+      );
+      expect(parsed.fresh.text).toContain('Event Type: Corporate');
+      expect(parsed.fresh.verizon).toContain('Event Type: Corporate');
+      expect(parsed.fresh.confirm).toContain('Event Type:</b> Corporate');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'renders all three email templates cleanly when the message is empty',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+$data = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '150',
+    'service' => 'Custom DJ Set — 4 hrs (From $2,500)',
+    'vibes' => ['Chill'],
+    'message' => '',
+];
+
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+$owner = ob_get_clean();
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+$confirm = ob_get_clean();
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+$verizon = ob_get_clean();
+$text = mscfBuildConfirmationText($data);
+
+echo json_encode([
+    'owner' => $owner,
+    'confirm' => $confirm,
+    'verizon' => $verizon,
+    'text' => $text,
+    'processorRequiresMessage' => str_contains(
+        file_get_contents(${JSON.stringify(path.join(root, 'php/process-multistep-form.php'))}),
+        "\\$message === ''"
+    ),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      expect(parsed.processorRequiresMessage).toBe(false);
+      expect(parsed.owner).not.toContain('<b>Message:</b>');
+      expect(parsed.confirm).not.toContain('<b>Message:</b>');
+      expect(parsed.verizon).not.toContain('Message:');
+      expect(parsed.text).not.toContain('Message:');
+      expect(parsed.owner).toContain('Jane Doe');
+      expect(parsed.confirm).toContain('Below is a copy of your inquiry:');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'accepts omitted, empty, and whitespace messages and escapes special characters',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_bundle($data) {
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane <Doe> & Co',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The "Pearl"',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '150',
+    'service' => 'Custom DJ Set',
+    'vibes' => ['Chill'],
+];
+
+$omitted = render_bundle($base);
+$empty = render_bundle($base + ['message' => '']);
+$spaces = render_bundle($base + ['message' => trim('   ')]);
+$special = render_bundle($base + ['message' => "Line 1\\nQuote \\"hi\\" & <b>x</b> 🎧"]);
+
+$processor = file_get_contents(${JSON.stringify(path.join(root, 'php/process-multistep-form.php'))});
+
+echo json_encode([
+    'omitted' => $omitted,
+    'empty' => $empty,
+    'spaces' => $spaces,
+    'special' => $special,
+    'rejectsNewlines' => str_contains($processor, 'preg_match("/[\\r\\n]/"'),
+    'jsonKeys' => str_contains($processor, "['success' => \\$success, 'message' => \\$message]"),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      for (const key of ['omitted', 'empty', 'spaces']) {
+        expect(parsed[key].owner).not.toContain('<b>Message:</b>');
+        expect(parsed[key].confirm).not.toContain('<b>Message:</b>');
+        expect(parsed[key].verizon).not.toMatch(/Message:/);
+        expect(parsed[key].text).not.toMatch(/^Message:/m);
+      }
+      expect(parsed.special.owner).toContain('Jane &lt;Doe&gt; &amp; Co');
+      expect(parsed.special.owner).toContain('The &quot;Pearl&quot;');
+      expect(parsed.special.owner).toContain('Line 1<br>');
+      expect(parsed.special.owner).toContain('&lt;b&gt;x&lt;/b&gt;');
+      expect(parsed.special.owner).toContain('🎧');
+      expect(parsed.special.text).toContain('Line 1\nQuote "hi" & <b>x</b> 🎧');
+      expect(parsed.rejectsNewlines).toBe(true);
+      expect(parsed.jsonKeys).toBe(true);
+    },
+  );
+});
