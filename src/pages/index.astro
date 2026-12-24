@@ -6,13 +6,14 @@ import HomepageTestimonials from '../components/HomepageTestimonials.astro';
 import { buildJsonLdWithRating } from '../data/schema';
 import { PHONE } from '../data/config';
 import { blogPosts } from '../data/blog-posts';
+import BlogCard from '../components/BlogCard.astro';
 import reviews from '../data/reviews.json';
 
 const jsonLd = buildJsonLdWithRating({
   ratingValue: reviews.totalRating,
   reviewCount: reviews.totalReviews,
 });
-const homeBlogPosts = blogPosts.slice(0, 4);
+const homeBlogPosts = blogPosts.slice(0, 3);
 const bannerPreload =
   '<link rel="preload" as="image" href="/images/banner.webp" type="image/webp" fetchpriority="high" />';
 ---
@@ -458,45 +459,31 @@ const bannerPreload =
         </header>
 
         <h3>Latest From DJ Misha's Blog</h3>
-        <div class="box alt">
-          <div class="row uniform">
-            {
-              homeBlogPosts.map((post) => (
-                <section class="col-3 col-12-medium">
-                  <a
-                    href={`/blog/${post.slug}/`}
-                    rel="nofollow"
-                    data-track-event="internal_link_click"
-                    data-track-location="home_blog"
-                    data-track-label={`blog_${post.slug}`}
-                  >
-                    <div style="padding:0 10px;" class="image-w">
-                      <img
-                        width={post.imageWidth}
-                        height={post.imageHeight}
-                        src={post.image}
-                        class="attachment-medium size-medium wp-post-image"
-                        alt={post.title}
-                        decoding="async"
-                        loading="lazy"
-                      />
-                    </div>
-                  </a>
-                  <h4>
-                    <a
-                      href={`/blog/${post.slug}/`}
-                      rel="bookmark"
-                      data-track-event="internal_link_click"
-                      data-track-location="home_blog"
-                      data-track-label={`blog_${post.slug}`}
-                    >
-                      {post.title}
-                    </a>
-                  </h4>
-                </section>
-              ))
-            }
-          </div>
+        <div class="home-blog-grid">
+          {
+            homeBlogPosts.map((post, index) => (
+              <div
+                class:list={[
+                  'home-blog-item',
+                  index === 2 && 'home-blog-item--desktop',
+                ]}
+              >
+                <BlogCard
+                  title={post.title}
+                  slug={post.slug}
+                  image={post.image}
+                  imageAlt={post.imageAlt}
+                  imageWidth={post.imageWidth}
+                  imageHeight={post.imageHeight}
+                  category={post.category}
+                  excerpt={post.excerpt}
+                  heading="h4"
+                  loading="lazy"
+                  trackLocation="home_blog"
+                />
+              </div>
+            ))
+          }
         </div>
 
         <footer class="major">
@@ -505,10 +492,9 @@ const bannerPreload =
               <a
                 href="/blog/"
                 class="button"
-                rel="nofollow"
                 data-track-event="internal_link_click"
                 data-track-location="home_blog"
-                data-track-label="blog_index">More from our Blog</a
+                data-track-label="blog_index">View all guides →</a
               >
             </li>
           </ul>
@@ -688,6 +674,31 @@ const bannerPreload =
   @media (max-width: 768px) {
     .service-card {
       margin-bottom: 2rem;
+    }
+  }
+
+  .home-blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.4vw, 1.85rem);
+    margin: 1.75rem 0 2rem;
+    text-align: left;
+  }
+
+  @media screen and (min-width: 737px) and (max-width: 980px) {
+    .home-blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .home-blog-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .home-blog-item--desktop {
+      display: none;
     }
   }
 </style>

@@ -29,11 +29,11 @@ const formPages = [
   'dist/services/destination-wedding-dj/index.html',
   'dist/services/vinyl-dj-san-diego/index.html',
   'dist/blog/prices-rates-and-average-cost-for-hiring-a-dj/index.html',
+  'dist/blog/index.html',
 ];
 
 const fallbackPages = [
   'dist/index.html',
-  'dist/blog/index.html',
   'dist/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/index.html',
   'dist/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/index.html',
   'dist/blog/a-guide-to-planning-for-your-wedding-with-dj-misha/index.html',
