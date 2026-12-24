@@ -112,10 +112,15 @@ async function setup({
   search = '',
   eventType = '',
   format = '',
+  siteKey = '',
 } = {}) {
   const markup = formMarkup
     .replace('data-event-type=""', `data-event-type="${eventType}"`)
-    .replace('data-format=""', `data-format="${format}"`);
+    .replace('data-format=""', `data-format="${format}"`)
+    .replace(
+      'name="recaptcha-site-key" content=""',
+      `name="recaptcha-site-key" content="${siteKey}"`,
+    );
   dom = new JSDOM(`<body>${markup}</body>`, {
     url: `http://${hostname}${pathname}${search}`,
     pretendToBeVisual: true,
@@ -214,8 +219,10 @@ function checkedValue(name) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.resetModules();
+  delete globalThis.grecaptcha;
   dom?.window.close();
   dom = undefined;
 });
@@ -1191,5 +1198,158 @@ describe('adversarial form edge cases', () => {
       ).toContain('Try again'),
     );
     expect(submit.disabled).toBe(false);
+  });
+});
+
+describe('reCAPTCHA submit hardening', () => {
+  async function prepareRemoteSubmit({ siteKey = 'site-key', grecaptcha } = {}) {
+    await setup({ hostname: 'djmisha.com', siteKey });
+    fillStep1();
+    advanceTo(5);
+    if (grecaptcha) {
+      globalThis.grecaptcha = grecaptcha;
+      dom.window.grecaptcha = grecaptcha;
+    }
+    dom.window.djmTrack = vi.fn();
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 200,
+      text: () => Promise.resolve(JSON.stringify({ success: true })),
+    });
+    dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
+    return fetchMock;
+  }
+
+  function clickSubmit() {
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+    return submit;
+  }
+
+  function bannerText() {
+    return dom.window.document.getElementById('mscf-error-banner').textContent;
+  }
+
+  it('shows the banner and unlocks submit when the site key is blank', async () => {
+    const execute = vi.fn();
+    const fetchMock = await prepareRemoteSubmit({
+      siteKey: '',
+      grecaptcha: { enterprise: { ready: vi.fn(), execute } },
+    });
+    const submit = clickSubmit();
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+    expect(bannerText()).toContain('If you need help, text us at');
+    expect(bannerText()).toContain('(619) 786-2664');
+    expect(execute).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(submit.disabled).toBe(false);
+    expect(
+      dom.window.djmTrack.mock.calls.some(
+        ([name, params]) =>
+          name === 'form_submit_error' && params.error_type === 'recaptcha',
+      ),
+    ).toBe(true);
+
+    clickSubmit();
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+  });
+
+  it('recovers when grecaptcha.enterprise.ready throws synchronously', async () => {
+    const fetchMock = await prepareRemoteSubmit({
+      grecaptcha: {
+        enterprise: {
+          ready() {
+            throw new Error('ready failed');
+          },
+          execute: vi.fn(),
+        },
+      },
+    });
+    const submit = clickSubmit();
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('recovers when grecaptcha.enterprise.execute throws synchronously', async () => {
+    const fetchMock = await prepareRemoteSubmit({
+      grecaptcha: {
+        enterprise: {
+          ready(callback) {
+            callback();
+          },
+          execute() {
+            throw new Error('execute failed');
+          },
+        },
+      },
+    });
+    const submit = clickSubmit();
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(submit.disabled).toBe(false);
+  });
+
+  it('times out a hung ready callback and ignores a late execute resolution', async () => {
+    vi.useFakeTimers();
+    let readyCallback;
+    let resolveExecute;
+    const fetchMock = await prepareRemoteSubmit({
+      grecaptcha: {
+        enterprise: {
+          ready(callback) {
+            readyCallback = callback;
+          },
+          execute() {
+            return new Promise((resolve) => {
+              resolveExecute = resolve;
+            });
+          },
+        },
+      },
+    });
+    const submit = clickSubmit();
+    expect(bannerText()).not.toContain('reCAPTCHA failed to load');
+
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+    expect(submit.disabled).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    readyCallback();
+    resolveExecute?.('late-token');
+    await Promise.resolve();
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    clickSubmit();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('times out a hung execute promise and ignores a late token', async () => {
+    vi.useFakeTimers();
+    let resolveExecute;
+    const fetchMock = await prepareRemoteSubmit({
+      grecaptcha: {
+        enterprise: {
+          ready(callback) {
+            callback();
+          },
+          execute() {
+            return new Promise((resolve) => {
+              resolveExecute = resolve;
+            });
+          },
+        },
+      },
+    });
+    const submit = clickSubmit();
+    await vi.advanceTimersByTimeAsync(10000);
+    expect(bannerText()).toContain('reCAPTCHA failed to load');
+    expect(submit.disabled).toBe(false);
+
+    resolveExecute('late-token');
+    await Promise.resolve();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

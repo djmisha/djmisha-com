@@ -862,9 +862,20 @@ import {
   function showBanner(msg) {
     var el = byId('mscf-error-banner');
     if (!el) return;
-    el.innerHTML =
-      msg +
-      '<br><br>If you need help, text us at <a href="tel:+16197862664" style="color:var(--color-accent);" data-track-event="phone_click" data-track-location="form_error" data-track-label="error_phone">(619) 786-2664</a>.';
+    el.textContent = '';
+    el.appendChild(document.createTextNode(msg));
+    el.appendChild(document.createElement('br'));
+    el.appendChild(document.createElement('br'));
+    el.appendChild(document.createTextNode('If you need help, text us at '));
+    var phoneLink = document.createElement('a');
+    phoneLink.href = 'tel:+16197862664';
+    phoneLink.style.color = 'var(--color-accent)';
+    phoneLink.setAttribute('data-track-event', 'phone_click');
+    phoneLink.setAttribute('data-track-location', 'form_error');
+    phoneLink.setAttribute('data-track-label', 'error_phone');
+    phoneLink.textContent = '(619) 786-2664';
+    el.appendChild(phoneLink);
+    el.appendChild(document.createTextNode('.'));
     el.style.display = 'block';
   }
 
@@ -960,6 +971,76 @@ import {
       });
   }
 
+  function failRecaptcha(message) {
+    submitting = false;
+    setLoading(false);
+    track('form_submit_error', { error_type: 'recaptcha' });
+    showBanner(message);
+  }
+
+  function requestRecaptchaToken() {
+    if (!RECAPTCHA_SITE_KEY) {
+      failRecaptcha('reCAPTCHA failed to load. Please refresh and try again.');
+      return;
+    }
+
+    if (typeof grecaptcha === 'undefined' || !grecaptcha.enterprise) {
+      failRecaptcha('reCAPTCHA failed to load. Please refresh and try again.');
+      return;
+    }
+
+    var settled = false;
+    var timeoutId = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      failRecaptcha('reCAPTCHA failed to load. Please refresh and try again.');
+    }, 10000);
+
+    function settleSuccess(token) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      submitForm(token);
+    }
+
+    function settleFailure(message) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeoutId);
+      failRecaptcha(message);
+    }
+
+    try {
+      grecaptcha.enterprise.ready(function () {
+        if (settled) return;
+        try {
+          var execution = grecaptcha.enterprise.execute(RECAPTCHA_SITE_KEY, {
+            action: 'CONTACT_FORM',
+          });
+          if (!execution || typeof execution.then !== 'function') {
+            settleFailure(
+              'reCAPTCHA failed to load. Please refresh and try again.',
+            );
+            return;
+          }
+          execution
+            .then(function (token) {
+              settleSuccess(token);
+            })
+            .catch(function () {
+              settleFailure('Verification failed. Please try again.');
+            });
+        } catch (e) {
+          settleFailure(
+            'reCAPTCHA failed to load. Please refresh and try again.',
+          );
+        }
+      });
+    } catch (e) {
+      settleFailure('reCAPTCHA failed to load. Please refresh and try again.');
+    }
+  }
+
   function handleSubmit() {
     if (submitting) return;
     if (!validateStep(5)) {
@@ -983,23 +1064,8 @@ import {
 
     if (isLocalDev) {
       submitForm('');
-    } else if (typeof grecaptcha !== 'undefined' && grecaptcha.enterprise) {
-      grecaptcha.enterprise.ready(function () {
-        grecaptcha.enterprise
-          .execute(RECAPTCHA_SITE_KEY, { action: 'CONTACT_FORM' })
-          .then(function (token) {
-            submitForm(token);
-          })
-          .catch(function () {
-            submitting = false;
-            track('form_submit_error', { error_type: 'recaptcha' });
-            showBanner('Verification failed. Please try again.');
-          });
-      });
     } else {
-      submitting = false;
-      track('form_submit_error', { error_type: 'recaptcha' });
-      showBanner('reCAPTCHA failed to load. Please refresh and try again.');
+      requestRecaptchaToken();
     }
   }
 
