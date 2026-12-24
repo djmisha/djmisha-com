@@ -1297,9 +1297,28 @@ import {
         openModal();
       });
 
+    // Flyout opens the in-page modal when MultiStepContactForm is mounted.
+    var flyoutOpener = document.querySelector('.lets-chat .show-form');
+    if (flyoutOpener && byId('mscf-modal')) {
+      flyoutOpener.setAttribute('data-mscf-open', '');
+      flyoutOpener.setAttribute('data-track-target', 'form_modal');
+    }
+
     // Any other button marked as a form opener
     qsa('[data-mscf-open]').forEach(function (opener) {
-      opener.addEventListener('click', function () {
+      opener.addEventListener('click', function (event) {
+        if (opener.tagName === 'A') {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button
+          ) {
+            return;
+          }
+          event.preventDefault();
+        }
         openSource = opener.getAttribute('data-track-location') || 'cta_band';
         var tier = opener.getAttribute('data-mscf-tier');
         if (tier) applyWeddingTier(tier);

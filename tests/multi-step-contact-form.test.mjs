@@ -118,6 +118,20 @@ function bindGlobals() {
   globalThis.fetch = (...args) => win.fetch(...args);
 }
 
+const flyoutMarkup = `
+  <div class="lets-chat">
+    <a
+      href="/contact/"
+      class="show-form"
+      rel="nofollow"
+      aria-label="Contact: Book Your Date, Let's Connect"
+      data-track-event="cta_click"
+      data-track-location="flyout"
+      data-track-label="flyout_book_your_date"
+    >Book Your Date</a>
+  </div>
+`;
+
 async function setup({
   savedState,
   hostname = 'localhost',
@@ -126,6 +140,7 @@ async function setup({
   eventType = '',
   format = '',
   siteKey = '',
+  withFlyout = false,
 } = {}) {
   const markup = formMarkup
     .replace('data-event-type=""', `data-event-type="${eventType}"`)
@@ -134,7 +149,8 @@ async function setup({
       'name="recaptcha-site-key" content=""',
       `name="recaptcha-site-key" content="${siteKey}"`,
     );
-  dom = new JSDOM(`<body>${markup}</body>`, {
+  const flyout = withFlyout ? flyoutMarkup : '';
+  dom = new JSDOM(`<body>${markup}${flyout}</body>`, {
     url: `http://${hostname}${pathname}${search}`,
     pretendToBeVisual: true,
   });
@@ -1167,6 +1183,12 @@ describe('multi-step contact form markup contract', () => {
     expect(componentSource).toContain('aria-modal="true"');
     expect(componentSource).toContain('aria-labelledby="mscf-modal-heading"');
     expect(componentSource).toContain(
+      '<p id="mscf-modal-heading" class="mscf-step-heading">',
+    );
+    expect(componentSource).not.toMatch(/<h2[\s>]/);
+    expect(componentSource).toContain('font-family: var(--font-family);');
+    expect(componentSource).toContain('letter-spacing: normal;');
+    expect(componentSource).toContain(
       "import '../scripts/multi-step-contact-form.js';",
     );
   });
@@ -1524,5 +1546,68 @@ describe('reCAPTCHA submit hardening', () => {
     resolveExecute('late-token');
     await Promise.resolve();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('Book Your Date flyout opener', () => {
+  it('opens the in-page modal and keeps the wedding page event type', async () => {
+    await setup({
+      pathname: '/services/wedding-dj-in-san-diego/',
+      eventType: 'wedding',
+      withFlyout: true,
+    });
+
+    const flyout = dom.window.document.querySelector('.lets-chat a.show-form');
+    expect(flyout.getAttribute('href')).toBe('/contact/');
+    flyout.click();
+
+    expect(flyout.hasAttribute('data-mscf-open')).toBe(true);
+    expect(flyout.getAttribute('data-track-target')).toBe('form_modal');
+    expect(
+      dom.window.document
+        .getElementById('mscf-modal')
+        .classList.contains('mscf-modal--open'),
+    ).toBe(true);
+    expect(checkedValue('event_type')).toBe('wedding');
+  });
+
+  it('clears a leftover wedding tier preset when the flyout opens the modal', async () => {
+    await setup({
+      pathname: '/services/wedding-dj-in-san-diego/',
+      eventType: 'wedding',
+      withFlyout: true,
+      savedState: {
+        event_type: 'wedding',
+        eventTypeManual: false,
+        format: 'custom-dj',
+        formatManual: false,
+        weddingPackage: 'signature',
+        weddingPackageManual: true,
+        tierPreset: 'signature',
+        pageKey: '/services/wedding-dj-in-san-diego/',
+        step: 1,
+      },
+    });
+
+    expect(checkedValue('mscf-wedding-package')).toBe('signature');
+    dom.window.document.querySelector('.lets-chat a.show-form').click();
+    expect(checkedValue('event_type')).toBe('wedding');
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+  });
+
+  it('preserves a vinyl format preset when the flyout opens the modal', async () => {
+    await setup({
+      pathname: '/services/vinyl-dj-san-diego/',
+      format: 'vinyl',
+      withFlyout: true,
+    });
+
+    dom.window.document.querySelector('.lets-chat a.show-form').click();
+    expect(
+      dom.window.document
+        .getElementById('mscf-modal')
+        .classList.contains('mscf-modal--open'),
+    ).toBe(true);
+    expect(checkedValue('mscf-format')).toBe('vinyl');
   });
 });

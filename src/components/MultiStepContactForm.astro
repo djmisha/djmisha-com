@@ -125,9 +125,9 @@ const weddingMode = selectedEventType === 'wedding';
       <form id="mscf-form" class="mscf-form" novalidate>
         <!-- ── Step 1: Contact info ─────────────────────────────────── -->
         <div class="mscf-step" data-step="1">
-          <h2 id="mscf-modal-heading" class="mscf-step-heading">
+          <p id="mscf-modal-heading" class="mscf-step-heading">
             Tell us about yourself
-          </h2>
+          </p>
           <p class="mscf-step-subhead">
             Just a few quick details to get us started.
           </p>
@@ -186,7 +186,7 @@ const weddingMode = selectedEventType === 'wedding';
 
         <!-- ── Step 2: Event details ─────────────────────────────────── -->
         <div class="mscf-step" data-step="2" hidden>
-          <h2 class="mscf-step-heading">Tell us about your event</h2>
+          <p class="mscf-step-heading">Tell us about your event</p>
           <p class="mscf-step-subhead">
             Where is it, when is it, and how big a crowd?
           </p>
@@ -343,7 +343,7 @@ const weddingMode = selectedEventType === 'wedding';
 
         <!-- ── Step 3: Mood selection ────────────────────────────────── -->
         <div class="mscf-step" data-step="3" hidden>
-          <h2 class="mscf-step-heading">Set the mood</h2>
+          <p class="mscf-step-heading">Set the mood</p>
           <p class="mscf-step-subhead">
             Select all that apply — you can pick more than one.
           </p>
@@ -406,7 +406,7 @@ const weddingMode = selectedEventType === 'wedding';
 
         <!-- ── Step 4: Service selection ─────────────────────────────── -->
         <div class="mscf-step" data-step="4" hidden>
-          <h2 class="mscf-step-heading">Choose your service</h2>
+          <p class="mscf-step-heading">Choose your service</p>
           <p class="mscf-step-subhead">
             Rates shown are starting points based on your event details, and
             production upgrades are custom quoted.
@@ -729,7 +729,7 @@ const weddingMode = selectedEventType === 'wedding';
 
         <!-- ── Step 5: Message ──────────────────────────────────────── -->
         <div class="mscf-step" data-step="5" hidden>
-          <h2 class="mscf-step-heading">Anything else we should know?</h2>
+          <p class="mscf-step-heading">Anything else we should know?</p>
           <p class="mscf-step-subhead">
             Tell us about your event — the more detail, the better we can help.
           </p>
@@ -1022,11 +1022,13 @@ const weddingMode = selectedEventType === 'wedding';
   }
 
   .mscf-step-heading {
+    font-family: var(--font-family);
     font-size: 1.45em;
     font-weight: 400;
     color: var(--color-text-strong);
     margin: 0 0 0.4em;
     line-height: 1.25;
+    letter-spacing: normal;
   }
 
   .mscf-step-subhead {
