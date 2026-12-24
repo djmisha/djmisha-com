@@ -171,6 +171,8 @@ echo json_encode(['legacy' => $legacy, 'fresh' => $fresh], JSON_UNESCAPED_UNICOD
 `);
       const parsed = JSON.parse(output);
       expect(parsed.legacy.owner).toContain('Select a service:</b> Wedding');
+      expect(parsed.legacy.confirm).toContain('Select a service:</b> Wedding');
+      expect(parsed.legacy.verizon).toContain('Type: Wedding');
       expect(parsed.legacy.owner).not.toContain('Event Type:');
       expect(parsed.legacy.text).toContain('Select a service: Wedding');
       expect(parsed.legacy.text).not.toContain('Event Type:');
@@ -183,9 +185,17 @@ echo json_encode(['legacy' => $legacy, 'fresh' => $fresh], JSON_UNESCAPED_UNICOD
       expect(parsed.fresh.owner).toContain(
         'Architectural Uplighting:</b> Yes',
       );
+      expect(parsed.fresh.owner).not.toContain('Select a service');
+      expect(parsed.fresh.confirm).not.toContain('Select a service');
+      expect(parsed.fresh.text).not.toContain('Select a service');
+      expect(parsed.fresh.verizon).not.toContain('Select a service');
+      expect(parsed.fresh.verizon).not.toMatch(/(^|\n)Type:/);
       expect(parsed.fresh.text).toContain('Event Type: Corporate');
       expect(parsed.fresh.verizon).toContain('Event Type: Corporate');
       expect(parsed.fresh.confirm).toContain('Event Type:</b> Corporate');
+      expect(parsed.fresh.confirm).toContain(
+        'Performance Format:</b> DJ &amp; Saxophone — 4 hrs ($4,000 – $5,000)',
+      );
     },
   );
 
@@ -320,6 +330,145 @@ echo json_encode([
       expect(parsed.special.text).toContain('Line 1\nQuote "hi" & <b>x</b> 🎧');
       expect(parsed.rejectsNewlines).toBe(true);
       expect(parsed.jsonKeys).toBe(true);
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'hides Select a service when Performance Format is present and keeps it for legacy payloads',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_bundle($data) {
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+        'hasFormat' => mscfHasPerformanceFormat($data),
+        'showLegacy' => mscfShowLegacyServiceLine($data),
+        'formatDisplay' => mscfPerformanceFormatDisplay($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '120',
+    'service' => 'Custom DJ Set — 4 hrs (From $2,500)',
+    'vibes' => ['Epic'],
+];
+
+$freshFields = mscfCollectOptionalLeadFields([
+    'event_type' => 'wedding',
+    'format' => 'custom-dj',
+    'format_rate' => 'From $2,500',
+    'sound' => 'club',
+    'lighting' => 'none',
+    'uplighting' => 'yes',
+]);
+
+$withMessage = render_bundle(array_merge($base, $freshFields, [
+    'message' => 'Please include our first dance.',
+]));
+$withoutMessage = render_bundle(array_merge($base, $freshFields, [
+    'message' => '',
+]));
+$omittedMessage = render_bundle(array_merge($base, $freshFields));
+$legacy = render_bundle(array_merge($base, [
+    'service' => 'Wedding',
+    'message' => 'We love disco.',
+]));
+$rawFormatOnly = render_bundle(array_merge($base, [
+    'format' => 'custom-dj',
+    'format_rate' => 'From $2,500',
+]));
+
+echo json_encode([
+    'withMessage' => $withMessage,
+    'withoutMessage' => $withoutMessage,
+    'omittedMessage' => $omittedMessage,
+    'legacy' => $legacy,
+    'rawFormatOnly' => $rawFormatOnly,
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+
+      for (const key of ['withMessage', 'withoutMessage', 'omittedMessage', 'rawFormatOnly']) {
+        expect(parsed[key].hasFormat).toBe(true);
+        expect(parsed[key].showLegacy).toBe(false);
+        expect(parsed[key].owner).toContain('Performance Format:');
+        expect(parsed[key].confirm).toContain('Performance Format:');
+        expect(parsed[key].verizon).toContain('Performance Format:');
+        expect(parsed[key].text).toContain('Performance Format:');
+        expect(parsed[key].owner).not.toContain('Select a service');
+        expect(parsed[key].confirm).not.toContain('Select a service');
+        expect(parsed[key].verizon).not.toContain('Select a service');
+        expect(parsed[key].text).not.toContain('Select a service');
+        expect(parsed[key].verizon).not.toMatch(/(^|\n)Type:/);
+      }
+
+      expect(parsed.withMessage.owner).toContain(
+        'Performance Format:</b> Custom DJ Set — 4 hrs (From $2,500)',
+      );
+      expect(parsed.withMessage.confirm).toContain(
+        'Performance Format:</b> Custom DJ Set — 4 hrs (From $2,500)',
+      );
+      expect(parsed.withMessage.owner).toContain('Event Type:</b> Wedding');
+      expect(parsed.withMessage.confirm).toContain('Event Type:</b> Wedding');
+      expect(parsed.withMessage.owner).toContain('Sound:</b> Club');
+      expect(parsed.withMessage.confirm).toContain('Sound:</b> Club');
+      expect(parsed.withMessage.owner).toContain('Lighting:</b> None');
+      expect(parsed.withMessage.confirm).toContain('Lighting:</b> None');
+      expect(parsed.withMessage.owner).toContain(
+        'Architectural Uplighting:</b> Yes',
+      );
+      expect(parsed.withMessage.confirm).toContain(
+        'Architectural Uplighting:</b> Yes',
+      );
+      expect(parsed.withMessage.owner).toContain(
+        'Please include our first dance.',
+      );
+      expect(parsed.withMessage.confirm).toContain(
+        'Please include our first dance.',
+      );
+      expect(parsed.withoutMessage.owner).not.toContain('<b>Message:</b>');
+      expect(parsed.withoutMessage.confirm).not.toContain('<b>Message:</b>');
+      expect(parsed.omittedMessage.owner).not.toContain('<b>Message:</b>');
+      expect(parsed.omittedMessage.confirm).not.toContain('<b>Message:</b>');
+      expect(parsed.rawFormatOnly.formatDisplay).toBe(
+        'Custom DJ Set — 4 hrs (From $2,500)',
+      );
+
+      expect(parsed.legacy.hasFormat).toBe(false);
+      expect(parsed.legacy.showLegacy).toBe(true);
+      expect(parsed.legacy.owner).toContain('Select a service:</b> Wedding');
+      expect(parsed.legacy.confirm).toContain('Select a service:</b> Wedding');
+      expect(parsed.legacy.text).toContain('Select a service: Wedding');
+      expect(parsed.legacy.verizon).toContain('Type: Wedding');
+      expect(parsed.legacy.owner).not.toContain('Performance Format:');
+      expect(parsed.legacy.confirm).not.toContain('Performance Format:');
+      expect(parsed.legacy.verizon).not.toContain('Performance Format:');
+      expect(parsed.legacy.text).not.toContain('Performance Format:');
     },
   );
 });

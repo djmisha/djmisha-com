@@ -158,3 +158,48 @@ function mscfHasNewLeadFields(array $data): bool
 
     return false;
 }
+
+/**
+ * Display text for Performance Format. Empty when the payload has no format.
+ *
+ * Prefers a precomputed format_label, then maps a raw format value.
+ */
+function mscfPerformanceFormatDisplay(array $data): string
+{
+    $label = trim((string) ($data['format_label'] ?? ''));
+    if ($label !== '') {
+        return $label;
+    }
+
+    $format = trim((string) ($data['format'] ?? ''));
+    if ($format === '') {
+        return '';
+    }
+
+    $mapped = mscfFormatLabel($format);
+    $rate = trim((string) ($data['format_rate'] ?? ''));
+    if ($mapped !== '' && $rate !== '') {
+        return $mapped . ' — 4 hrs (' . $rate . ')';
+    }
+
+    return $mapped;
+}
+
+/**
+ * True when a 5-step payload included Performance Format.
+ *
+ * Legacy payloads send service and omit format, so they stay false.
+ */
+function mscfHasPerformanceFormat(array $data): bool
+{
+    return trim((string) ($data['format'] ?? '')) !== ''
+        || trim((string) ($data['format_label'] ?? '')) !== '';
+}
+
+/**
+ * Show the legacy "Select a service" row only when format is absent.
+ */
+function mscfShowLegacyServiceLine(array $data): bool
+{
+    return !mscfHasPerformanceFormat($data);
+}

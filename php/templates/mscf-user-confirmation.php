@@ -12,6 +12,8 @@ if (!isset($data) || !is_array($data)) {
     return;
 }
 
+require_once __DIR__ . '/../mscf-fields.php';
+
 $e = function ($value) {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
@@ -20,6 +22,9 @@ $vibesDisplay = '';
 if (!empty($data['vibes']) && is_array($data['vibes'])) {
     $vibesDisplay = implode(', ', array_map($e, $data['vibes']));
 }
+
+$performanceFormat = mscfPerformanceFormatDisplay($data);
+$showLegacyService = mscfShowLegacyServiceLine($data);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -30,7 +35,7 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 </head>
 <body style="margin:0;padding:20px;background-color:#ffffff;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#444;line-height:1.6;">
 
-<p style="margin:0 0 16px;">Hey <?= $e((($first = preg_split('/\s+/', trim((string) $data['name']), 2)[0]) !== '' ? $first : $data['name'])) ?>,</p>
+<p style="margin:0 0 16px;">Hey <?= $e((($first = preg_split('/\s+/', trim((string) ($data['name'] ?? '')), 2)[0]) !== '' ? $first : ($data['name'] ?? ''))) ?>,</p>
 
 <p style="margin:0 0 16px;">Thanks for getting in touch — I've got your details, and I'd love to provide the music for your event!</p>
 
@@ -54,19 +59,19 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 
 <p>
 <b>Below is a copy of your inquiry:</b><br><br>
-<b>Name:</b> <?= $e($data['name']) ?><br>
-<b>Email Address:</b> <?= $e($data['email']) ?><br>
-<b>Phone Number:</b> <?= $e($data['phone']) ?><br>
+<b>Name:</b> <?= $e($data['name'] ?? '') ?><br>
+<b>Email Address:</b> <?= $e($data['email'] ?? '') ?><br>
+<b>Phone Number:</b> <?= $e($data['phone'] ?? '') ?><br>
 <?php if (!empty($data['venue'])): ?>
 <b>Venue / Location:</b> <?= $e($data['venue']) ?><br>
 <?php endif; ?>
-<b>Event Date &amp; Time:</b> <?= $e($data['date_time']) ?><br>
-<b>Expected Attendance:</b> <?= $e($data['attendance']) ?><br>
+<b>Event Date &amp; Time:</b> <?= $e($data['date_time'] ?? '') ?><br>
+<b>Expected Attendance:</b> <?= $e($data['attendance'] ?? '') ?><br>
 <?php if (!empty($data['event_type_label'])): ?>
 <b>Event Type:</b> <?= $e($data['event_type_label']) ?><br>
 <?php endif; ?>
-<?php if (!empty($data['format_label'])): ?>
-<b>Performance Format:</b> <?= $e($data['format_label']) ?><br>
+<?php if ($performanceFormat !== ''): ?>
+<b>Performance Format:</b> <?= $e($performanceFormat) ?><br>
 <?php endif; ?>
 <?php if (!empty($data['sound_label'])): ?>
 <b>Sound:</b> <?= $e($data['sound_label']) ?><br>
@@ -77,7 +82,9 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 <?php if (!empty($data['uplighting_label'])): ?>
 <b>Architectural Uplighting:</b> <?= $e($data['uplighting_label']) ?><br>
 <?php endif; ?>
-<b>Select a service:</b> <?= $e($data['service']) ?><br>
+<?php if ($showLegacyService): ?>
+<b>Select a service:</b> <?= $e($data['service'] ?? '') ?><br>
+<?php endif; ?>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
 <?php if (!empty($data['message'])): ?>
 <b>Message:</b><br>

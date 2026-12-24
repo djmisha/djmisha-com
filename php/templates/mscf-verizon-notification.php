@@ -10,9 +10,14 @@ if (!isset($data) || !is_array($data)) {
     return;
 }
 
+require_once __DIR__ . '/../mscf-fields.php';
+
 $e = function ($value) {
     return trim((string) $value);
 };
+
+$performanceFormat = mscfPerformanceFormatDisplay($data);
+$showLegacyService = mscfShowLegacyServiceLine($data);
 
 $lines = [];
 $lines[] = 'New lead from djmisha.com:';
@@ -21,13 +26,15 @@ $lines[] = 'Email: ' . $e($data['email'] ?? '');
 $lines[] = 'Phone: ' . $e($data['phone'] ?? '');
 $lines[] = 'Date: ' . $e($data['date_time'] ?? '');
 $lines[] = 'Venue: ' . $e($data['venue'] ?? '');
-$lines[] = 'Type: ' . $e($data['service'] ?? '');
+if ($showLegacyService) {
+    $lines[] = 'Type: ' . $e($data['service'] ?? '');
+}
 $lines[] = 'Attendance: ' . $e($data['attendance'] ?? '');
 if (!empty($data['event_type_label'])) {
     $lines[] = 'Event Type: ' . $e($data['event_type_label']);
 }
-if (!empty($data['format_label'])) {
-    $lines[] = 'Performance Format: ' . $e($data['format_label']);
+if ($performanceFormat !== '') {
+    $lines[] = 'Performance Format: ' . $e($performanceFormat);
 }
 if (!empty($data['sound_label'])) {
     $lines[] = 'Sound: ' . $e($data['sound_label']);
