@@ -1,17 +1,23 @@
 ---
 /**
- * Inline v2 production SVGs for /services/. Loaded at build time so the page
- * ships only the icons it uses, with no extra network requests or client JS.
+ * Inline v9 /services/ SVGs. Loaded at build time so the page ships only the
+ * icons it uses, with no extra network requests or client JS.
  */
 import architecturalUplighting from '../assets/services-production/architectural-uplighting.svg?raw';
 import clubLighting from '../assets/services-production/club-lighting.svg?raw';
 import clubSound from '../assets/services-production/club-sound.svg?raw';
 import concertLighting from '../assets/services-production/concert-lighting.svg?raw';
 import concertSound from '../assets/services-production/concert-sound.svg?raw';
+import customDjSet from '../assets/services-production/custom-dj-set.svg?raw';
 import danceFloorLighting from '../assets/services-production/dance-floor-lighting.svg?raw';
+import djAndSax from '../assets/services-production/dj-and-sax.svg?raw';
 import essentialSound from '../assets/services-production/essential-sound.svg?raw';
+import vinylOnly from '../assets/services-production/vinyl-only.svg?raw';
 
 export type ProductionIconName =
+  | 'custom-dj-set'
+  | 'dj-and-sax'
+  | 'vinyl-only'
   | 'essential-sound'
   | 'club-sound'
   | 'concert-sound'
@@ -27,6 +33,9 @@ export interface Props {
 const { name } = Astro.props;
 
 const icons: Record<ProductionIconName, string> = {
+  'custom-dj-set': customDjSet,
+  'dj-and-sax': djAndSax,
+  'vinyl-only': vinylOnly,
   'essential-sound': essentialSound,
   'club-sound': clubSound,
   'concert-sound': concertSound,

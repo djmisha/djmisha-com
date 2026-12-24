@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>DJ Misha favicon option B v4: dark turntable tile, bigger platter, needle on the record</title>
+  <rect width="64" height="64" fill="#1c1d26"/>
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="#ff2d8a" stroke-width="4"/>
+  <!-- bigger platter -->
+  <circle cx="29.1" cy="34.9" r="24.5" fill="#ff2d8a"/>
+  <g fill="none" stroke="#1c1d26" stroke-width="2.6"><path d="M21.13 19.90 A16.99 16.99 0 0 1 12.28 32.54"/><path d="M37.07 49.90 A16.99 16.99 0 0 1 45.92 37.26"/></g>
+  <circle cx="29.1" cy="34.9" r="9.58" fill="#1c1d26"/>
+  <circle cx="29.1" cy="34.9" r="3.27" fill="#ff2d8a"/>
+  <g fill="#1c1d26" stroke="#1c1d26" stroke-width="3.8" stroke-linejoin="miter" paint-order="stroke">
+    <path d="M53 11.5 L43.22 21.08"/>
+    <polygon points="41.48,17.88 36.77,22.50 41.66,27.50 46.38,22.88"/>
+  </g>
+  <path d="M53 11.5 L43.22 21.08" stroke="#ff2d8a" stroke-width="3.8" stroke-linecap="butt"/>
+  <polygon points="41.48,17.88 36.77,22.50 41.66,27.50 46.38,22.88" fill="#ff2d8a"/>
+  <circle cx="53" cy="11.5" r="3.8" fill="#ff2d8a"/>
+  <rect x="8" y="8" width="5.5" height="5.5" fill="#ff2d8a"/>
+</svg>

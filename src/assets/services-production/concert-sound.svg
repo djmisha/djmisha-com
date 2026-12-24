@@ -1,116 +1,154 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 175" fill="none" stroke="currentColor" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
   <g transform="translate(0, 2)">
-  <!-- Top rigging flybar -->
-  <rect x="64" y="11" width="152" height="5" stroke-width="1.15" />
-  <path d="M84 8 V11 M196 8 V11" stroke-width="1.15" />
-  <!-- 4 stacked horizontal line-array speakers -->
+  
+  <!-- flybar -->
+  <rect x="33" y="10" width="80" height="4.5" stroke-width="1.15" />
+  <path d="M47 7 V10 M99 7 V10" stroke-width="1.15" />
   
   <g>
-    <rect x="52" y="16" width="176" height="17.5" stroke-width="1.35" />
-    <!-- Side rigging frames -->
-    <path d="M64 16 V33.5 M216 16 V33.5" stroke-width="0.9" stroke-opacity="0.6" />
-    <circle cx="58" cy="24.75" r="1.4" fill="currentColor" stroke="none" />
-    <circle cx="222" cy="24.75" r="1.4" fill="currentColor" stroke="none" />
-    <!-- Twin horizontal drivers -->
-    <circle cx="88" cy="24.75" r="6" stroke-width="1.15" />
-    <circle cx="88" cy="24.75" r="1.7" fill="currentColor" stroke="none" />
-    <circle cx="192" cy="24.75" r="6" stroke-width="1.15" />
-    <circle cx="192" cy="24.75" r="1.7" fill="currentColor" stroke="none" />
-    <!-- Center line-array waveguide horn -->
-    <rect x="112" y="19" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
-    <path d="M126 19 V30.5 M140 19 V30.5 M154 19 V30.5" stroke-width="0.75" stroke-opacity="0.5" />
+    <rect x="25" y="16" width="96" height="16.5" stroke-width="1.35" />
+    <path d="M31.5 16 V32.5 M114.5 16 V32.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="28.3" cy="24.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="117.7" cy="24.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="46" cy="24.25" r="5.2" stroke-width="1.15" />
+    <circle cx="46" cy="24.25" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="100" cy="24.25" r="5.2" stroke-width="1.15" />
+    <circle cx="100" cy="24.25" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="58" y="19" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M68 19 V29.5 M78 19 V29.5" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="52" y="36.5" width="176" height="17.5" stroke-width="1.35" />
-    <!-- Side rigging frames -->
-    <path d="M64 36.5 V54 M216 36.5 V54" stroke-width="0.9" stroke-opacity="0.6" />
-    <circle cx="58" cy="45.25" r="1.4" fill="currentColor" stroke="none" />
-    <circle cx="222" cy="45.25" r="1.4" fill="currentColor" stroke="none" />
-    <!-- Twin horizontal drivers -->
-    <circle cx="88" cy="45.25" r="6" stroke-width="1.15" />
-    <circle cx="88" cy="45.25" r="1.7" fill="currentColor" stroke="none" />
-    <circle cx="192" cy="45.25" r="6" stroke-width="1.15" />
-    <circle cx="192" cy="45.25" r="1.7" fill="currentColor" stroke="none" />
-    <!-- Center line-array waveguide horn -->
-    <rect x="112" y="39.5" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
-    <path d="M126 39.5 V51 M140 39.5 V51 M154 39.5 V51" stroke-width="0.75" stroke-opacity="0.5" />
+    <rect x="23.4" y="35.5" width="97.2" height="16.5" stroke-width="1.35" />
+    <path d="M29.9 35.5 V52 M114.1 35.5 V52" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="26.7" cy="43.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="117.3" cy="43.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="44.4" cy="43.75" r="5.2" stroke-width="1.15" />
+    <circle cx="44.4" cy="43.75" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="99.6" cy="43.75" r="5.2" stroke-width="1.15" />
+    <circle cx="99.6" cy="43.75" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="57" y="38.5" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M67 38.5 V49 M77 38.5 V49" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="52" y="57" width="176" height="17.5" stroke-width="1.35" />
-    <!-- Side rigging frames -->
-    <path d="M64 57 V74.5 M216 57 V74.5" stroke-width="0.9" stroke-opacity="0.6" />
-    <circle cx="58" cy="65.75" r="1.4" fill="currentColor" stroke="none" />
-    <circle cx="222" cy="65.75" r="1.4" fill="currentColor" stroke="none" />
-    <!-- Twin horizontal drivers -->
-    <circle cx="88" cy="65.75" r="6" stroke-width="1.15" />
-    <circle cx="88" cy="65.75" r="1.7" fill="currentColor" stroke="none" />
-    <circle cx="192" cy="65.75" r="6" stroke-width="1.15" />
-    <circle cx="192" cy="65.75" r="1.7" fill="currentColor" stroke="none" />
-    <!-- Center line-array waveguide horn -->
-    <rect x="112" y="60" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
-    <path d="M126 60 V71.5 M140 60 V71.5 M154 60 V71.5" stroke-width="0.75" stroke-opacity="0.5" />
+    <rect x="21.799999999999997" y="55" width="98.4" height="16.5" stroke-width="1.35" />
+    <path d="M28.299999999999997 55 V71.5 M113.7 55 V71.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="25.099999999999998" cy="63.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="116.9" cy="63.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="42.8" cy="63.25" r="5.2" stroke-width="1.15" />
+    <circle cx="42.8" cy="63.25" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="99.2" cy="63.25" r="5.2" stroke-width="1.15" />
+    <circle cx="99.2" cy="63.25" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="56" y="58" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M66 58 V68.5 M76 58 V68.5" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="52" y="77.5" width="176" height="17.5" stroke-width="1.35" />
-    <!-- Side rigging frames -->
-    <path d="M64 77.5 V95 M216 77.5 V95" stroke-width="0.9" stroke-opacity="0.6" />
-    <circle cx="58" cy="86.25" r="1.4" fill="currentColor" stroke="none" />
-    <circle cx="222" cy="86.25" r="1.4" fill="currentColor" stroke="none" />
-    <!-- Twin horizontal drivers -->
-    <circle cx="88" cy="86.25" r="6" stroke-width="1.15" />
-    <circle cx="88" cy="86.25" r="1.7" fill="currentColor" stroke="none" />
-    <circle cx="192" cy="86.25" r="6" stroke-width="1.15" />
-    <circle cx="192" cy="86.25" r="1.7" fill="currentColor" stroke="none" />
-    <!-- Center line-array waveguide horn -->
-    <rect x="112" y="80.5" width="56" height="11.5" stroke-width="0.95" stroke-opacity="0.72" />
-    <path d="M126 80.5 V92 M140 80.5 V92 M154 80.5 V92" stroke-width="0.75" stroke-opacity="0.5" />
+    <rect x="20.200000000000003" y="74.5" width="99.6" height="16.5" stroke-width="1.35" />
+    <path d="M26.700000000000003 74.5 V91 M113.3 74.5 V91" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="23.500000000000004" cy="82.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="116.5" cy="82.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="41.2" cy="82.75" r="5.2" stroke-width="1.15" />
+    <circle cx="41.2" cy="82.75" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="98.8" cy="82.75" r="5.2" stroke-width="1.15" />
+    <circle cx="98.8" cy="82.75" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="55" y="77.5" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M65 77.5 V88 M75 77.5 V88" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
-  <!-- Inter-cabinet rigging links -->
-  <path d="M58 33.5 V36.5 M222 33.5 V36.5 M58 54 V57 M222 54 V57 M58 74.5 V77.5 M222 74.5 V77.5" stroke-width="1.1" />
-  <!-- Ground-stack bumper beam -->
-  <rect x="44" y="98" width="192" height="7" stroke-width="1.25" />
-  <path d="M58 95 V98 M222 95 V98 M110 98 V105 M170 98 V105" stroke-width="1.0" />
-  <!-- 4 subwoofers along bottom -->
+  <path d="M28.3 32.5 V35.5 M117.7 32.5 V35.5 M26.7 52 V55 M117.3 52 V55 M25.099999999999998 71.5 V74.5 M116.9 71.5 V74.5" stroke-width="1.1" />
+  <!-- bumper -->
+  <rect x="15" y="96.5" width="116" height="6.5" stroke-width="1.25" />
+  <path d="M29 93.5 V96.5 M117 93.5 V96.5" stroke-width="1.0" />
+  
+  <!-- flybar -->
+  <rect x="167" y="10" width="80" height="4.5" stroke-width="1.15" />
+  <path d="M181 7 V10 M233 7 V10" stroke-width="1.15" />
   
   <g>
-    <rect x="24" y="105" width="55" height="57" stroke-width="1.35" />
-    <rect x="27.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
-    <circle cx="51.5" cy="130" r="18" stroke-width="1.3" />
-    <circle cx="51.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
-    <circle cx="51.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
-    <rect x="34.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+    <rect x="159" y="16" width="96" height="16.5" stroke-width="1.35" />
+    <path d="M165.5 16 V32.5 M248.5 16 V32.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="162.3" cy="24.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="251.7" cy="24.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="180" cy="24.25" r="5.2" stroke-width="1.15" />
+    <circle cx="180" cy="24.25" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="234" cy="24.25" r="5.2" stroke-width="1.15" />
+    <circle cx="234" cy="24.25" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="192" y="19" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M202 19 V29.5 M212 19 V29.5" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="83" y="105" width="55" height="57" stroke-width="1.35" />
-    <rect x="86.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
-    <circle cx="110.5" cy="130" r="18" stroke-width="1.3" />
-    <circle cx="110.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
-    <circle cx="110.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
-    <rect x="93.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+    <rect x="159.4" y="35.5" width="97.2" height="16.5" stroke-width="1.35" />
+    <path d="M165.9 35.5 V52 M250.10000000000002 35.5 V52" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="162.70000000000002" cy="43.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="253.3" cy="43.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="180.4" cy="43.75" r="5.2" stroke-width="1.15" />
+    <circle cx="180.4" cy="43.75" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="235.60000000000002" cy="43.75" r="5.2" stroke-width="1.15" />
+    <circle cx="235.60000000000002" cy="43.75" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="193" y="38.5" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M203 38.5 V49 M213 38.5 V49" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="142" y="105" width="55" height="57" stroke-width="1.35" />
-    <rect x="145.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
-    <circle cx="169.5" cy="130" r="18" stroke-width="1.3" />
-    <circle cx="169.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
-    <circle cx="169.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
-    <rect x="152.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+    <rect x="159.8" y="55" width="98.4" height="16.5" stroke-width="1.35" />
+    <path d="M166.3 55 V71.5 M251.70000000000005 55 V71.5" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="163.10000000000002" cy="63.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="254.90000000000003" cy="63.25" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="180.8" cy="63.25" r="5.2" stroke-width="1.15" />
+    <circle cx="180.8" cy="63.25" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="237.20000000000005" cy="63.25" r="5.2" stroke-width="1.15" />
+    <circle cx="237.20000000000005" cy="63.25" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="194" y="58" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M204 58 V68.5 M214 58 V68.5" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
   <g>
-    <rect x="201" y="105" width="55" height="57" stroke-width="1.35" />
-    <rect x="204.5" y="108.5" width="48" height="50" stroke-width="0.7" stroke-opacity="0.38" />
-    <circle cx="228.5" cy="130" r="18" stroke-width="1.3" />
-    <circle cx="228.5" cy="130" r="14" stroke-width="0.75" stroke-opacity="0.52" />
-    <circle cx="228.5" cy="130" r="4.5" fill="currentColor" stroke="none" />
-    <rect x="211.5" y="152" width="34" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+    <rect x="160.2" y="74.5" width="99.6" height="16.5" stroke-width="1.35" />
+    <path d="M166.7 74.5 V91 M253.29999999999995 74.5 V91" stroke-width="0.9" stroke-opacity="0.6" />
+    <circle cx="163.5" cy="82.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="256.49999999999994" cy="82.75" r="1.3" fill="currentColor" stroke="none" />
+    <circle cx="181.2" cy="82.75" r="5.2" stroke-width="1.15" />
+    <circle cx="181.2" cy="82.75" r="1.5" fill="currentColor" stroke="none" />
+    <circle cx="238.79999999999995" cy="82.75" r="5.2" stroke-width="1.15" />
+    <circle cx="238.79999999999995" cy="82.75" r="1.5" fill="currentColor" stroke="none" />
+    <rect x="195" y="77.5" width="30" height="10.5" stroke-width="0.95" stroke-opacity="0.72" />
+    <path d="M205 77.5 V88 M215 77.5 V88" stroke-width="0.75" stroke-opacity="0.5" />
   </g>
-
+  <path d="M162.3 32.5 V35.5 M251.7 32.5 V35.5 M162.70000000000002 52 V55 M253.3 52 V55 M163.10000000000002 71.5 V74.5 M254.89999999999998 71.5 V74.5" stroke-width="1.1" />
+  <!-- bumper -->
+  <rect x="149" y="96.5" width="116" height="6.5" stroke-width="1.25" />
+  <path d="M163 93.5 V96.5 M251 93.5 V96.5" stroke-width="1.0" />
+  
+  <g>
+    <rect x="18" y="105" width="52" height="57" stroke-width="1.35" />
+    <rect x="21.5" y="108.5" width="45" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="44" cy="130" r="17" stroke-width="1.3" />
+    <circle cx="44" cy="130" r="13" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="44" cy="130" r="4.3" fill="currentColor" stroke="none" />
+    <rect x="28" y="152" width="32" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+  
+  <g>
+    <rect x="74" y="105" width="52" height="57" stroke-width="1.35" />
+    <rect x="77.5" y="108.5" width="45" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="100" cy="130" r="17" stroke-width="1.3" />
+    <circle cx="100" cy="130" r="13" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="100" cy="130" r="4.3" fill="currentColor" stroke="none" />
+    <rect x="84" y="152" width="32" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+  
+  <g>
+    <rect x="154" y="105" width="52" height="57" stroke-width="1.35" />
+    <rect x="157.5" y="108.5" width="45" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="180" cy="130" r="17" stroke-width="1.3" />
+    <circle cx="180" cy="130" r="13" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="180" cy="130" r="4.3" fill="currentColor" stroke="none" />
+    <rect x="164" y="152" width="32" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
+  
+  <g>
+    <rect x="210" y="105" width="52" height="57" stroke-width="1.35" />
+    <rect x="213.5" y="108.5" width="45" height="50" stroke-width="0.7" stroke-opacity="0.38" />
+    <circle cx="236" cy="130" r="17" stroke-width="1.3" />
+    <circle cx="236" cy="130" r="13" stroke-width="0.75" stroke-opacity="0.52" />
+    <circle cx="236" cy="130" r="4.3" fill="currentColor" stroke="none" />
+    <rect x="220" y="152" width="32" height="3" stroke-width="0.85" stroke-opacity="0.6" />
+  </g>
   </g>
 </svg>
