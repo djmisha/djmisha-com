@@ -13,6 +13,7 @@
  *   5 — Message + Submit
  */
 import {
+  buildStep5RecapTokens,
   composeServiceSummary,
   customDjPrice,
   formatPrice,
@@ -83,7 +84,7 @@ import {
     moods: [],
     format: 'custom-dj',
     sound: 'club',
-    lighting: 'dance-floor',
+    lighting: 'none',
     uplighting: false,
     soundManual: false,
     lightingManual: false,
@@ -144,6 +145,7 @@ import {
     if (resetManual) {
       state.soundManual = false;
       state.lightingManual = false;
+      state.uplighting = false;
     }
 
     if (!showsVenueSound(state.event_type) && state.sound === 'venue') {
@@ -155,7 +157,7 @@ import {
     }
 
     if (!state.lightingManual) {
-      state.lighting = lightingDefault(state.event_type);
+      state.lighting = lightingDefault();
     }
 
     if (!state.format) {
@@ -184,6 +186,8 @@ import {
 
     if (preselect.format && !state.formatManual) {
       state.format = preselect.format;
+    } else if (!state.formatManual) {
+      state.format = 'custom-dj';
     } else if (!normalizeFormat(state.format)) {
       state.format = 'custom-dj';
     }
@@ -227,7 +231,7 @@ import {
   }
 
   function isStep5Valid() {
-    return nonWs(state.message) >= 10;
+    return true;
   }
 
   function isStepValid(n) {
@@ -347,15 +351,7 @@ import {
     }
 
     if (n === 5) {
-      if (nonWs(state.message) < 10) {
-        showFieldError(
-          'message',
-          'Please share a few details about your event (at least 10 characters).',
-        );
-        ok = false;
-      } else {
-        clearFieldError('message');
-      }
+      clearFieldError('message');
     }
 
     return ok;
@@ -483,7 +479,30 @@ import {
       renderStep4();
     } else if (n === 5) {
       setVal('mscf-input-message', state.message);
+      renderRecap();
     }
+  }
+
+  function renderRecap() {
+    var recapEl = byId('mscf-recap-text');
+    if (!recapEl) return;
+
+    var tokens = buildStep5RecapTokens({
+      eventType: state.event_type,
+      attendance: state.attendance,
+      format: state.format,
+      sound: state.sound,
+      lighting: state.lighting,
+      uplighting: state.uplighting,
+    });
+
+    recapEl.textContent = '';
+    tokens.forEach(function (token, index) {
+      var span = document.createElement('span');
+      span.className = 'mscf-recap-seg';
+      span.textContent = token + (index < tokens.length - 1 ? ' · ' : '');
+      recapEl.appendChild(span);
+    });
   }
 
   function setVal(id, val) {
@@ -796,6 +815,13 @@ import {
         saveState();
         var chip = this.closest('.mscf-chip');
         if (chip) chip.classList.toggle('is-selected', this.checked);
+      });
+    }
+
+    var recapEdit = byId('mscf-recap-edit');
+    if (recapEdit) {
+      recapEdit.addEventListener('click', function () {
+        showStep(4);
       });
     }
 

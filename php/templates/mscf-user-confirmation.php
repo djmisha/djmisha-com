@@ -79,8 +79,10 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 <?php endif; ?>
 <b>Select a service:</b> <?= $e($data['service']) ?><br>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
+<?php if (!empty($data['message'])): ?>
 <b>Message:</b><br>
 <?= nl2br($e($data['message']), false) ?>
+<?php endif; ?>
 </p>
 
 </body>

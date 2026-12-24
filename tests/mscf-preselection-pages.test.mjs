@@ -84,5 +84,12 @@ describe('service page form preselection', () => {
       $('input[name="mscf-format"][value="custom-dj"]').attr('checked'),
     ).toBeDefined();
     expect($('#mscf-sound-venue').attr('hidden')).toBeDefined();
+    expect($('input[name="mscf-lighting"][value="none"]').attr('checked')).toBeDefined();
+    expect($('#mscf-input-date_time').attr('placeholder')).toContain(
+      'June 15, 2027',
+    );
+    expect($('#mscf-input-message').attr('aria-required')).toBe('false');
+    expect($('.mscf-optional').text()).toBe('(Optional)');
+    expect($('#mscf-recap-edit').attr('type')).toBe('button');
   });
 });

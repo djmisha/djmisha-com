@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildStep5RecapText,
+  buildStep5RecapTokens,
   composeServiceSummary,
   customDjPrice,
   formatPrice,
@@ -55,11 +57,72 @@ describe('mscf form rules', () => {
     expect(showsVenueSound('')).toBe(false);
   });
 
-  it('defaults Lighting to Dance Floor for Wedding/Private and None for Corporate/Destination', () => {
-    expect(lightingDefault('wedding')).toBe('dance-floor');
-    expect(lightingDefault('private')).toBe('dance-floor');
+  it('defaults Lighting to None for every event type', () => {
+    expect(lightingDefault('wedding')).toBe('none');
+    expect(lightingDefault('private')).toBe('none');
     expect(lightingDefault('corporate')).toBe('none');
     expect(lightingDefault('destination')).toBe('none');
+    expect(lightingDefault()).toBe('none');
+  });
+
+  it('builds Step 5 recap strings for standard, full production, venue PA, and 250+ guests', () => {
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        format: 'custom-dj',
+        sound: 'club',
+        lighting: 'none',
+        uplighting: false,
+      }),
+    ).toBe('Wedding · 120 guests · Custom DJ Set · Club Sound · Lighting: None');
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        format: 'dj-sax',
+        sound: 'club',
+        lighting: 'dance-floor',
+        uplighting: true,
+      }),
+    ).toBe(
+      'Wedding · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
+    );
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'corporate',
+        attendance: '120',
+        format: 'custom-dj',
+        sound: 'venue',
+        lighting: 'none',
+      }),
+    ).toBe(
+      'Corporate · 120 guests · Custom DJ Set · Venue provides sound · Lighting: None',
+    );
+
+    expect(
+      buildStep5RecapText({
+        eventType: 'destination',
+        attendance: '250',
+        format: 'vinyl',
+        sound: 'concert',
+        lighting: 'club',
+      }),
+    ).toBe(
+      'Destination · 250+ guests · Vinyl Only · Concert Sound · Lighting: Club',
+    );
+
+    const tokens = buildStep5RecapTokens({
+      eventType: 'wedding',
+      attendance: '120',
+      format: 'custom-dj',
+      sound: 'club',
+      lighting: 'none',
+    });
+    expect(tokens[tokens.length - 1]).toBe('Lighting: None');
+    expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
   });
 
   it('parses /contact/ query params and prefers them over page props', () => {

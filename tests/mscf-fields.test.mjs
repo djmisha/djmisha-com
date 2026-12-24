@@ -188,4 +188,62 @@ echo json_encode(['legacy' => $legacy, 'fresh' => $fresh], JSON_UNESCAPED_UNICOD
       expect(parsed.fresh.confirm).toContain('Event Type:</b> Corporate');
     },
   );
+
+  it.skipIf(!hasPhp())(
+    'renders all three email templates cleanly when the message is empty',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+$data = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '150',
+    'service' => 'Custom DJ Set — 4 hrs (From $2,500)',
+    'vibes' => ['Chill'],
+    'message' => '',
+];
+
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+$owner = ob_get_clean();
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+$confirm = ob_get_clean();
+ob_start();
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+$verizon = ob_get_clean();
+$text = mscfBuildConfirmationText($data);
+
+echo json_encode([
+    'owner' => $owner,
+    'confirm' => $confirm,
+    'verizon' => $verizon,
+    'text' => $text,
+    'processorRequiresMessage' => str_contains(
+        file_get_contents(${JSON.stringify(path.join(root, 'php/process-multistep-form.php'))}),
+        "\\$message === ''"
+    ),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      expect(parsed.processorRequiresMessage).toBe(false);
+      expect(parsed.owner).not.toContain('<b>Message:</b>');
+      expect(parsed.confirm).not.toContain('<b>Message:</b>');
+      expect(parsed.verizon).not.toContain('Message:');
+      expect(parsed.text).not.toContain('Message:');
+      expect(parsed.owner).toContain('Jane Doe');
+      expect(parsed.confirm).toContain('Below is a copy of your inquiry:');
+    },
+  );
 });

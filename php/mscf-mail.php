@@ -91,7 +91,9 @@ function mscfBuildConfirmationText(array $data): string
     }
     $lines[] = 'Select a service: ' . $service;
     $lines[] = 'Vibes & mood: ' . $vibesDisplay;
-    $lines[] = 'Message: ' . $message;
+    if ($message !== '') {
+        $lines[] = 'Message: ' . $message;
+    }
 
     return implode("\n", $lines) . "\n";
 }

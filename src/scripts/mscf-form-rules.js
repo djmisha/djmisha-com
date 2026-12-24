@@ -86,8 +86,49 @@ export function showsVenueSound(eventType) {
   return normalized === 'corporate' || normalized === 'destination';
 }
 
-export function lightingDefault(eventType) {
-  return showsVenueSound(eventType) ? 'none' : 'dance-floor';
+export function lightingDefault() {
+  return 'none';
+}
+
+export function recapGuestLabel(attendance) {
+  const count = parseInt(attendance, 10);
+  if (!Number.isFinite(count)) return '';
+  return (count >= 250 ? '250+' : String(count)) + ' guests';
+}
+
+export function recapSoundLabel(sound) {
+  if (sound === 'venue') return 'Venue provides sound';
+  const label = SOUND_LABELS[sound];
+  return label ? label + ' Sound' : '';
+}
+
+export function recapLightingLabel(lighting) {
+  const label = LIGHTING_LABELS[lighting];
+  return label ? 'Lighting: ' + label : '';
+}
+
+export function buildStep5RecapTokens({
+  eventType,
+  attendance,
+  format,
+  sound,
+  lighting,
+  uplighting,
+} = {}) {
+  const tokens = [
+    eventTypeLabel(eventType),
+    recapGuestLabel(attendance),
+    formatLabel(format) || formatLabel('custom-dj'),
+    recapSoundLabel(sound),
+    recapLightingLabel(lighting),
+  ].filter(Boolean);
+
+  if (uplighting) tokens.push('Uplighting');
+  return tokens;
+}
+
+export function buildStep5RecapText(selection) {
+  return buildStep5RecapTokens(selection).join(' · ');
 }
 
 export function parseContactQuery(search) {

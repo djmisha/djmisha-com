@@ -63,8 +63,10 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_repla
 <?php endif; ?>
 <b>Select a service:</b> <?= $e($data['service']) ?><br>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
+<?php if (!empty($data['message'])): ?>
 <b>Message:</b><br>
 <?= nl2br($e($data['message']), false) ?>
+<?php endif; ?>
 </p>
 
 <p style="margin-top:24px;">

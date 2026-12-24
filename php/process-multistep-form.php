@@ -214,7 +214,6 @@ if (
     $date_time === '' ||
     $attendance === '' ||
     $service === '' ||
-    $message === '' ||
     empty($vibes)
 ) {
     jsonResponse(false, 'Please fill in all required fields', 422);
