@@ -82,6 +82,18 @@ describe('repositioned pricing guide', () => {
       'This guide breaks down San Diego wedding DJ prices and event investment from $2,000 to $13,500+',
     );
     expect($('#packages .feature-card')).toHaveLength(4);
+    expect(
+      $('#packages .feature-card__title')
+        .map((_, el) => normalizeText($(el).text()))
+        .get(),
+    ).toEqual([
+      'Weddings — From $2,500 to $13,500+',
+      'DJ & Live Saxophone — Typically $4,000 to $5,000 (4-Hour Set)',
+      'Corporate Events & Full Production — Custom Quoted',
+      'Private Parties & Milestone Events — From $2,000',
+    ]);
+    expect($('#packages').text()).toContain('$4,000 to $5,000');
+    expect($('main').text()).not.toMatch(/\$3,500/);
     expect($('#pricing-factors .feature-card')).toHaveLength(4);
     expect($('#pricing-factors').text()).toContain(
       `With ${YEARS_OF_EXPERIENCE} years behind the decks`,
@@ -162,5 +174,16 @@ describe('repositioned pricing guide', () => {
     expect($('#mscf-modal')).toHaveLength(1);
     expect($('#mscf-trigger-btn')).toHaveLength(0);
     expect($('main').text()).not.toMatch(/on the contact page/);
+
+    const lastFaqIndex = html.lastIndexOf('class="faq-item"');
+    const ctaIndex = html.indexOf(
+      'class="wrapper style2 special fade call-to-action"',
+    );
+    const footerIndex = html.indexOf('id="footer"');
+    expect($('#pricing-faqs .faq-item')).toHaveLength(3);
+    expect(lastFaqIndex).toBeGreaterThan(-1);
+    expect(ctaIndex).toBeGreaterThan(lastFaqIndex);
+    expect(footerIndex).toBeGreaterThan(ctaIndex);
+    expect($('#pricing-faqs ~ .call-to-action')).toHaveLength(1);
   });
 });

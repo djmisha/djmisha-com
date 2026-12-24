@@ -3,12 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { load } from 'cheerio';
+import { YEARS_OF_EXPERIENCE } from '../src/data/config.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const weddingHref = '/services/wedding-dj-in-san-diego/';
 
 const contactParagraphs = [
-  'With 25 years behind the decks, DJ Misha brings custom DJ sets, live saxophone, and scalable sound and lighting to weddings, corporate events, and private parties across San Diego and destination venues worldwide.',
+  `With ${YEARS_OF_EXPERIENCE} years behind the decks, DJ Misha brings custom DJ sets, live saxophone, and scalable sound and lighting to weddings, corporate events, and private parties across San Diego and destination venues worldwide.`,
   'Ready to check your date? Click Get Started below to share a few quick details about your event — DJ Misha will follow up promptly with availability and tailored pricing.',
 ];
 const contactAbout = contactParagraphs.join(' ');
@@ -27,6 +28,7 @@ const formPages = [
   'dist/services/party-birthday-dj-in-san-diego/index.html',
   'dist/services/destination-wedding-dj/index.html',
   'dist/services/vinyl-dj-san-diego/index.html',
+  'dist/blog/prices-rates-and-average-cost-for-hiring-a-dj/index.html',
 ];
 
 const fallbackPages = [
@@ -35,7 +37,6 @@ const fallbackPages = [
   'dist/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/index.html',
   'dist/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/index.html',
   'dist/blog/a-guide-to-planning-for-your-wedding-with-dj-misha/index.html',
-  'dist/blog/prices-rates-and-average-cost-for-hiring-a-dj/index.html',
   'dist/blog/the-art-of-taking-requests-a-djs-perspective/index.html',
   'dist/blog/edm-dj-for-party-or-private-event-electronic-dance-music/index.html',
 ];
