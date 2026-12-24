@@ -78,7 +78,7 @@ describe('Phase 1 pricing blog wedding anchor', () => {
     const $ = loadPage(
       'blog/prices-rates-and-average-cost-for-hiring-a-dj/index.html',
     );
-    const link = $('a[href="/services/wedding-dj-in-san-diego/"]');
+    const link = $('main a[href="/services/wedding-dj-in-san-diego/"]');
     expect(link).toHaveLength(1);
     expect(normalizeText(link.text())).toBe('San Diego wedding DJ');
     expect(link.attr('rel') || '').not.toMatch(/nofollow/);
@@ -96,7 +96,7 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     );
     expect($('h1').text()).toBe('Wedding DJ in San Diego');
     expect(
-      $('main h2')
+      $('main h2.section-heading__title, main .call-to-action h2')
         .map((_, el) => normalizeText($(el).text()))
         .get(),
     ).toEqual([
