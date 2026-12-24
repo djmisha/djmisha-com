@@ -26,7 +26,7 @@ const weddingDescription =
   'San Diego wedding DJ for your ceremony, cocktail hour and dance floor. Packages start at $2,500 for a 4-hour reception. Check your date with DJ Misha.';
 const weddingUrl = 'https://djmisha.com/services/wedding-dj-in-san-diego/';
 const weddingIntroAbout =
-  "Think about the most fun wedding you've attended. What do you remember? There's a good chance your time on the dance floor stands out. The music was pumping, the atmosphere was electric, and every track hit at the right moment. That's the kind of experience DJ Misha creates. The music is one of the most important parts of the reception. With DJ Misha, it's not just about playing track after track. He builds a custom DJ set built for you that shapes the atmosphere of the night and keeps your dance floor alive. Your wedding is about you. The music should match your vision.";
+  "Think about the most fun wedding you've attended. What do you remember? There's a good chance your time on the dance floor stands out. The music was pumping, the atmosphere was electric, and every track hit at the right moment. That's the kind of experience DJ Misha creates. The music is one of the most important parts of the reception. With DJ Misha, it's not just about playing track after track. You get a custom DJ set built for you that shapes the atmosphere of the night and keeps your dance floor alive. Your wedding is about you. The music should match your vision.";
 
 describe('Phase 1 homepage service card links', () => {
   const $ = loadPage('index.html');
@@ -131,21 +131,12 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
         .toArray()
         .map((el) => [normalizeText($(el).text()), $(el).attr('href')]),
     ).toEqual([
-      ['Why Choose DJ Misha', '#why-choose-dj-misha-for-your-wedding'],
-      [
-        'How Your Music Is Chosen',
-        '#how-the-music-is-chosen-for-your-wedding',
-      ],
-      ['Wedding DJ Service Package', '#our-wedding-dj-service-package'],
-      ['Cost of Our Wedding DJ', '#cost-of-our-dj-services'],
-      [
-        'Timeline of Wedding Day Music',
-        '#the-timeline-of-your-wedding-day-music',
-      ],
-      [
-        'Frequently Asked Questions',
-        '#frequently-asked-questions-about-wedding-djs',
-      ],
+      ['Why DJ Misha', '#why-choose-dj-misha-for-your-wedding'],
+      ['Your Music', '#how-the-music-is-chosen-for-your-wedding'],
+      ["What's Included", '#our-wedding-dj-service-package'],
+      ['Packages', '#cost-of-our-dj-services'],
+      ['Timeline', '#the-timeline-of-your-wedding-day-music'],
+      ['FAQs', '#frequently-asked-questions-about-wedding-djs'],
     ]);
   });
 
@@ -156,6 +147,14 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     expect(about).toHaveLength(1);
     expect(normalizeText(about.text())).toBe('DJ Misha');
     expect(about.attr('rel') || '').not.toMatch(/nofollow/);
+    expect(normalizeText($('#intro').text())).toContain(
+      'You get a custom DJ set built for you',
+    );
+    expect(
+      $(
+        '#intro a[href="/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/"]',
+      ).text(),
+    ).toBe('custom DJ set built for you');
 
     expect($('.call-to-action a[href="/contact/"]')).toHaveLength(0);
     expect($('.call-to-action h2').text()).toBe(
