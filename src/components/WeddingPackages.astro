@@ -473,23 +473,6 @@ const compareId = 'wedding-packages-compare';
           ))
         }
       </div>
-
-      <div
-        class="wedding-packages__disclose wedding-packages__disclose--bottom"
-      >
-        <button
-          type="button"
-          class="wedding-packages__disclose-btn"
-          data-wedding-disclose
-          aria-expanded="false"
-          aria-controls={compareId}
-        >
-          <span data-wedding-disclose-label>Compare all features</span>{' '}
-          <span class="wedding-packages__arrow" data-wedding-disclose-arrow
-            >↓</span
-          >
-        </button>
-      </div>
     </div>
   </div>
 </section>
@@ -684,7 +667,8 @@ const compareId = 'wedding-packages-compare';
   }
 
   .wedding-packages__compare {
-    margin-top: 8px;
+    margin-top: 36px;
+    padding-top: 8px;
     animation: wedding-packages-reveal 0.35s ease both;
   }
 
@@ -875,10 +859,6 @@ const compareId = 'wedding-packages-compare';
     color: rgba(255, 255, 255, 0.42);
   }
 
-  .wedding-packages__disclose--bottom {
-    margin-top: 28px;
-  }
-
   .wedding-packages__mobile {
     display: none;
   }
@@ -937,7 +917,8 @@ const compareId = 'wedding-packages-compare';
     }
 
     .wedding-packages__compare {
-      margin-top: 4px;
+      margin-top: 28px;
+      padding-top: 4px;
     }
 
     .wedding-packages__table {

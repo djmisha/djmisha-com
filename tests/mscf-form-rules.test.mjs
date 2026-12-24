@@ -14,6 +14,7 @@ import {
   soundDefaultForGuests,
   normalizeWeddingTier,
   weddingTierPreset,
+  weddingPackageDefaultForGuests,
 } from '../src/scripts/mscf-form-rules.js';
 
 describe('mscf form rules', () => {
@@ -95,20 +96,15 @@ describe('mscf form rules', () => {
         lighting: 'none',
         uplighting: false,
       }),
-    ).toBe('Wedding · 120 guests · Custom DJ Set · Club Sound · Lighting: None');
+    ).toBe('Wedding · 120 guests · Essentials');
 
     expect(
       buildStep5RecapText({
         eventType: 'wedding',
         attendance: '120',
-        format: 'dj-sax',
-        sound: 'club',
-        lighting: 'dance-floor',
-        uplighting: true,
+        weddingPackage: 'signature',
       }),
-    ).toBe(
-      'Wedding · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
-    );
+    ).toBe('Wedding · 120 guests · Signature');
 
     expect(
       buildStep5RecapText({
@@ -141,8 +137,30 @@ describe('mscf form rules', () => {
       sound: 'club',
       lighting: 'none',
     });
-    expect(tokens[tokens.length - 1]).toBe('Lighting: None');
+    expect(tokens[tokens.length - 1]).toBe('Essentials');
     expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
+  });
+
+  it('defaults wedding packages from guest count and recaps Essentials add-ons', () => {
+    expect(weddingPackageDefaultForGuests(149)).toBe('essentials');
+    expect(weddingPackageDefaultForGuests(150)).toBe('signature');
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        weddingPackage: 'essentials',
+        weddingAddons: ['ceremony-sound', 'live-saxophone'],
+      }),
+    ).toBe(
+      'Wedding · 120 guests · Essentials · Ceremony & cocktail sound · Live Saxophone',
+    );
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '160',
+        weddingPackage: 'luxury',
+      }),
+    ).toBe('Wedding · 160 guests · Luxury');
   });
 
   it('maps wedding package tiers onto Step 4 presets', () => {

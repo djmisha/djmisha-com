@@ -471,4 +471,129 @@ echo json_encode([
       expect(parsed.legacy.text).not.toContain('Performance Format:');
     },
   );
+
+  it.skipIf(!hasPhp())(
+    'renders wedding package leads without modular fields or Select a service',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_bundle($data) {
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '120',
+    'service' => 'Essentials — From $2,500',
+    'vibes' => ['Epic'],
+];
+
+function wedding_case($base, $package, $addons, $message) {
+    $post = [
+        'event_type' => 'wedding',
+        'wedding_package' => $package,
+        'wedding_addons' => $addons,
+        'format' => 'custom-dj',
+        'sound' => 'club',
+        'lighting' => 'dance-floor',
+        'uplighting' => 'yes',
+    ];
+    $data = array_merge($base, mscfCollectOptionalLeadFields($post), [
+        'service' => ucfirst($package) . ' — From $2,500',
+    ]);
+    if ($message !== null) {
+        $data['message'] = $message;
+    }
+    return render_bundle($data);
+}
+
+echo json_encode([
+    'essentialsAddons' => wedding_case($base, 'essentials', ['ceremony-sound', 'live-saxophone'], 'First dance please.'),
+    'essentialsPlain' => wedding_case($base, 'essentials', [], ''),
+    'signature' => wedding_case($base, 'signature', ['uplighting'], null),
+    'luxury' => wedding_case($base, 'luxury', [], 'Need a late night set.'),
+    'corporate' => render_bundle(array_merge($base, mscfCollectOptionalLeadFields([
+        'event_type' => 'corporate',
+        'format' => 'custom-dj',
+        'format_rate' => 'From $2,500',
+        'sound' => 'club',
+        'lighting' => 'none',
+        'uplighting' => 'no',
+    ]))),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+
+      const assertWedding = (bundle, packageLabel, addonsLabel) => {
+        for (const key of ['owner', 'confirm', 'verizon', 'text']) {
+          expect(bundle[key]).toContain(
+            key === 'owner' || key === 'confirm'
+              ? `Wedding Package:</b> ${packageLabel}`
+              : `Wedding Package: ${packageLabel}`,
+          );
+          expect(bundle[key]).not.toContain('Select a service');
+          expect(bundle[key]).not.toContain('Performance Format');
+          expect(bundle[key]).not.toMatch(/(^|\n|>)Sound:/);
+          expect(bundle[key]).not.toMatch(/(^|\n|>)Lighting:/);
+          expect(bundle[key]).not.toContain('Architectural Uplighting:');
+        }
+        if (addonsLabel) {
+          expect(bundle.owner).toContain(
+            `Essentials add-ons:</b> ${addonsLabel}`,
+          );
+          expect(bundle.confirm).toContain(
+            `Essentials add-ons:</b> ${addonsLabel}`,
+          );
+        } else {
+          expect(bundle.owner).not.toContain('Essentials add-ons');
+          expect(bundle.text).not.toContain('Essentials add-ons');
+        }
+      };
+
+      assertWedding(
+        parsed.essentialsAddons,
+        'Essentials',
+        'Ceremony &amp; cocktail sound, Live Saxophone',
+      );
+      expect(parsed.essentialsAddons.text).toContain(
+        'Essentials add-ons: Ceremony & cocktail sound, Live Saxophone',
+      );
+      expect(parsed.essentialsAddons.owner).toContain('First dance please.');
+      assertWedding(parsed.essentialsPlain, 'Essentials', '');
+      expect(parsed.essentialsPlain.owner).not.toContain('<b>Message:</b>');
+      assertWedding(parsed.signature, 'Signature', '');
+      assertWedding(parsed.luxury, 'Luxury', '');
+      expect(parsed.luxury.text).toContain('Need a late night set.');
+
+      expect(parsed.corporate.owner).toContain('Performance Format:');
+      expect(parsed.corporate.owner).toContain('Sound:</b> Club');
+      expect(parsed.corporate.owner).not.toContain('Wedding Package');
+    },
+  );
 });

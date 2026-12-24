@@ -15,14 +15,18 @@
 import {
   buildStep5RecapTokens,
   composeServiceSummary,
+  composeWeddingServiceSummary,
   customDjPrice,
   formatPrice,
   lightingDefault,
   normalizeEventType,
   normalizeFormat,
+  normalizeWeddingAddons,
+  normalizeWeddingTier,
   resolvePreselection,
   showsVenueSound,
   soundDefaultForGuests,
+  weddingPackageDefaultForGuests,
   weddingTierPreset,
 } from './mscf-form-rules.js';
 
@@ -93,6 +97,9 @@ import {
     eventTypeManual: false,
     formatManual: false,
     tierPreset: '',
+    weddingPackage: '',
+    weddingPackageManual: false,
+    weddingAddons: [],
     pageKey: '',
     service: '',
     message: '',
@@ -141,8 +148,46 @@ import {
     return (ctx || document).querySelectorAll(sel);
   }
 
+  function isWeddingMode() {
+    return normalizeEventType(state.event_type) === 'wedding';
+  }
+
   function syncServiceSummary() {
+    if (isWeddingMode()) {
+      state.service = composeWeddingServiceSummary(
+        state.weddingPackage || 'essentials',
+      );
+      return;
+    }
     state.service = composeServiceSummary(state.format, state.event_type);
+  }
+
+  function applyWeddingPackageDefaults() {
+    if (!isWeddingMode()) {
+      state.weddingPackage = '';
+      state.weddingAddons = [];
+      return;
+    }
+
+    if (!state.weddingPackageManual) {
+      state.weddingPackage = weddingPackageDefaultForGuests(state.attendance);
+    } else if (!normalizeWeddingTier(state.weddingPackage)) {
+      state.weddingPackage = weddingPackageDefaultForGuests(state.attendance);
+      state.weddingPackageManual = false;
+    }
+
+    if (state.weddingPackage !== 'essentials') {
+      state.weddingAddons = [];
+    } else {
+      state.weddingAddons = normalizeWeddingAddons(state.weddingAddons);
+    }
+  }
+
+  function clearWeddingPackageState() {
+    state.weddingPackage = '';
+    state.weddingPackageManual = false;
+    state.weddingAddons = [];
+    state.tierPreset = '';
   }
 
   function applyStep4Defaults(resetManual) {
@@ -185,6 +230,8 @@ import {
       state.lightingManual = false;
       state.tierPreset = '';
       state.uplighting = false;
+      state.weddingPackageManual = false;
+      state.weddingAddons = [];
     }
     state.pageKey = pageKey;
 
@@ -217,24 +264,22 @@ import {
       applyStep4Defaults(false);
     }
 
+    applyWeddingPackageDefaults();
     syncServiceSummary();
     saveState();
   }
 
   function applyWeddingTier(tier) {
-    var preset = weddingTierPreset(tier);
-    if (!preset) return;
+    var normalized = normalizeWeddingTier(tier);
+    if (!normalized) return;
 
-    state.tierPreset = tier;
-    state.event_type = preset.eventType;
-    state.format = preset.format;
-    state.sound = preset.sound;
-    state.lighting = preset.lighting;
-    state.uplighting = !!preset.uplighting;
+    state.tierPreset = normalized;
+    state.event_type = 'wedding';
+    state.weddingPackage = normalized;
+    state.weddingPackageManual = true;
+    state.weddingAddons = [];
     state.eventTypeManual = false;
-    state.formatManual = true;
-    state.soundManual = true;
-    state.lightingManual = true;
+    applyWeddingPackageDefaults();
     syncServiceSummary();
     saveState();
     setPillSelection('event_type', state.event_type);
@@ -245,6 +290,8 @@ import {
     if (!state.tierPreset) return;
 
     state.tierPreset = '';
+    state.weddingPackageManual = false;
+    state.weddingAddons = [];
     state.formatManual = false;
     state.soundManual = false;
     state.lightingManual = false;
@@ -486,7 +533,44 @@ import {
     }
   }
 
+  function renderWeddingStep4() {
+    var weddingStep = byId('mscf-wedding-step4');
+    var modularStep = byId('mscf-modular-step4');
+    var wedding = isWeddingMode();
+
+    if (weddingStep) {
+      if (wedding) weddingStep.removeAttribute('hidden');
+      else weddingStep.setAttribute('hidden', '');
+    }
+    if (modularStep) {
+      if (wedding) modularStep.setAttribute('hidden', '');
+      else modularStep.removeAttribute('hidden');
+    }
+
+    qsa('input[name="mscf-wedding-package"]').forEach(function (r) {
+      r.checked = r.value === state.weddingPackage;
+      var card = r.closest('.mscf-service-card');
+      if (card) card.classList.toggle('mscf-service-card--selected', r.checked);
+    });
+
+    var addonsWrap = byId('mscf-wedding-addons');
+    var showAddons = wedding && state.weddingPackage === 'essentials';
+    if (addonsWrap) {
+      if (showAddons) addonsWrap.removeAttribute('hidden');
+      else addonsWrap.setAttribute('hidden', '');
+    }
+
+    qsa('input[name="mscf-wedding-addon"]').forEach(function (input) {
+      input.checked =
+        showAddons && state.weddingAddons.indexOf(input.value) !== -1;
+      var chip = input.closest('.mscf-chip');
+      if (chip) chip.classList.toggle('is-selected', input.checked);
+    });
+  }
+
   function renderStep4() {
+    applyWeddingPackageDefaults();
+    renderWeddingStep4();
     updateCustomDjPrice();
     updateVenueSoundVisibility();
 
@@ -546,6 +630,8 @@ import {
       sound: state.sound,
       lighting: state.lighting,
       uplighting: state.uplighting,
+      weddingPackage: state.weddingPackage,
+      weddingAddons: state.weddingAddons,
     });
 
     recapEl.textContent = '';
@@ -755,8 +841,15 @@ import {
         state.eventTypeManual = true;
         if (changed) {
           state.tierPreset = '';
+          if (nextType === 'wedding') {
+            state.weddingPackageManual = false;
+            state.weddingAddons = [];
+          } else {
+            clearWeddingPackageState();
+          }
           applyStep4Defaults(true);
         }
+        applyWeddingPackageDefaults();
         saveState();
         setPillSelection('event_type', state.event_type);
         renderStep4();
@@ -793,6 +886,8 @@ import {
         if (!state.soundManual) {
           state.sound = soundDefaultForGuests(state.attendance);
         }
+        applyWeddingPackageDefaults();
+        syncServiceSummary();
         saveState();
         updateSliderBubble();
         renderStep4();
@@ -825,7 +920,7 @@ import {
         state.tierPreset = '';
         syncServiceSummary();
         saveState();
-        qsa('.mscf-service-card').forEach(function (card) {
+        qsa('#mscf-modular-step4 .mscf-service-card').forEach(function (card) {
           card.classList.remove('mscf-service-card--selected');
         });
         var card = this.closest('.mscf-service-card');
@@ -862,6 +957,33 @@ import {
         state.tierPreset = '';
         saveState();
         setPillSelection('mscf-lighting', state.lighting);
+      });
+    });
+
+    qsa('input[name="mscf-wedding-package"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        state.weddingPackage = normalizeWeddingTier(this.value) || 'essentials';
+        state.weddingPackageManual = true;
+        state.tierPreset = '';
+        if (state.weddingPackage !== 'essentials') {
+          state.weddingAddons = [];
+        }
+        syncServiceSummary();
+        saveState();
+        renderStep4();
+      });
+    });
+
+    qsa('input[name="mscf-wedding-addon"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        state.weddingAddons = [];
+        qsa('input[name="mscf-wedding-addon"]:checked').forEach(function (cb) {
+          state.weddingAddons.push(cb.value);
+        });
+        state.weddingAddons = normalizeWeddingAddons(state.weddingAddons);
+        saveState();
+        var chip = this.closest('.mscf-chip');
+        if (chip) chip.classList.toggle('is-selected', this.checked);
       });
     });
 
@@ -944,11 +1066,21 @@ import {
     state.moods.forEach(function (mood) {
       params.append('vibes[]', mood);
     });
-    params.append('format', state.format);
-    params.append('format_rate', formatPrice(state.format, state.event_type));
-    params.append('sound', state.sound);
-    params.append('lighting', state.lighting);
-    params.append('uplighting', state.uplighting ? 'yes' : 'no');
+    if (isWeddingMode()) {
+      params.append(
+        'wedding_package',
+        normalizeWeddingTier(state.weddingPackage) || 'essentials',
+      );
+      normalizeWeddingAddons(state.weddingAddons).forEach(function (addon) {
+        params.append('wedding_addons[]', addon);
+      });
+    } else {
+      params.append('format', state.format);
+      params.append('format_rate', formatPrice(state.format, state.event_type));
+      params.append('sound', state.sound);
+      params.append('lighting', state.lighting);
+      params.append('uplighting', state.uplighting ? 'yes' : 'no');
+    }
     params.append('service', state.service);
     params.append('message', state.message);
     params.append('website', ''); // honeypot — empty for real users

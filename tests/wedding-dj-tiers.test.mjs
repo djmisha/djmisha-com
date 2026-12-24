@@ -116,6 +116,7 @@ describe('wedding packages built markup', () => {
   it('renders the mobile tablist with Signature selected by default', () => {
     const tabs = section.find('[role="tab"]');
     expect(tabs).toHaveLength(3);
+    expect(section.find('[data-wedding-disclose]')).toHaveLength(1);
     expect(section.find('[role="tablist"]')).toHaveLength(1);
     expect(tabs.eq(1).attr('aria-selected')).toBe('true');
     expect(tabs.eq(0).attr('aria-selected')).toBe('false');
@@ -197,13 +198,12 @@ describe('wedding packages disclosure and mobile tabs', () => {
       ...document.querySelectorAll('[data-wedding-disclose]'),
     ];
 
+    expect(triggers).toHaveLength(1);
     expect(panel.hasAttribute('hidden')).toBe(true);
-    triggers.forEach((trigger) => {
-      expect(trigger.getAttribute('aria-expanded')).toBe('false');
-      expect(trigger.getAttribute('aria-controls')).toBe(
-        'wedding-packages-compare',
-      );
-    });
+    expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
+    expect(triggers[0].getAttribute('aria-controls')).toBe(
+      'wedding-packages-compare',
+    );
     expect(triggers[0].textContent.replace(/\s+/g, ' ').trim()).toBe(
       'Compare all features ↓',
     );
@@ -211,14 +211,12 @@ describe('wedding packages disclosure and mobile tabs', () => {
     triggers[0].click();
     expect(root.classList.contains('is-expanded')).toBe(true);
     expect(panel.hasAttribute('hidden')).toBe(false);
-    triggers.forEach((trigger) => {
-      expect(trigger.getAttribute('aria-expanded')).toBe('true');
-      expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe(
-        'Hide full comparison ↑',
-      );
-    });
+    expect(triggers[0].getAttribute('aria-expanded')).toBe('true');
+    expect(triggers[0].textContent.replace(/\s+/g, ' ').trim()).toBe(
+      'Hide full comparison ↑',
+    );
 
-    triggers[1].click();
+    triggers[0].click();
     expect(panel.hasAttribute('hidden')).toBe(true);
     expect(triggers[0].getAttribute('aria-expanded')).toBe('false');
     expect(triggers[0].textContent.replace(/\s+/g, ' ').trim()).toBe(
@@ -288,30 +286,21 @@ describe('wedding tier CTAs preselect MultiStepContactForm', () => {
   const cases = [
     {
       tier: 'essentials',
-      format: 'custom-dj',
-      sound: 'essential',
-      lighting: 'dance-floor',
-      uplighting: false,
+      weddingPackage: 'essentials',
     },
     {
       tier: 'signature',
-      format: 'dj-sax',
-      sound: 'club',
-      lighting: 'club',
-      uplighting: true,
+      weddingPackage: 'signature',
     },
     {
       tier: 'luxury',
-      format: 'dj-sax',
-      sound: 'concert',
-      lighting: 'concert',
-      uplighting: true,
+      weddingPackage: 'luxury',
     },
   ];
 
   it.each(cases)(
     'opens the wedding form from $tier card, table, and mobile CTAs',
-    async ({ tier, format, sound, lighting, uplighting }) => {
+    async ({ tier, weddingPackage }) => {
       const document = await setupPackages();
       const openers = [
         ...document.querySelectorAll(`[data-mscf-tier="${tier}"]`),
@@ -327,12 +316,15 @@ describe('wedding tier CTAs preselect MultiStepContactForm', () => {
           ),
         ).toBe(true);
         expect(checkedValue(document, 'event_type')).toBe('wedding');
-        expect(checkedValue(document, 'mscf-format')).toBe(format);
-        expect(checkedValue(document, 'mscf-sound')).toBe(sound);
-        expect(checkedValue(document, 'mscf-lighting')).toBe(lighting);
+        expect(checkedValue(document, 'mscf-wedding-package')).toBe(
+          weddingPackage,
+        );
         expect(
-          document.querySelector('input[name="mscf-uplighting"]').checked,
-        ).toBe(uplighting);
+          document.getElementById('mscf-wedding-step4').hasAttribute('hidden'),
+        ).toBe(false);
+        expect(
+          document.getElementById('mscf-modular-step4').hasAttribute('hidden'),
+        ).toBe(true);
       }
     },
   );
@@ -344,23 +336,13 @@ describe('wedding tier CTAs preselect MultiStepContactForm', () => {
     const slider = document.getElementById('mscf-input-attendance');
     slider.value = '80';
     slider.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
-    expect(checkedValue(document, 'mscf-sound')).toBe('club');
-    expect(checkedValue(document, 'mscf-lighting')).toBe('club');
-    expect(checkedValue(document, 'mscf-format')).toBe('dj-sax');
-    expect(
-      document.querySelector('input[name="mscf-uplighting"]').checked,
-    ).toBe(true);
+    expect(checkedValue(document, 'mscf-wedding-package')).toBe('signature');
 
     document.getElementById('mscf-back-btn').click();
     document
       .querySelector('[data-mscf-open]:not([data-mscf-tier])')
       .click();
     expect(checkedValue(document, 'event_type')).toBe('wedding');
-    expect(checkedValue(document, 'mscf-format')).toBe('custom-dj');
-    expect(checkedValue(document, 'mscf-sound')).toBe('essential');
-    expect(checkedValue(document, 'mscf-lighting')).toBe('none');
-    expect(
-      document.querySelector('input[name="mscf-uplighting"]').checked,
-    ).toBe(false);
+    expect(checkedValue(document, 'mscf-wedding-package')).toBe('essentials');
   });
 });

@@ -197,8 +197,11 @@ $singleLineFields = [$name, $email, $phone, $venue, $date_time, $attendance, $se
 foreach ($vibes as $v) {
     $singleLineFields[] = $v;
 }
-foreach (['event_type', 'format', 'format_rate', 'sound', 'lighting', 'uplighting'] as $optionalKey) {
+foreach (['event_type', 'format', 'format_rate', 'sound', 'lighting', 'uplighting', 'wedding_package', 'wedding_package_label', 'wedding_addons_label'] as $optionalKey) {
     $singleLineFields[] = $optionalLead[$optionalKey];
+}
+foreach ($optionalLead['wedding_addons'] as $addon) {
+    $singleLineFields[] = $addon;
 }
 foreach ($singleLineFields as $value) {
     if (preg_match("/[\r\n]/", $value)) {
@@ -250,6 +253,10 @@ $data = [
     'sound_label' => $optionalLead['sound_label'],
     'lighting_label' => $optionalLead['lighting_label'],
     'uplighting_label' => $optionalLead['uplighting_label'],
+    'wedding_package' => $optionalLead['wedding_package'],
+    'wedding_package_label' => $optionalLead['wedding_package_label'],
+    'wedding_addons' => $optionalLead['wedding_addons'],
+    'wedding_addons_label' => $optionalLead['wedding_addons_label'],
 ];
 
 // ── 9. Send emails ──────────────────────────────────────────────────────────

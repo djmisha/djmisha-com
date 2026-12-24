@@ -79,17 +79,26 @@ function mscfBuildConfirmationText(array $data): string
     if (!empty($data['event_type_label'])) {
         $lines[] = 'Event Type: ' . (string) $data['event_type_label'];
     }
+    $isWeddingPackage = mscfIsWeddingPackageLead($data);
+    $weddingPackage = mscfWeddingPackageDisplay($data);
+    $weddingAddons = mscfWeddingAddonsDisplay($data);
+    if ($isWeddingPackage && $weddingPackage !== '') {
+        $lines[] = 'Wedding Package: ' . $weddingPackage;
+    }
+    if ($isWeddingPackage && $weddingAddons !== '') {
+        $lines[] = 'Essentials add-ons: ' . $weddingAddons;
+    }
     $performanceFormat = mscfPerformanceFormatDisplay($data);
-    if ($performanceFormat !== '') {
+    if (!$isWeddingPackage && $performanceFormat !== '') {
         $lines[] = 'Performance Format: ' . $performanceFormat;
     }
-    if (!empty($data['sound_label'])) {
+    if (!$isWeddingPackage && !empty($data['sound_label'])) {
         $lines[] = 'Sound: ' . (string) $data['sound_label'];
     }
-    if (!empty($data['lighting_label'])) {
+    if (!$isWeddingPackage && !empty($data['lighting_label'])) {
         $lines[] = 'Lighting: ' . (string) $data['lighting_label'];
     }
-    if (!empty($data['uplighting_label'])) {
+    if (!$isWeddingPackage && !empty($data['uplighting_label'])) {
         $lines[] = 'Architectural Uplighting: ' . (string) $data['uplighting_label'];
     }
     if (mscfShowLegacyServiceLine($data)) {
