@@ -1,401 +1,301 @@
 ---
-import PageLayout from '../../../layouts/PageLayout.astro';
+import LandingLayout from '../../../layouts/LandingLayout.astro';
+import HeroSection from '../../../components/HeroSection.astro';
+import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import FeatureCard from '../../../components/FeatureCard.astro';
+import ImageTextSplit from '../../../components/ImageTextSplit.astro';
+import FaqSection from '../../../components/FaqSection.astro';
+import FaqItem from '../../../components/FaqItem.astro';
+import CallToAction from '../../../components/CallToAction.astro';
+import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../../data/schema';
+import { SITE_URL, YEARS_OF_EXPERIENCE } from '../../../data/config';
+
+const title = 'San Diego Wedding & Event DJ Pricing Guide - DJ Misha';
+const description =
+  'What does a San Diego wedding or event DJ cost? See how packages, sound, lighting, and live sax scale from $2,000 to $13,500+ with DJ Misha.';
+const canonicalUrl = `${SITE_URL}/blog/prices-rates-and-average-cost-for-hiring-a-dj/`;
+const ogImage = `${SITE_URL}/images/Best-San-Diego-DJ-djmisha.com-12.jpg`;
+const headline = 'San Diego Wedding & Event DJ Pricing Guide';
+/** Sitemap lastmod already stored for this URL on main; the page itself had no datePublished. */
+const datePublished = '2026-05-04T00:00:00+00:00';
+const dateModified = '2026-12-24';
+
+const faqItems = [
+  {
+    question: 'How much does a professional wedding DJ cost?',
+    answer:
+      "DJ Misha's wedding DJ packages in San Diego start at $2,500 for a 4-hour reception (Essentials), $7,500 for full-day coverage with live saxophone, Club Sound, lighting, and a two-person crew (Signature), and $13,500+ for concert-scaled sound, lighting, on-site tech, and a full production crew (Luxury).",
+  },
+  {
+    question: 'Why do DJ quotes vary so much?',
+    answer:
+      'Quotes reflect the full scope behind the scenes: years of live mixing experience, hours of coverage, number of event spaces (ceremony, cocktail hour, reception), sound and lighting production scale, live musicians like saxophone, and whether a solo DJ or a full production crew is running the room.',
+  },
+  {
+    question:
+      'Can sound, lighting, and live saxophone be customized to my venue?',
+    answer:
+      'Yes. DJ Misha builds custom sound, lighting, and AV setups scaled to your guest count and venue layout, from clean reception setups to full Club and Concert production with Architectural Uplighting and live saxophone.',
+  },
+];
 
 const jsonLd = buildJsonLd(
   {
-    '@context': 'http://schema.org/',
-    '@type': 'WebPage',
-    url: 'https://djmisha.com/blog/prices-rates-and-average-cost-for-hiring-a-dj/',
-    headline: 'Prices, rates and average cost for hiring a DJ',
-    mainEntityOfPage:
-      'https://djmisha.com/blog/prices-rates-and-average-cost-for-hiring-a-dj/',
-    about:
-      "Hiring a DJ is one of those things that sounds simple until you start looking into it — and suddenly you're comparing wildly different prices with no clear way to tell what's worth what. Consider this your straightforward guide to understanding DJ pricing. Whether you're planning a wedding, corporate event, or private party, DJ Misha…",
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline,
+    datePublished,
+    dateModified,
+    mainEntityOfPage: canonicalUrl,
+    url: canonicalUrl,
+    description,
+    image: ogImage,
+    author: { '@id': '#Person' },
+    publisher: { '@id': '#Organization' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${SITE_URL}/blog/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: headline,
+        item: canonicalUrl,
+      },
+    ],
   },
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: 'What Is the Average DJ Pricing for Events in San Diego?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'To give you a real-world benchmark — in San Diego, a 4 hour event, an average DJ price rate could range between $2000 to $5000 dollars.',
-        },
+    mainEntity: faqItems.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: answer,
       },
-    ],
+    })),
   },
 );
 ---
 
-<PageLayout
-  title="DJ Prices in San Diego. Average hourly rates."
-  heading="Prices, rates and average cost for hiring a DJ"
-  description="Learn how much great DJs charge for an event. Estimate an hourly rate for your event for Parties, Weddings, Corporate Events from a DJ near you."
-  canonicalUrl="https://djmisha.com/blog/prices-rates-and-average-cost-for-hiring-a-dj/"
-  ogTitle="DJ Prices in San Diego. What to budget for a good DJ."
-  ogImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
-  ogUrl="https://djmisha.com/blog/prices-rates-and-average-cost-for-hiring-a-dj/"
+<LandingLayout
+  footer="default"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="article"
-  twitterTitle="DJ Prices in San Diego. What to budget for a good DJ."
-  twitterImage="https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg"
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  <p>
-    Hiring a DJ is one of those things that sounds simple until you start
-    looking into it — and suddenly you&#8217;re comparing wildly different
-    prices with no clear way to tell what&#8217;s worth what. Consider this your
-    straightforward guide to understanding DJ pricing.
-  </p>
-
-  <p>
-    Whether you&#8217;re planning a wedding, corporate event, or private party,
-    DJ Misha breaks down the usual factors that affect DJ pricing so you can set
-    the right budget and understand exactly the value you&#8217;re paying for.
-  </p>
-
-  <p>The cost of hiring a DJ comes down to a handful of key factors:</p>
-
-  <ul class="wp-block-list">
-    <li>The type of event you&#8217;re hosting</li>
-    <li>How much sound and lighting equipment is needed</li>
-    <li>The DJ&#8217;s experience level and reputation</li>
-    <li>Date, time, and location of the event</li>
-    <li>Number of guests attending</li>
-    <li>Any special requests or add-on services</li>
-  </ul>
-
-  <p>
-    Understanding each of these will help you compare quotes with confidence —
-    and plan accodingly. Let&#8217;s walk through them.
-  </p>
-
-  <h2 class="wp-block-heading">How Much Should I Budget for a DJ?</h2>
-
-  <p>
-    If you&#8217;re not sure what to budget, you&#8217;re in good company — most
-    people start there. A rough number is better than no number, because it
-    immediately narrows down what level of talent, equipment, and service you
-    can realistically expect.
-  </p>
-
-  <p>
-    DJ rates span a wide range. A newer DJ with basic gear might charge a few
-    hundred dollars, while an experienced professional with premium equipment
-    and a proven track record commands significantly more. The sweet spot
-    depends on your event — and your priorities.
-  </p>
-
-  <p>
-    DJ Misha works with events of every size and style, with packages built
-    around high quality service, years of experience and a genuine focus on
-    making your event exceptional — <a
-      href="/contact/"
-      data-track-event="cta_click"
-      data-track-location="body"
-      data-track-label="blog_contact">reach out for an estimate</a
-    > to see what fits your event and budget.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Kind of Event Are You Hosting?</strong>
-  </h3>
-
-  <p>
-    This is the single biggest factor in DJ pricing. Different events require
-    different skills, preparation, and performance styles — and that directly
-    affects cost.
-  </p>
-
-  <p>
-    A <a
-      href="/services/wedding-dj-in-san-diego/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_wedding">San Diego wedding DJ</a
-    > does far more than play music — they guide the flow of the entire evening, from
-    cocktail hour through the last dance, coordinating with timelines and managing
-    announcements along the way. A <a
-      href="/services/corporate-event-dj-in-san-diego/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_corporate">corporate event DJ</a
-    > needs to match the tone of your brand while keeping the energy right for the
-    room. A birthday or private party calls for high-energy, crowd-reading talent
-    that keeps the dance floor engaged. Each of these requires a different approach,
-    and the pricing reflects that.
-  </p>
-
-  <p>
-    DJ Misha has years of experience and hundreds of gigs performed across all
-    of them.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>How Many Guests Do You Expect at the Event?</strong>
-  </h3>
-
-  <p>
-    Guest count drives equipment needs — and equipment is a significant part of
-    any DJ quote.
-  </p>
-
-  <p>
-    A 30-person dinner party in a living room and a 200-person outdoor
-    celebration are two completely different productions. More guests means more
-    powerful speakers, additional lighting to fill the space, and a larger
-    overall setup.
-  </p>
-
-  <p>
-    DJ Misha provides top-of-the-line JBL speakers and professional audio gear
-    scaled to your specific guest count, so every beat hits right whether
-    you&#8217;re hosting an intimate gathering or a large-scale event.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Is the Age of the Guests Attending Your Event?</strong>
-  </h3>
-
-  <p>
-    The age range of your crowd shapes the <a
-      href="/music/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_music">music</a
-    > selection. A seasoned DJ brings years of experience reading live crowds, the
-    preparation to anticipate what the room needs, and the instincts to adapt in the
-    moment when the energy shifts &#8211; is well worth the investment.
-  </p>
-
-  <p>
-    You might know exactly what you want to hear, but your guests likely span
-    different generations and tastes. A skilled DJ blends genres seamlessly —
-    for example: mixing 80s classics with 2000s hits with today&#8217;s top 40 —
-    to keep people moving on the dance floor.
-  </p>
-
-  <p>
-    DJ Misha curates every set to match the energy of the room and the vibe of
-    the event, drawing from decades of music across every style.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Kind of Music Would You Like to Hear?</strong>
-  </h3>
-
-  <p>
-    Most DJs specialize in certain genres, so the style of music you want
-    affects who&#8217;s the right fit — and what they&#8217;ll charge.
-  </p>
-
-  <p>
-    If you have a clear vision for the sound of your event, that helps narrow
-    the search. If you don&#8217;t have strong preferences and just want your
-    guests to have a fun time — that works too.
-  </p>
-
-  <p>
-    DJ Misha draws from a massive, genre-spanning collection — from groovy deep
-    house to crowd-pleasing pop to classic disco — and has the expertise to
-    seamlessly transition between styles to keep the dance floor moving.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Type of Venue Will Your Event Be Held At?</strong>
-  </h3>
-
-  <p>
-    Venue size and type directly affect how much gear a DJ needs to bring —
-    which affects the price.
-  </p>
-
-  <p>
-    An intimate wedding, a large ballroom, an open-air rooftop, a backyard party
-    — each space has different acoustics, power requirements, and setup
-    considerations. Larger venues with more guests generally require bigger
-    speakers, more lighting, and a more involved production to create the right
-    atmosphere.
-  </p>
-
-  <p>
-    DJ Misha has performed at venues of every size and layout, from private
-    homes to convention centers to outdoor festivals, and has the capabilities
-    to provide the right sized setup for any event given space.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>Do You Need to Rent Sound Equipment?</strong>
-  </h3>
-
-  <p>
-    This is a pricing factor that catches a lot of people off guard. Some venues
-    have built-in sound systems — nightclubs, certain restaurants, hotel
-    ballrooms — while most private event spaces don&#8217;t.
-  </p>
-
-  <p>
-    If your venue doesn&#8217;t have existing audio, your DJ will need to
-    provide a full setup: speakers, a mixing station, microphones, and
-    potentially lighting. That adds to the cost, but it also means you get a
-    cohesive, professional-grade sound experience.
-  </p>
-
-  <p>
-    DJ Misha provides complete equipment packages with professional grade DJ
-    gear — JBL speakers, Technics turntables, Rane and Pioneer mixers, Shure
-    microphones — so you don&#8217;t have to source or coordinate gear
-    separately.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Additional Equipment or Services Would You Like?</strong>
-  </h3>
-
-  <p>
-    Beyond music, many DJs offer add-on services that enhance the experience —
-    and each one affects the final price.
-  </p>
-
-  <p>
-    Common add-ons include MC services (especially important for weddings, where
-    the DJ often serves as master of ceremonies, guiding announcements and
-    keeping the night on track), uplighting, fog machines, and photo booths. DJ
-    Misha also offers something most DJs can&#8217;t — a <a
-      href="/dj-saxophone/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_sax"
-      >live saxophone performance alongside the DJ set</a
-    >, a unique combination of live instrumentation and curated dance music that
-    transforms any event into a one-of-a-kind sonic experience your guests
-    won&#8217;t forget.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>Which of the Following Best Describes Your Role?</strong>
-  </h3>
-
-  <p>
-    Whether you&#8217;re a bride, an event planner, an office coordinator, or
-    the host of a milestone celebration — your role in the planning process
-    shapes how the conversation goes.
-  </p>
-
-  <p>
-    Sharing your role upfront helps DJ Misha tailor the estimate and
-    communication to your specific situation and vision for your event. A bride
-    planning the biggest day of her life has different needs and questions than
-    a corporate coordinator booking entertainment for a company holiday party.
-    Either way, DJ Misha and team will match the conversation to your goals and
-    expectations from the very first reply.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>What Level of DJ Service Are You Looking For?</strong>
-  </h3>
-
-  <p>
-    This is where the real pricing differences show up. DJ talent ranges from
-    entry-level to world-class — and always you get what you pay for.
-  </p>
-
-  <p>
-    A newer DJ with basic gear and limited experience will charge less, and that
-    might be fine for a casual get-together like a backyard BBQ. But for events
-    where the music, energy and vibes really matter — weddings, milestone
-    celebrations, corporate galas — an experienced DJ with a deep music
-    collection, professional equipment, and a track record of flawless
-    performances commands higher rates for a reason. They know how to read a
-    crowd, adapt on the fly, and provide a high quality, valued client focused
-    expereince.
-  </p>
-
-  <h3 class="wp-block-heading">
-    <strong>When Is Your Event, and How Long Will You Need the DJ?</strong>
-  </h3>
-
-  <p>
-    DJ rates fluctuate with demand. Peak seasons — summer weekends, the holiday
-    party stretch from November through New Year&#8217;s — are the busiest, and
-    rates often reflect that.
-  </p>
-
-  <p>
-    A typical DJ set at an event can run 3–5 hours in length, and pricing is at
-    least partially calculated on an hourly basis. If you have specific song
-    requests or a detailed playlist, sharing those early gives your DJ time to
-    prepare — and ensures seamless execution on the night of your event.
-  </p>
-
-  <p>
-    Once you&#8217;ve worked through all the factors above, you&#8217;ll have
-    everything you need to request an accurate estimate from any professional DJ
-    offering entertainment and music services in your area.
-  </p>
-
-  <hr class="wp-block-separator has-alpha-channel-opacity" />
-
-  <h2 class="wp-block-heading">
-    What Is the Average DJ Pricing for Events in San Diego?
-  </h2>
-
-  <p>
-    To give you a real-world benchmark — in San Diego, a <strong
-      >4 hour event, an average DJ price rate could range between $2000 to $5000
-      dollars</strong
-    >, based on bids placed through platforms like Thumbtack, where DJs compete
-    for your event and you can compare talent, specialties, and pricing side by
-    side.
-  </p>
-
-  <p>
-    That range reflects the diversity of experience levels, equipment quality,
-    and service packages available. DJ Misha&#8217;s packages in San Diego and
-    beyond typically include a professionally mixed DJ set, full sound system
-    and DJ booth equipment, event planning coordination, and direct
-    collaboration with you to perfect the playlist and nail every detail of your
-    celebration.
-  </p>
-
-  <h2 class="wp-block-heading">Destination Events and Out of Town Gigs</h2>
-
-  <p>
-    DJ Misha travels nationally and internationally — so he is the perfect DJ
-    near you &#8211; regardless of your location. For destination events, DJ
-    Misha handles all travel logistics including flights, ground transportation,
-    lodging, and meals. If needed, a full sound system can be sourced and set up
-    through a local vendor at your destination, so you can relax and enjoy the
-    event without worrying about equipment.
-  </p>
-
-  <hr class="wp-block-separator has-alpha-channel-opacity" />
-
-  <p
-    class="callout"
-    style="background: var(--color-bg-secondary); padding: 1.5em 2em; border-radius: var(--border-radius); border-left: 4px solid var(--color-accent); margin: 2em 0;"
+  <HeroSection
+    backgroundImage="/images/banner.webp"
+    alt="Turntables and mixer on a DJ booth lit in blue"
+    scrollTarget="#intro"
   >
-    <strong>Looking for current pricing and packages?</strong><br />
-    Visit our <a
-      href="/services/"
-      data-track-event="internal_link_click"
-      data-track-location="body"
-      data-track-label="to_services">services and pricing page</a
-    > to see DJ Misha's full range of services, starting rates, and package options
-    for weddings, corporate events, parties, and more.
-  </p>
+    <p slot="headline">Investment Guide</p>
+    <h1 slot="title">{headline}</h1>
+  </HeroSection>
 
-  <p>
-    In summary — the right DJ, the right equipment setup, and the estimate for
-    services all start with understanding your event. The more details you share
-    upfront — event type, guest count, venue, date, and any special requests —
-    the more accurate and tailored the estimate will be. <a
-      href="/contact/"
-      data-track-event="cta_click"
-      data-track-location="body"
-      data-track-label="blog_contact">Contact DJ Misha</a
-    > today for a same-day reply with availability and pricing tailored to your celebration.
-  </p>
-</PageLayout>
+  <CenteredTextBlock id="intro" align="left">
+    <p>
+      Comparing DJ quotes can be confusing because two quotes rarely include the
+      same scope. One might cover a basic speaker setup for a few hours, while
+      another delivers full-day music direction, live instrumentation,
+      concert-grade sound, architectural lighting, and a dedicated production
+      crew.
+    </p>
+    <p>
+      This guide breaks down San Diego wedding DJ prices and event investment
+      from $2,000 to $13,500+, what drives professional quotes, and how to match
+      your budget to the kind of night you want to host.
+    </p>
+  </CenteredTextBlock>
+
+  <FeatureGrid
+    id="packages"
+    heading="What Professional DJ and Production Packages Actually Cost"
+    layout="grid"
+    alt={true}
+  >
+    <FeatureCard
+      title="Private Parties & Milestone Events: From $2,000"
+      icon="champagne-toast"
+      iconSize="3em"
+    >
+      <p>
+        A focused 4-hour custom DJ set with clean, reliable sound and lighting
+        for birthdays, anniversaries, and private celebrations. See <a
+          href="/services/party-birthday-dj-in-san-diego/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_party">private party DJ</a
+        > options for details.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Weddings: From $2,500 to $13,500+"
+      icon="music-heart"
+      iconSize="3em"
+    >
+      <p>
+        Weddings vary widely depending on whether you need reception-only
+        coverage or a full-day production. On DJ Misha's <a
+          href="/services/wedding-dj-in-san-diego/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_wedding">San Diego wedding DJ</a
+        > page, packages scale across three tiers:
+      </p>
+      <ul>
+        <li>
+          Essentials (From $2,500): 4-hour reception DJ + MC, custom DJ set
+          built for you, Essential Sound, and Dance Floor Lighting, with
+          ceremony/cocktail sound, live saxophone, Club Sound, and Architectural
+          Uplighting available as add-ons.
+        </li>
+        <li>
+          Signature (From $7,500): Full-day coverage from ceremony to last
+          dance, DJ and live saxophone, Club Sound with subwoofers, Club
+          Lighting, Architectural Uplighting, a custom DJ facade, and a
+          two-person crew.
+        </li>
+        <li>
+          Luxury (From $13,500): Concert-scaled sound and lighting tailored to
+          the room, an on-site lighting technician running custom cues, an
+          illuminated facade, a venue production walkthrough, and a full
+          production crew.
+        </li>
+      </ul>
+    </FeatureCard>
+    <FeatureCard
+      title="DJ and Live Saxophone: Typically $3,500 to $5,000"
+      icon="saxophone"
+      iconSize="3em"
+    >
+      <p>
+        Pairing a custom DJ set with live saxophone adds live energy across
+        cocktail hour and peak dance floor moments. Standalone 4-hour bookings
+        typically range from $3,500 to $5,000, and live sax is built directly
+        into the Signature and Luxury wedding tiers. See <a
+          href="/dj-saxophone/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_sax">DJ and live saxophone</a
+        > for details.
+      </p>
+    </FeatureCard>
+    <FeatureCard
+      title="Corporate Events & Full Production: Custom Quoted"
+      icon="speech-note"
+      iconSize="3em"
+    >
+      <p>
+        Brand activations, galas, and conferences depend heavily on room
+        acoustics, AV requirements, staging, and schedule. Explore <a
+          href="/services/corporate-event-dj-in-san-diego/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_corporate">corporate event DJ</a
+        > and <a
+          href="/services/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_services">DJ and production services</a
+        > for custom production builds.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
+
+  <ImageTextSplit
+    id="pricing-factors-photo"
+    image="/images/corporate-event-dj/dj-misha-playing-dance-music.webp"
+    alt="DJ Misha mixing dance music for guests at an event"
+  >
+    <p>
+      A DJ quote reflects more than hours of music. Coverage, room size, live
+      players, and preparation all shape the production behind the night.
+    </p>
+  </ImageTextSplit>
+
+  <FeatureGrid
+    id="pricing-factors"
+    heading="The 4 Factors That Drive DJ Pricing"
+    layout="grid"
+    alt={true}
+  >
+    <FeatureCard title="Coverage Length and Multi-Space Logistics">
+      <p>
+        A single-room, 4-hour reception takes far less setup and coordination
+        than a full wedding day spanning ceremony audio, wireless microphones
+        for vows, cocktail hour music on a lawn, dinner announcements, and a
+        packed ballroom dance floor. Each additional space requires its own
+        sound system, cabling, and timing.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Guest Count, Venue Acoustics and Scalable Production">
+      <p>
+        A 40-guest private dinner and a 250-guest coastal ballroom or outdoor
+        estate are two completely different audio and lighting environments.
+        Larger rooms and open-air spaces require higher-output sound systems
+        with subwoofers, architectural uplighting to transform the space, and
+        concert-grade dance floor lighting so the room feels intentional from
+        every angle.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Live Musicians and Visual Presentation">
+      <p>
+        Adding live saxophone, a custom or illuminated DJ booth facade, or an
+        on-site lighting technician running live cues brings concert-level
+        energy to the night and adds both talent and technical crew to the
+        production.
+      </p>
+    </FeatureCard>
+    <FeatureCard title="Experience, Preparation and Execution">
+      <p>
+        With {YEARS_OF_EXPERIENCE} years behind the decks, DJ Misha builds every DJ
+        set around your music taste, coordinates timelines directly with your planner
+        and venue, arrives early for soundcheck, and reads the room live so every
+        transition lands on time.
+      </p>
+    </FeatureCard>
+  </FeatureGrid>
+
+  <FaqSection id="pricing-faqs" heading="Frequently Asked Questions">
+    {
+      faqItems.map((item) => (
+        <FaqItem question={item.question}>
+          <p>{item.answer}</p>
+        </FaqItem>
+      ))
+    }
+  </FaqSection>
+
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack<br /></h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
+
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>

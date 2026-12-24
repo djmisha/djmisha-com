@@ -13,7 +13,7 @@ export const SITE_NAME =
 
 const organization = {
   '@context': 'http://schema.org/',
-  '@id': SITE_URL,
+  '@id': '#Organization',
   '@type': 'Organization',
   name: SITE_NAME,
   url: SITE_URL,
@@ -71,6 +71,7 @@ const localBusiness = {
 
 const person = {
   '@context': 'http://schema.org',
+  '@id': '#Person',
   '@type': 'Person',
   jobTitle: 'DJ',
   name: 'DJ Misha',

@@ -7,6 +7,12 @@
 
 export const SITE_URL = 'https://djmisha.com';
 
+/** Year DJ Misha began professional DJ work. */
+export const CAREER_START_YEAR = 2001;
+
+/** Whole years since {@link CAREER_START_YEAR}; updates on each site build. */
+export const YEARS_OF_EXPERIENCE = new Date().getFullYear() - CAREER_START_YEAR;
+
 export const PHONE = {
   /** Schema/tel format */
   tel: '+1-619-786-2664',

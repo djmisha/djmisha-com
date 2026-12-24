@@ -51,7 +51,7 @@ export const blogPosts: BlogPost[] = [
     imageHeight: 200,
   },
   {
-    title: 'Prices, Rates and Average Cost for Hiring a DJ',
+    title: 'San Diego Wedding & Event DJ Pricing Guide',
     slug: 'prices-rates-and-average-cost-for-hiring-a-dj',
     image: '/images/10-i-4lhqfht-l-300x200.jpg',
     imageWidth: 300,

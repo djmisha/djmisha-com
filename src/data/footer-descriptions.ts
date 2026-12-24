@@ -65,5 +65,5 @@ export const footerDescriptions: Record<string, string> = {
     'Bring the energy of a live EDM set to your private event — house, dance, and electronic music tailored to your crowd.',
 
   '/blog/prices-rates-and-average-cost-for-hiring-a-dj/':
-    'What does a DJ cost? A breakdown of average rates, what affects pricing, and what to expect when hiring a San Diego DJ.',
+    'What does a San Diego wedding or event DJ cost? See how packages, sound, lighting, and live sax scale with DJ Misha.',
 };

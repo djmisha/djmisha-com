@@ -41,6 +41,14 @@ describe('legacy Apache redirects', () => {
         'https://djmisha.com/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/',
       ],
       ['/about-dj-misha/', 'https://djmisha.com/about/'],
+      [
+        '/archive/wedding-dj-in-san-diego/',
+        'https://djmisha.com/services/wedding-dj-in-san-diego/',
+      ],
+      [
+        '/archive/wedding-dj-in-san-diego',
+        'https://djmisha.com/services/wedding-dj-in-san-diego/',
+      ],
       ['/tag/san-diego-dj-services/', 'https://djmisha.com/services/'],
     ];
 
