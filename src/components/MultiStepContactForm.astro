@@ -418,7 +418,9 @@ const weddingMode = selectedEventType === 'wedding';
             <div id="mscf-wedding-step4" hidden={!weddingMode}>
               <div class="mscf-field-group mscf-group">
                 <span class="mscf-label">Wedding Package</span>
-                <div class="mscf-service-grid mscf-format-rows">
+                <div
+                  class="mscf-service-grid mscf-format-rows mscf-wedding-package-rows"
+                >
                   <label class="mscf-service-card mscf-service-card--selected">
                     <input
                       type="radio"
@@ -1769,10 +1771,66 @@ const weddingMode = selectedEventType === 'wedding';
     }
   }
 
+  .mscf-wedding-package-rows .mscf-service-info {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .mscf-wedding-package-rows .mscf-service-meta {
+    justify-content: flex-end;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .mscf-wedding-package-rows .mscf-service-price {
+    text-align: right;
+  }
+
+  @media (max-width: 440px) {
+    .mscf-wedding-package-rows .mscf-service-info {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .mscf-wedding-package-rows .mscf-service-meta {
+      justify-content: flex-end;
+    }
+  }
+
   .mscf-wedding-addon-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .mscf-wedding-addon-row .mscf-chip {
+    width: 100%;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .mscf-wedding-addon-row .mscf-chip span {
+    text-align: left;
+  }
+
+  #mscf-wedding-addons {
+    margin-bottom: 0.55rem;
+  }
+
+  #mscf-form:has(
+      .mscf-step[data-step='4']:not([hidden]) #mscf-wedding-addons:not([hidden])
+    )
+    .mscf-action-bar {
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 601px) {
+    .mscf-wedding-addon-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .mscf-uplight-wrap {

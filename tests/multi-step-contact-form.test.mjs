@@ -1167,6 +1167,23 @@ describe('multi-step contact form markup contract', () => {
       "import '../scripts/multi-step-contact-form.js';",
     );
   });
+
+  it('keeps wedding Step 4 add-ons and package prices aligned for mobile and desktop', () => {
+    expect(componentSource).toContain('mscf-wedding-package-rows');
+    expect(componentSource).toContain(
+      '.mscf-wedding-package-rows .mscf-service-meta',
+    );
+    expect(componentSource).toContain('justify-content: flex-end');
+    expect(componentSource).toContain('grid-template-columns: 1fr');
+    expect(componentSource).toContain(
+      'grid-template-columns: repeat(2, minmax(0, 1fr))',
+    );
+    expect(componentSource).toContain('gap: 0.3rem');
+    expect(componentSource).toContain('text-align: left');
+    expect(componentSource).toContain('#mscf-wedding-addons');
+    expect(componentSource).toContain('margin-bottom: 0.55rem');
+    expect(componentSource).toContain('margin-top: 1.25rem');
+  });
 });
 
 describe('adversarial form edge cases', () => {
