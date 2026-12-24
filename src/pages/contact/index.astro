@@ -2,6 +2,9 @@
 import FullWidthLayout from '../../layouts/FullWidthLayout.astro';
 import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../data/schema';
+import { YEARS_OF_EXPERIENCE } from '../../data/config';
+
+const contactAbout = `With ${YEARS_OF_EXPERIENCE} years behind the decks, DJ Misha brings custom DJ sets, live saxophone, and scalable sound and lighting to weddings, corporate events, and private parties across San Diego and destination venues worldwide. Ready to check your date? Click Get Started below to share a few quick details about your event \u2014 DJ Misha will follow up promptly with availability and tailored pricing.`;
 
 const jsonLd = buildJsonLd({
   '@context': 'http://schema.org/',
@@ -9,8 +12,7 @@ const jsonLd = buildJsonLd({
   url: 'https://djmisha.com/contact/',
   headline: 'Reserve Your Date',
   mainEntityOfPage: 'https://djmisha.com/contact/',
-  about:
-    'With 25 years behind the decks, DJ Misha brings custom DJ sets, live saxophone, and scalable sound and lighting to weddings, corporate events, and private parties across San Diego and destination venues worldwide. Ready to check your date? Click Get Started below to share a few quick details about your event \u2014 DJ Misha will follow up promptly with availability and tailored pricing.',
+  about: contactAbout,
 });
 const contactDesc =
   'Share a few details about your wedding, party or corporate event, and DJ Misha will reply with availability and pricing.';
@@ -41,8 +43,8 @@ const contactDesc =
   </div>
 
   <p>
-    With 25 years behind the decks, DJ Misha brings custom DJ sets, live
-    saxophone, and scalable sound and lighting to weddings, corporate events,
+    With {YEARS_OF_EXPERIENCE} years behind the decks, DJ Misha brings custom DJ sets,
+    live saxophone, and scalable sound and lighting to weddings, corporate events,
     and private parties across San Diego and destination venues worldwide.
   </p>
 
