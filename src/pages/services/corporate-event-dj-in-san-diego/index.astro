@@ -13,7 +13,7 @@ import FaqItem from '../../../components/FaqItem.astro';
 import CallToAction from '../../../components/CallToAction.astro';
 import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../../data/schema';
-import { SITE_URL } from '../../../data/config';
+import { SITE_URL, YEARS_OF_EXPERIENCE } from '../../../data/config';
 
 const title = 'San Diego Corporate Event DJ for Company Parties - DJ Misha';
 const description =
@@ -174,10 +174,10 @@ const navLinks = [
   <CenteredTextBlock id="intro" align="left">
     <h2>Corporate Entertainment That Fills the Dance Floor</h2>
     <p>
-      DJ Misha brings 25 years of dance-music experience to company parties,
-      conferences, galas, and brand events across San Diego — reading a mixed
-      room of executives, clients, and teammates so the energy builds naturally
-      from welcome drinks to the last track.
+      DJ Misha brings {YEARS_OF_EXPERIENCE} years of dance-music experience to company
+      parties, conferences, galas, and brand events across San Diego — reading a mixed
+      room of executives, clients, and teammates so the energy builds naturally from
+      welcome drinks to the last track.
     </p>
     <p>
       Brands like Tiffany &amp; Co., Salesforce, Intel, Banana Republic, KPMG,

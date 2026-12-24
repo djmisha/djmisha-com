@@ -1,0 +1,166 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { load } from 'cheerio';
+import { YEARS_OF_EXPERIENCE } from '../src/data/config.ts';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pagePath = path.join(
+  root,
+  'dist/blog/prices-rates-and-average-cost-for-hiring-a-dj/index.html',
+);
+const html = fs.readFileSync(pagePath, 'utf8');
+const $ = load(html);
+
+const title = 'San Diego Wedding & Event DJ Pricing Guide - DJ Misha';
+const description =
+  'What does a San Diego wedding or event DJ cost? See how packages, sound, lighting, and live sax scale from $2,000 to $13,500+ with DJ Misha.';
+const canonicalUrl =
+  'https://djmisha.com/blog/prices-rates-and-average-cost-for-hiring-a-dj/';
+const headline = 'San Diego Wedding & Event DJ Pricing Guide';
+const datePublished = '2026-05-04T00:00:00+00:00';
+
+function normalizeText(text) {
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+function schemas() {
+  return $('script[type="application/ld+json"]')
+    .map((_, el) => JSON.parse($(el).text()))
+    .get()
+    .flat();
+}
+
+const faqItems = [
+  {
+    question: 'How much does a professional wedding DJ cost?',
+    answer:
+      "DJ Misha's wedding DJ packages in San Diego start at $2,500 for a 4-hour reception (Essentials), $7,500 for full-day coverage with live saxophone, Club Sound, lighting, and a two-person crew (Signature), and $13,500+ for concert-scaled sound, lighting, on-site tech, and a full production crew (Luxury).",
+  },
+  {
+    question: 'Why do DJ quotes vary so much?',
+    answer:
+      'Quotes reflect the full scope behind the scenes: years of live mixing experience, hours of coverage, number of event spaces (ceremony, cocktail hour, reception), sound and lighting production scale, live musicians like saxophone, and whether a solo DJ or a full production crew is running the room.',
+  },
+  {
+    question:
+      'Can sound, lighting, and live saxophone be customized to my venue?',
+    answer:
+      'Yes. DJ Misha builds custom sound, lighting, and AV setups scaled to your guest count and venue layout, from clean reception setups to full Club and Concert production with Architectural Uplighting and live saxophone.',
+  },
+];
+
+describe('repositioned pricing guide', () => {
+  it('uses the approved title, 140-character description, canonical URL, and article Open Graph type', () => {
+    expect($('title').text()).toBe(title);
+    expect(title).toHaveLength(53);
+    expect($('meta[name="description"]').attr('content')).toBe(description);
+    expect(description).toHaveLength(140);
+    expect($('link[rel="canonical"]').attr('href')).toBe(canonicalUrl);
+    expect($('meta[property="og:title"]').attr('content')).toBe(title);
+    expect($('meta[property="og:description"]').attr('content')).toBe(
+      description,
+    );
+    expect($('meta[property="og:url"]').attr('content')).toBe(canonicalUrl);
+    expect($('meta[property="og:type"]').attr('content')).toBe('article');
+    expect($('meta[name="twitter:title"]').attr('content')).toBe(title);
+    expect($('h1')).toHaveLength(1);
+    expect($('h1').text()).toBe(headline);
+    expect($('.hero-headline p').text()).toBe('Investment Guide');
+    expect($('#footer')).toHaveLength(1);
+    expect($('#footer').hasClass('trust-footer')).toBe(false);
+  });
+
+  it('stacks the landing sections and keeps San Diego out of H2 and H3', () => {
+    expect($('#intro')).toHaveLength(1);
+    expect($('#packages')).toHaveLength(1);
+    expect($('#pricing-factors-photo')).toHaveLength(1);
+    expect($('#pricing-factors')).toHaveLength(1);
+    expect($('#pricing-faqs')).toHaveLength(1);
+    expect(normalizeText($('#intro').text())).toContain(
+      'This guide breaks down San Diego wedding DJ prices and event investment from $2,000 to $13,500+',
+    );
+    expect($('#packages .feature-card')).toHaveLength(4);
+    expect($('#pricing-factors .feature-card')).toHaveLength(4);
+    expect($('#pricing-factors').text()).toContain(
+      `With ${YEARS_OF_EXPERIENCE} years behind the decks`,
+    );
+
+    $('h2, h3').each((_, el) => {
+      expect(normalizeText($(el).text())).not.toMatch(/San Diego/);
+    });
+  });
+
+  it('publishes BlogPosting, BreadcrumbList, and a three-item FAQPage with real apostrophes', () => {
+    const all = schemas();
+    const posting = all.find((schema) => schema['@type'] === 'BlogPosting');
+    const breadcrumbs = all.find(
+      (schema) => schema['@type'] === 'BreadcrumbList',
+    );
+    const faq = all.find((schema) => schema['@type'] === 'FAQPage');
+
+    expect(posting).toMatchObject({
+      headline,
+      datePublished,
+      dateModified: '2026-12-24',
+      author: { '@id': '#Person' },
+      publisher: { '@id': '#Organization' },
+    });
+    expect(
+      breadcrumbs.itemListElement.map((item) => [
+        item.position,
+        item.name,
+        item.item,
+      ]),
+    ).toEqual([
+      [1, 'Home', 'https://djmisha.com/'],
+      [2, 'Blog', 'https://djmisha.com/blog/'],
+      [3, headline, canonicalUrl],
+    ]);
+
+    expect(faq.mainEntity).toHaveLength(3);
+    expect(faq.mainEntity.map((item) => item.name)).toEqual(
+      faqItems.map((item) => item.question),
+    );
+    expect(faq.mainEntity.map((item) => item.acceptedAnswer.text)).toEqual(
+      faqItems.map((item) => item.answer),
+    );
+    expect(JSON.stringify(faq)).not.toMatch(/&apos;/);
+    expect($('.faq-question-text').map((_, el) => normalizeText($(el).text())).get()).toEqual(
+      faqItems.map((item) => item.question),
+    );
+  });
+
+  it('keeps the required internal links followed and uses the standard form CTA', () => {
+    const requiredLinks = [
+      ['/services/party-birthday-dj-in-san-diego/', 'private party DJ'],
+      ['/services/wedding-dj-in-san-diego/', 'San Diego wedding DJ'],
+      ['/dj-saxophone/', 'DJ and live saxophone'],
+      ['/services/corporate-event-dj-in-san-diego/', 'corporate event DJ'],
+      ['/services/', 'DJ and production services'],
+    ];
+
+    requiredLinks.forEach(([href, label]) => {
+      const links = $(`main a[href="${href}"]`);
+      expect(links.length).toBeGreaterThan(0);
+      expect(normalizeText(links.first().text())).toBe(label);
+      links.each((_, el) => {
+        expect($(el).attr('rel') || '').not.toMatch(/nofollow/);
+      });
+    });
+
+    expect($('.call-to-action h2').text()).toBe(
+      'Exceptional events deserve the right soundtrack',
+    );
+    expect($('.call-to-action p').text()).toBe(
+      "Let's bring your musical vision to life",
+    );
+    expect($('.call-to-action [data-mscf-open]').text().trim()).toBe(
+      'Reserve Your Date',
+    );
+    expect($('#mscf-modal')).toHaveLength(1);
+    expect($('#mscf-trigger-btn')).toHaveLength(0);
+    expect($('main').text()).not.toMatch(/on the contact page/);
+  });
+});

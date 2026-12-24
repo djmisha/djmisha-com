@@ -1,7 +1,8 @@
 ---
 /**
  * FeatureGrid — vertically stacked container for FeatureCard items.
- * Vertical is the default; set `layout="horizontal"` for up to three columns.
+ * Vertical is the default; set `layout="horizontal"` for up to three columns
+ * or `layout="grid"` for a two-column card grid.
  * Optional eyebrow/heading via SectionHeading; `alt={true}` adds `.section--alt`.
  */
 import SectionHeading from './SectionHeading.astro';
@@ -11,7 +12,7 @@ export interface Props {
   heading?: string;
   alt?: boolean;
   id?: string;
-  layout?: 'vertical' | 'horizontal';
+  layout?: 'vertical' | 'horizontal' | 'grid';
 }
 
 const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
@@ -24,6 +25,7 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
     {
       'section--alt': alt,
       'feature-grid--horizontal': layout === 'horizontal',
+      'feature-grid--grid': layout === 'grid',
     },
   ]}
 >
@@ -81,6 +83,10 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .feature-grid--grid .feature-grid__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   @media (max-width: 980px) {
     .feature-grid--horizontal .feature-grid__items {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -88,7 +94,8 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
   }
 
   @media (max-width: 736px) {
-    .feature-grid--horizontal .feature-grid__items {
+    .feature-grid--horizontal .feature-grid__items,
+    .feature-grid--grid .feature-grid__items {
       grid-template-columns: 1fr;
     }
   }

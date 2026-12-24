@@ -20,6 +20,7 @@ import CallToAction from '../../../components/CallToAction.astro';
 import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
 import { buildJsonLd } from '../../../data/schema';
+import { YEARS_OF_EXPERIENCE } from '../../../data/config';
 
 const weddingHeroImages: [string, ...string[]] = [
   '/images/wedding-page/hero-1.webp',
@@ -268,10 +269,10 @@ const navLinks = [
       align="left"
     />
     <p>
-      With 25 years behind the decks and today's sound, DJ Misha is one of the
-      top-rated DJs in San Diego. From an intimate reception to a full
-      production room with scalable sound and lighting, he focuses on music that
-      resonates with you.
+      With {YEARS_OF_EXPERIENCE} years behind the decks and today's sound, DJ Misha
+      is one of the top-rated DJs in San Diego. From an intimate reception to a full
+      production room with scalable sound and lighting, he focuses on music that resonates
+      with you.
     </p>
   </ImageTextSplit>
 

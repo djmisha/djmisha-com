@@ -14,7 +14,7 @@ import CallToAction from '../../components/CallToAction.astro';
 import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 import { saxHero } from '../../data/sax-hero';
 import { buildJsonLd } from '../../data/schema';
-import { SITE_URL } from '../../data/config';
+import { SITE_URL, YEARS_OF_EXPERIENCE } from '../../data/config';
 
 const title = 'DJ and Saxophone in San Diego for Weddings and Events';
 const description =
@@ -168,10 +168,10 @@ const navLinks = [
   <CenteredTextBlock id="intro" align="left">
     <h2>A DJ and a Live Saxophonist on the Same Dance Floor</h2>
     <p>
-      For DJ and saxophone in San Diego, DJ Misha pairs 25 years of DJing with a
-      live saxophonist who plays on top of the mix. He plays a mix of modern
-      dance music, including house, EDM, pop dance, disco, and many genres in
-      between.
+      For DJ and saxophone in San Diego, DJ Misha pairs {YEARS_OF_EXPERIENCE} years
+      of DJing with a live saxophonist who plays on top of the mix. He plays a mix
+      of modern dance music, including house, EDM, pop dance, disco, and many genres
+      in between.
     </p>
     <p>
       The sax improvises over every build, hypes the crowd and adds an exciting

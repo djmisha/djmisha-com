@@ -18,7 +18,7 @@ const pages: SitemapEntry[] = [
   },
   {
     loc: `${site}/blog/prices-rates-and-average-cost-for-hiring-a-dj/`,
-    lastmod: '2026-05-04T00:00:00+00:00',
+    lastmod: '2026-12-24T00:00:00+00:00',
   },
   {
     loc: `${site}/about/`,

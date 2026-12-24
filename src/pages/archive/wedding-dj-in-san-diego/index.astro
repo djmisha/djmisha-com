@@ -2,6 +2,7 @@
 import PageLayout from '../../../layouts/PageLayout.astro';
 import Testimonial from '../../../components/Testimonial.astro';
 import { buildJsonLd } from '../../../data/schema';
+import { YEARS_OF_EXPERIENCE } from '../../../data/config';
 const desc =
   'Looking for the best DJ near you? Hire our top-rated wedding DJ in San Diego, and learn about our services, pricing, and one of a kind music experience.';
 const jsonLd = buildJsonLd(
@@ -133,9 +134,9 @@ const jsonLd = buildJsonLd(
   </div>
 
   <p>
-    With over 15 years of experience, DJ Misha is one of the top-rated DJs in
-    San Diego. He's committed to making your wedding special as he focuses on
-    music that resonates with you. Here's a glimpse inside why his services are
+    With {YEARS_OF_EXPERIENCE} years of experience, DJ Misha is one of the top-rated
+    DJs in San Diego. He's committed to making your wedding special as he focuses
+    on music that resonates with you. Here's a glimpse inside why his services are
     different from other wedding DJs.
   </p>
 
