@@ -157,7 +157,7 @@ describe('services index page', () => {
       'DJ + MC · From $2,500',
     );
     expect(normalizeText(formatCards.eq(1).find('.svc-card__bar').text())).toBe(
-      'Live Sax + DJ Fusion · From $4,500',
+      'Live Sax + DJ Fusion · From $4,000',
     );
     expect(normalizeText(formatCards.eq(2).find('.svc-card__bar').text())).toBe(
       'All-Vinyl Set · From $2,500',
@@ -193,7 +193,6 @@ describe('services index page', () => {
       'Haze and beam effects depend on venue approval and ceiling height.',
     );
     expect($('#panel-lighting').text()).not.toMatch(/\$/);
-    expect($('.svc-banner--uplight').text()).not.toMatch(/\$/);
     expect($('#events-we-play').text()).not.toMatch(/\$/);
     expect(
       normalizeText($('.svc-banner--uplight .svc-banner__copy').text()),
@@ -202,7 +201,7 @@ describe('services index page', () => {
     );
     expect(
       normalizeText($('.svc-banner--uplight .svc-banner__meta').text()),
-    ).toBe('Popular Add-On · Custom quote');
+    ).toBe('Popular Add-On · From $500');
   });
 
   it('links format, destination, and event titles without nofollow or Learn More', () => {
