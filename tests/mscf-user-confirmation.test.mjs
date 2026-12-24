@@ -95,7 +95,7 @@ describe('mscf user confirmation auto-reply', () => {
 
   it('replaces the greeting copy and keeps the original inquiry fields', () => {
     expect(source).toContain(
-      "Hey <?= $e((($first = preg_split('/\\s+/', trim((string) $data['name']), 2)[0]) !== '' ? $first : $data['name'])) ?>,",
+      "Hey <?= $e((($first = preg_split('/\\s+/', trim((string) ($data['name'] ?? '')), 2)[0]) !== '' ? $first : ($data['name'] ?? ''))) ?>,",
     );
     expect(source).toContain(
       "Thanks for getting in touch — I've got your details, and I'd love to provide the music for your event!",
@@ -155,21 +155,27 @@ describe('mscf user confirmation auto-reply', () => {
     }
 
     expect(source).toContain('<b>Below is a copy of your inquiry:</b>');
-    expect(source).toContain("<b>Name:</b> <?= $e($data['name']) ?>");
-    expect(source).toContain("<b>Email Address:</b> <?= $e($data['email']) ?>");
-    expect(source).toContain("<b>Phone Number:</b> <?= $e($data['phone']) ?>");
+    expect(source).toContain("<b>Name:</b> <?= $e($data['name'] ?? '') ?>");
+    expect(source).toContain(
+      "<b>Email Address:</b> <?= $e($data['email'] ?? '') ?>",
+    );
+    expect(source).toContain(
+      "<b>Phone Number:</b> <?= $e($data['phone'] ?? '') ?>",
+    );
     expect(source).toContain(
       "<b>Venue / Location:</b> <?= $e($data['venue']) ?>",
     );
     expect(source).toContain(
-      "<b>Event Date &amp; Time:</b> <?= $e($data['date_time']) ?>",
+      "<b>Event Date &amp; Time:</b> <?= $e($data['date_time'] ?? '') ?>",
     );
     expect(source).toContain(
-      "<b>Expected Attendance:</b> <?= $e($data['attendance']) ?>",
+      "<b>Expected Attendance:</b> <?= $e($data['attendance'] ?? '') ?>",
     );
     expect(source).toContain(
-      "<b>Select a service:</b> <?= $e($data['service']) ?>",
+      "<b>Select a service:</b> <?= $e($data['service'] ?? '') ?>",
     );
+    expect(source).toContain('mscfShowLegacyServiceLine($data)');
+    expect(source).toContain('mscfPerformanceFormatDisplay($data)');
     expect(source).toContain('<b>Vibes &amp; mood:</b> <?= $vibesDisplay ?>');
     expect(source).toContain(
       "<b>Message:</b><br>\n<?= nl2br($e($data['message']), false) ?>",
@@ -177,7 +183,7 @@ describe('mscf user confirmation auto-reply', () => {
 
     expect(source).toContain(preambleMarker);
     expect(sectionFrom(source, inquiryMarker)).toContain(
-      "<b>Select a service:</b> <?= $e($data['service']) ?>",
+      "<b>Select a service:</b> <?= $e($data['service'] ?? '') ?>",
     );
     expect(sectionFrom(source, inquiryMarker)).toContain(
       "<b>Event Type:</b> <?= $e($data['event_type_label']) ?>",
@@ -229,6 +235,32 @@ describe('mscf user confirmation auto-reply', () => {
         '<b>Select a service:</b> Wedding',
       );
       expect(sectionFrom(rendered, inquiryMarker)).not.toContain('Event Type:');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'omits Select a service from both HTML emails when Performance Format is present',
+    () => {
+      const data = {
+        ...sample,
+        attendance: '120',
+        service: 'Custom DJ Set — 4 hrs (From $2,500)',
+        event_type: 'wedding',
+        event_type_label: 'Wedding',
+        format: 'custom-dj',
+        format_label: 'Custom DJ Set — 4 hrs (From $2,500)',
+        sound_label: 'Club',
+        lighting_label: 'None',
+        uplighting_label: 'Yes',
+      };
+
+      for (const template of [ownerTemplatePath, templatePath]) {
+        const rendered = renderTemplate(template, data);
+        expect(rendered).toContain(
+          '<b>Performance Format:</b> Custom DJ Set — 4 hrs (From $2,500)',
+        );
+        expect(rendered).not.toContain('Select a service');
+      }
     },
   );
 });

@@ -7,6 +7,8 @@
  * the HTML template's copy without being a tag-stripped version of that HTML.
  */
 
+require_once __DIR__ . '/mscf-fields.php';
+
 /**
  * First name for the confirmation greeting.
  *
@@ -77,8 +79,9 @@ function mscfBuildConfirmationText(array $data): string
     if (!empty($data['event_type_label'])) {
         $lines[] = 'Event Type: ' . (string) $data['event_type_label'];
     }
-    if (!empty($data['format_label'])) {
-        $lines[] = 'Performance Format: ' . (string) $data['format_label'];
+    $performanceFormat = mscfPerformanceFormatDisplay($data);
+    if ($performanceFormat !== '') {
+        $lines[] = 'Performance Format: ' . $performanceFormat;
     }
     if (!empty($data['sound_label'])) {
         $lines[] = 'Sound: ' . (string) $data['sound_label'];
@@ -89,7 +92,9 @@ function mscfBuildConfirmationText(array $data): string
     if (!empty($data['uplighting_label'])) {
         $lines[] = 'Architectural Uplighting: ' . (string) $data['uplighting_label'];
     }
-    $lines[] = 'Select a service: ' . $service;
+    if (mscfShowLegacyServiceLine($data)) {
+        $lines[] = 'Select a service: ' . $service;
+    }
     $lines[] = 'Vibes & mood: ' . $vibesDisplay;
     if ($message !== '') {
         $lines[] = 'Message: ' . $message;
