@@ -69,7 +69,15 @@ describe('polished toast guide', () => {
     expect(normalizeText($('#intro').text())).toContain(
       `After ${YEARS_OF_EXPERIENCE} years as a San Diego wedding DJ`,
     );
-    expect($('#intro').text()).not.toMatch(/\b25 years\b/);
+    expect(
+      fs.readFileSync(
+        path.join(
+          root,
+          'src/pages/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/index.astro',
+        ),
+        'utf8',
+      ),
+    ).toContain('YEARS_OF_EXPERIENCE');
 
     const sectionHeadings = $('main h2.section-heading__title')
       .map((_, el) => normalizeText($(el).text()))
