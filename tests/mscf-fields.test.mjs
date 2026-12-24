@@ -103,8 +103,10 @@ echo json_encode([
       expect(parsed.fresh.uplighting_label).toBe('Yes');
       expect(parsed.freshHasNew).toBe(true);
       expect(parsed.unsafe.event_type).toBe('wedding');
-      expect(parsed.unsafe.format_label).toBe('DJ & Saxophone');
-      expect(parsed.unsafe.uplighting_label).toBe('No');
+      expect(parsed.unsafe.format_label).toBe('');
+      expect(parsed.unsafe.sound_label).toBe('');
+      expect(parsed.unsafe.lighting_label).toBe('');
+      expect(parsed.unsafe.uplighting_label).toBe('');
     },
   );
 
@@ -379,7 +381,7 @@ $base = [
 ];
 
 $freshFields = mscfCollectOptionalLeadFields([
-    'event_type' => 'wedding',
+    'event_type' => 'corporate',
     'format' => 'custom-dj',
     'format_rate' => 'From $2,500',
     'sound' => 'club',
@@ -433,8 +435,8 @@ echo json_encode([
       expect(parsed.withMessage.confirm).toContain(
         'Performance Format:</b> Custom DJ Set — 4 hrs (From $2,500)',
       );
-      expect(parsed.withMessage.owner).toContain('Event Type:</b> Wedding');
-      expect(parsed.withMessage.confirm).toContain('Event Type:</b> Wedding');
+      expect(parsed.withMessage.owner).toContain('Event Type:</b> Corporate');
+      expect(parsed.withMessage.confirm).toContain('Event Type:</b> Corporate');
       expect(parsed.withMessage.owner).toContain('Sound:</b> Club');
       expect(parsed.withMessage.confirm).toContain('Sound:</b> Club');
       expect(parsed.withMessage.owner).toContain('Lighting:</b> None');
@@ -469,6 +471,246 @@ echo json_encode([
       expect(parsed.legacy.confirm).not.toContain('Performance Format:');
       expect(parsed.legacy.verizon).not.toContain('Performance Format:');
       expect(parsed.legacy.text).not.toContain('Performance Format:');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'renders wedding package leads without modular fields or Select a service',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+function render_bundle($data) {
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+    $owner = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-user-confirmation.php'))};
+    $confirm = ob_get_clean();
+    ob_start();
+    include ${JSON.stringify(path.join(root, 'php/templates/mscf-verizon-notification.php'))};
+    $verizon = ob_get_clean();
+    return [
+        'owner' => $owner,
+        'confirm' => $confirm,
+        'verizon' => $verizon,
+        'text' => mscfBuildConfirmationText($data),
+    ];
+}
+
+$base = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'venue' => 'The Pearl',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '120',
+    'service' => 'Essentials — From $2,500',
+    'vibes' => ['Epic'],
+];
+
+function wedding_case($base, $package, $addons, $message) {
+    $post = [
+        'event_type' => 'wedding',
+        'wedding_package' => $package,
+        'wedding_addons' => $addons,
+        'format' => 'custom-dj',
+        'sound' => 'club',
+        'lighting' => 'dance-floor',
+        'uplighting' => 'yes',
+    ];
+    $data = array_merge($base, mscfCollectOptionalLeadFields($post), [
+        'service' => ucfirst($package) . ' — From $2,500',
+    ]);
+    if ($message !== null) {
+        $data['message'] = $message;
+    }
+    return render_bundle($data);
+}
+
+echo json_encode([
+    'essentialsAddons' => wedding_case($base, 'essentials', ['ceremony-sound', 'live-saxophone'], 'First dance please.'),
+    'essentialsPlain' => wedding_case($base, 'essentials', [], ''),
+    'signature' => wedding_case($base, 'signature', ['uplighting'], null),
+    'luxury' => wedding_case($base, 'luxury', [], 'Need a late night set.'),
+    'corporate' => render_bundle(array_merge($base, mscfCollectOptionalLeadFields([
+        'event_type' => 'corporate',
+        'format' => 'custom-dj',
+        'format_rate' => 'From $2,500',
+        'sound' => 'club',
+        'lighting' => 'none',
+        'uplighting' => 'no',
+    ]))),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+
+      const assertWedding = (bundle, packageLabel, addonsLabel) => {
+        for (const key of ['owner', 'confirm', 'verizon', 'text']) {
+          expect(bundle[key]).toContain(
+            key === 'owner' || key === 'confirm'
+              ? `Wedding Package:</b> ${packageLabel}`
+              : `Wedding Package: ${packageLabel}`,
+          );
+          expect(bundle[key]).not.toContain('Select a service');
+          expect(bundle[key]).not.toContain('Performance Format');
+          expect(bundle[key]).not.toMatch(/(^|\n|>)Sound:/);
+          expect(bundle[key]).not.toMatch(/(^|\n|>)Lighting:/);
+          expect(bundle[key]).not.toContain('Architectural Uplighting:');
+        }
+        if (addonsLabel) {
+          expect(bundle.owner).toContain(
+            `Essentials add-ons:</b> ${addonsLabel}`,
+          );
+          expect(bundle.confirm).toContain(
+            `Essentials add-ons:</b> ${addonsLabel}`,
+          );
+        } else {
+          expect(bundle.owner).not.toContain('Essentials add-ons');
+          expect(bundle.text).not.toContain('Essentials add-ons');
+        }
+      };
+
+      assertWedding(
+        parsed.essentialsAddons,
+        'Essentials (From $2,500)',
+        'Ceremony &amp; cocktail sound, Live Saxophone',
+      );
+      expect(parsed.essentialsAddons.text).toContain(
+        'Essentials add-ons: Ceremony & cocktail sound, Live Saxophone',
+      );
+      expect(parsed.essentialsAddons.owner).toContain('First dance please.');
+      assertWedding(parsed.essentialsPlain, 'Essentials (From $2,500)', '');
+      expect(parsed.essentialsPlain.owner).not.toContain('<b>Message:</b>');
+      assertWedding(parsed.signature, 'Signature (From $7,500)', '');
+      assertWedding(parsed.luxury, 'Luxury (From $13,500)', '');
+      expect(parsed.luxury.text).toContain('Need a late night set.');
+
+      expect(parsed.corporate.owner).toContain('Performance Format:');
+      expect(parsed.corporate.owner).toContain('Sound:</b> Club');
+      expect(parsed.corporate.owner).not.toContain('Wedding Package');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'renders canonical wedding package prices even when the label is spoofed',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+echo mscfWeddingPackageDisplay([
+    'event_type' => 'wedding',
+    'wedding_package' => 'signature',
+    'wedding_package_label' => 'Luxury (From $1)',
+]), "\\n";
+echo mscfWeddingPackageDisplay([
+    'event_type' => 'wedding',
+    'wedding_package_label' => 'Essentials',
+]), "\\n";
+`);
+      expect(output.trim().split('\n')).toEqual([
+        'Signature (From $7,500)',
+        'Essentials (From $2,500)',
+      ]);
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'rejects empty wedding packages and strips crafted modular wedding fields',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+require ${JSON.stringify(path.join(root, 'php/mscf-mail.php'))};
+
+$empty = mscfCollectOptionalLeadFields([
+    'event_type' => 'Wedding',
+    'format' => 'custom-dj',
+    'sound' => 'club',
+    'lighting' => 'none',
+    'uplighting' => 'yes',
+]);
+$invalid = mscfCollectOptionalLeadFields([
+    'event_type' => 'wedding',
+    'wedding_package' => 'gold',
+    'format' => 'dj-sax',
+    'sound' => 'concert',
+]);
+$signatureCrafted = mscfCollectOptionalLeadFields([
+    'event_type' => 'wedding',
+    'wedding_package' => 'signature',
+    'wedding_addons' => ['live-saxophone', 'uplighting'],
+    'format' => 'custom-dj',
+    'sound' => 'club',
+    'lighting' => 'dance-floor',
+    'uplighting' => 'yes',
+]);
+$validNoService = mscfWeddingPackageValidationError($signatureCrafted);
+
+$base = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '(619) 555-0100',
+    'date_time' => 'June 15, 2027 at 5:00 PM',
+    'attendance' => '120',
+    'service' => 'Signature',
+    'vibes' => ['Epic'],
+    'event_type' => 'wedding',
+    'event_type_label' => 'Wedding',
+    'format' => 'custom-dj',
+    'format_label' => 'Custom DJ Set — 4 hrs (From $2,500)',
+    'sound_label' => 'Club',
+    'lighting_label' => 'Dance Floor',
+    'uplighting_label' => 'Yes',
+];
+ob_start();
+$data = $base;
+include ${JSON.stringify(path.join(root, 'php/templates/mscf-owner-notification.php'))};
+$owner = ob_get_clean();
+
+echo json_encode([
+    'emptyError' => mscfWeddingPackageValidationError($empty),
+    'invalidError' => mscfWeddingPackageValidationError($invalid),
+    'validError' => $validNoService,
+    'signatureAddons' => $signatureCrafted['wedding_addons'],
+    'signatureFormat' => $signatureCrafted['format'],
+    'signatureSound' => $signatureCrafted['sound_label'],
+    'owner' => $owner,
+    'text' => mscfBuildConfirmationText($base),
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+`);
+      const parsed = JSON.parse(output);
+      expect(parsed.emptyError).toBe('Please select a wedding package');
+      expect(parsed.invalidError).toBe('Please select a wedding package');
+      expect(parsed.validError).toBe('');
+      expect(parsed.signatureAddons).toEqual([]);
+      expect(parsed.signatureFormat).toBe('');
+      expect(parsed.signatureSound).toBe('');
+      expect(parsed.owner).not.toContain('Performance Format');
+      expect(parsed.owner).not.toContain('Sound:');
+      expect(parsed.owner).not.toContain('Lighting:');
+      expect(parsed.owner).not.toContain('Architectural Uplighting:');
+      expect(parsed.owner).not.toContain('Select a service');
+      expect(parsed.text).not.toContain('Performance Format');
+      expect(parsed.text).not.toContain('Sound:');
+      expect(parsed.text).not.toContain('Select a service');
     },
   );
 });

@@ -12,6 +12,9 @@ import {
   resolvePreselection,
   showsVenueSound,
   soundDefaultForGuests,
+  normalizeWeddingTier,
+  weddingTierPreset,
+  weddingPackageDefaultForGuests,
 } from '../src/scripts/mscf-form-rules.js';
 
 describe('mscf form rules', () => {
@@ -93,20 +96,15 @@ describe('mscf form rules', () => {
         lighting: 'none',
         uplighting: false,
       }),
-    ).toBe('Wedding · 120 guests · Custom DJ Set · Club Sound · Lighting: None');
+    ).toBe('Wedding · 120 guests');
 
     expect(
       buildStep5RecapText({
         eventType: 'wedding',
         attendance: '120',
-        format: 'dj-sax',
-        sound: 'club',
-        lighting: 'dance-floor',
-        uplighting: true,
+        weddingPackage: 'signature',
       }),
-    ).toBe(
-      'Wedding · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
-    );
+    ).toBe('Wedding · 120 guests · Signature');
 
     expect(
       buildStep5RecapText({
@@ -139,8 +137,64 @@ describe('mscf form rules', () => {
       sound: 'club',
       lighting: 'none',
     });
-    expect(tokens[tokens.length - 1]).toBe('Lighting: None');
+    expect(tokens).toEqual(['Wedding', '120 guests']);
     expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
+  });
+
+  it('defaults wedding packages from guest count and recaps Essentials add-ons', () => {
+    expect(weddingPackageDefaultForGuests(149)).toBe('essentials');
+    expect(weddingPackageDefaultForGuests(150)).toBe('signature');
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '120',
+        weddingPackage: 'essentials',
+        weddingAddons: ['ceremony-sound', 'live-saxophone'],
+      }),
+    ).toBe(
+      'Wedding · 120 guests · Essentials · Ceremony & cocktail sound · Live Saxophone',
+    );
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '160',
+        weddingPackage: 'luxury',
+      }),
+    ).toBe('Wedding · 160 guests · Luxury');
+    expect(
+      buildStep5RecapText({
+        eventType: 'wedding',
+        attendance: '160',
+        weddingPackage: 'signature',
+        weddingAddons: ['live-saxophone'],
+      }),
+    ).toBe('Wedding · 160 guests · Signature');
+  });
+
+  it('maps wedding package tiers onto Step 4 presets', () => {
+    expect(normalizeWeddingTier('Signature')).toBe('signature');
+    expect(normalizeWeddingTier('nope')).toBe('');
+    expect(weddingTierPreset('essentials')).toEqual({
+      eventType: 'wedding',
+      format: 'custom-dj',
+      sound: 'essential',
+      lighting: 'dance-floor',
+      uplighting: false,
+    });
+    expect(weddingTierPreset('signature')).toEqual({
+      eventType: 'wedding',
+      format: 'dj-sax',
+      sound: 'club',
+      lighting: 'club',
+      uplighting: true,
+    });
+    expect(weddingTierPreset('luxury')).toEqual({
+      eventType: 'wedding',
+      format: 'dj-sax',
+      sound: 'concert',
+      lighting: 'concert',
+      uplighting: true,
+    });
   });
 
   it('parses /contact/ query params and prefers them over page props', () => {

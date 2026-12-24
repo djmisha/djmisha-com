@@ -55,6 +55,18 @@ const formMarkup = `
           <span id="mscf-error-vibes"></span>
         </div>
         <div class="mscf-step" data-step="4" hidden>
+          <div id="mscf-wedding-step4" hidden>
+            <label class="mscf-service-card"><input type="radio" name="mscf-wedding-package" value="essentials" checked>Essentials</label>
+            <label class="mscf-service-card"><input type="radio" name="mscf-wedding-package" value="signature">Signature</label>
+            <label class="mscf-service-card"><input type="radio" name="mscf-wedding-package" value="luxury">Luxury</label>
+            <div id="mscf-wedding-addons">
+              <label class="mscf-pill mscf-chip"><input type="checkbox" name="mscf-wedding-addon" value="ceremony-sound"><span>Ceremony & cocktail sound</span></label>
+              <label class="mscf-pill mscf-chip"><input type="checkbox" name="mscf-wedding-addon" value="live-saxophone"><span>Live Saxophone</span></label>
+              <label class="mscf-pill mscf-chip"><input type="checkbox" name="mscf-wedding-addon" value="club-sound"><span>Club Sound with subs</span></label>
+              <label class="mscf-pill mscf-chip"><input type="checkbox" name="mscf-wedding-addon" value="uplighting"><span>Architectural Uplighting</span></label>
+            </div>
+          </div>
+          <div id="mscf-modular-step4">
           <label class="mscf-service-card"><input type="radio" name="mscf-format" value="custom-dj" checked><span class="mscf-service-price" id="mscf-price-custom-dj">From $2,500</span></label>
           <label class="mscf-service-card"><input type="radio" name="mscf-format" value="dj-sax"><span class="mscf-service-price">$4,000 – $5,000</span></label>
           <label class="mscf-service-card"><input type="radio" name="mscf-format" value="vinyl"><span class="mscf-service-price">From $2,500</span></label>
@@ -69,6 +81,7 @@ const formMarkup = `
           <label class="mscf-pill"><input type="radio" name="mscf-lighting" value="club"><span>Club</span></label>
           <label class="mscf-pill"><input type="radio" name="mscf-lighting" value="concert"><span>Concert</span></label>
           <label class="mscf-pill mscf-chip"><input type="checkbox" name="mscf-uplighting" value="yes"><span>Add Architectural Uplighting</span></label>
+          </div>
           <span id="mscf-error-service"></span>
         </div>
         <div class="mscf-step" data-step="5" hidden>
@@ -645,6 +658,139 @@ describe('step 4 dynamic defaults and manual overrides', () => {
   });
 });
 
+describe('wedding mode step 4', () => {
+  it('shows Essentials add-ons and hides them for Signature and Luxury', async () => {
+    await setup();
+    advanceTo(4);
+    selectRadio('event_type', 'wedding');
+    expect(
+      dom.window.document.getElementById('mscf-wedding-step4').hidden,
+    ).toBe(false);
+    expect(
+      dom.window.document.getElementById('mscf-modular-step4').hidden,
+    ).toBe(true);
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+    expect(
+      dom.window.document.getElementById('mscf-wedding-addons').hidden,
+    ).toBe(false);
+
+    const sax = dom.window.document.querySelector(
+      'input[name="mscf-wedding-addon"][value="live-saxophone"]',
+    );
+    sax.checked = true;
+    dispatch(sax, 'change');
+
+    selectRadio('mscf-wedding-package', 'signature');
+    expect(
+      dom.window.document.getElementById('mscf-wedding-addons').hidden,
+    ).toBe(true);
+    expect(sax.checked).toBe(false);
+
+    sax.checked = true;
+    dispatch(sax, 'change');
+    selectRadio('mscf-wedding-package', 'luxury');
+    expect(
+      dom.window.document.getElementById('mscf-wedding-addons').hidden,
+    ).toBe(true);
+    expect(
+      dom.window.document.querySelector(
+        'input[name="mscf-wedding-addon"][value="live-saxophone"]',
+      ).checked,
+    ).toBe(false);
+  });
+
+  it('defaults Essentials under 150 guests and Signature at 150 until a manual pick', async () => {
+    await setup();
+    advanceTo(2);
+    selectRadio('event_type', 'wedding');
+    const slider = dom.window.document.getElementById('mscf-input-attendance');
+
+    slider.value = '149';
+    dispatch(slider, 'input');
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+
+    slider.value = '150';
+    dispatch(slider, 'input');
+    expect(checkedValue('mscf-wedding-package')).toBe('signature');
+
+    selectRadio('mscf-wedding-package', 'luxury');
+    slider.value = '80';
+    dispatch(slider, 'input');
+    expect(checkedValue('mscf-wedding-package')).toBe('luxury');
+  });
+
+  it('validates the Wedding package and omits modular fields and cleared add-ons from the payload', async () => {
+    await setup();
+    fillStep1();
+    advanceTo(4);
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+    expect(dom.window.document.getElementById('mscf-next-btn').disabled).toBe(
+      false,
+    );
+
+    const addon = dom.window.document.querySelector(
+      'input[name="mscf-wedding-addon"][value="live-saxophone"]',
+    );
+    addon.checked = true;
+    dispatch(addon, 'change');
+    selectRadio('mscf-wedding-package', 'signature');
+    expect(addon.checked).toBe(false);
+    dom.window.document.getElementById('mscf-next-btn').click();
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).toBe('Wedding · 100 guests · Signature');
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).not.toMatch(/From \$/);
+
+    const fetchMock = vi.fn().mockResolvedValue({
+      status: 422,
+      text: () =>
+        Promise.resolve(
+          JSON.stringify({ success: false, message: 'Try again' }),
+        ),
+    });
+    dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
+    const submit = dom.window.document.getElementById('mscf-submit-btn');
+    submit.disabled = false;
+    submit.click();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+    const body = fetchMock.mock.calls[0][1].body;
+    expect(body).toContain('wedding_package=signature');
+    expect(body).not.toContain('wedding_addons');
+    expect(body).not.toContain('format=');
+    expect(body).not.toContain('sound=');
+    expect(body).not.toContain('lighting=');
+    expect(body).not.toContain('uplighting=');
+  });
+
+  it('restores modular Step 4 after leaving Wedding and clears wedding add-ons', async () => {
+    await setup();
+    advanceTo(4);
+    selectRadio('event_type', 'wedding');
+    const addon = dom.window.document.querySelector(
+      'input[name="mscf-wedding-addon"][value="club-sound"]',
+    );
+    addon.checked = true;
+    dispatch(addon, 'change');
+
+    selectRadio('event_type', 'corporate');
+    expect(
+      dom.window.document.getElementById('mscf-wedding-step4').hidden,
+    ).toBe(true);
+    expect(
+      dom.window.document.getElementById('mscf-modular-step4').hidden,
+    ).toBe(false);
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+    expect(checkedValue('mscf-lighting')).toBe('none');
+
+    selectRadio('event_type', 'wedding');
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+    expect(addon.checked).toBe(false);
+  });
+});
+
 describe('page-aware preselection', () => {
   it('applies eventType and format props and still lets the visitor edit them', async () => {
     await setup({ eventType: 'private', format: 'vinyl' });
@@ -719,10 +865,8 @@ describe('step 5 selection recap', () => {
     await setup();
     fillStep1();
     advanceTo(5);
-    expect(recapText()).toBe(
-      'Wedding · 100 guests · Custom DJ Set · Club Sound · Lighting: None',
-    );
-    expect(recapSegments().at(-1)).toBe('Lighting: None');
+    expect(recapText()).toBe('Wedding · 100 guests · Essentials');
+    expect(recapSegments().at(-1)).toBe('Essentials');
     expect(recapSegments().some((seg) => seg.endsWith(' · '))).toBe(true);
     expect(recapText().endsWith(' · ')).toBe(false);
 
@@ -738,6 +882,7 @@ describe('step 5 selection recap', () => {
     mood.checked = true;
     dispatch(mood, 'change');
     dom.window.document.getElementById('mscf-next-btn').click();
+    selectRadio('event_type', 'private');
     selectRadio('mscf-format', 'dj-sax');
     selectRadio('mscf-lighting', 'dance-floor');
     const uplight = dom.window.document.querySelector(
@@ -747,7 +892,7 @@ describe('step 5 selection recap', () => {
     dispatch(uplight, 'change');
     dom.window.document.getElementById('mscf-next-btn').click();
     expect(recapText()).toBe(
-      'Wedding · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
+      'Private · 120 guests · DJ & Saxophone · Club Sound · Lighting: Dance Floor · Uplighting',
     );
     expect(recapSegments().at(-1)).toBe('Uplighting');
 
@@ -767,7 +912,7 @@ describe('step 5 selection recap', () => {
     fillStep1();
     advanceTo(2);
     sliderSet(250);
-    fillStep2();
+    fillStep2({ eventType: 'private' });
     goToStep5FromStep2();
     expect(recapText()).toContain('250+ guests');
   });
@@ -810,10 +955,13 @@ describe('multi-step contact form submission branches', () => {
     expect(fetchMock.mock.calls[0][1].method).toBe('POST');
     expect(fetchMock.mock.calls[0][1].body).toContain('name=Alex+Example');
     expect(fetchMock.mock.calls[0][1].body).toContain('event_type=wedding');
-    expect(fetchMock.mock.calls[0][1].body).toContain('format=custom-dj');
-    expect(fetchMock.mock.calls[0][1].body).toContain('sound=club');
-    expect(fetchMock.mock.calls[0][1].body).toContain('lighting=none');
-    expect(fetchMock.mock.calls[0][1].body).toContain('uplighting=no');
+    expect(fetchMock.mock.calls[0][1].body).toContain(
+      'wedding_package=essentials',
+    );
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('format=');
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('sound=');
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('lighting=');
+    expect(fetchMock.mock.calls[0][1].body).not.toContain('uplighting=');
     await vi.waitFor(() =>
       expect(
         dom.window.document.getElementById('mscf-error-banner').textContent,
@@ -824,7 +972,14 @@ describe('multi-step contact form submission branches', () => {
   it('includes Architectural Uplighting in the submission payload', async () => {
     await setup();
     fillStep1();
-    advanceTo(4);
+    advanceTo(2);
+    selectRadio('event_type', 'private');
+    fillStep2({ eventType: 'private' });
+    dom.window.document.getElementById('mscf-next-btn').click();
+    const mood = dom.window.document.querySelector('input[name="vibes[]"]');
+    mood.checked = true;
+    dispatch(mood, 'change');
+    dom.window.document.getElementById('mscf-next-btn').click();
     const uplight = dom.window.document.querySelector(
       'input[name="mscf-uplighting"]',
     );
@@ -1015,6 +1170,23 @@ describe('multi-step contact form markup contract', () => {
       "import '../scripts/multi-step-contact-form.js';",
     );
   });
+
+  it('keeps wedding Step 4 add-ons and package prices aligned for mobile and desktop', () => {
+    expect(componentSource).toContain('mscf-wedding-package-rows');
+    expect(componentSource).toContain(
+      '.mscf-wedding-package-rows .mscf-service-meta',
+    );
+    expect(componentSource).toContain('justify-content: flex-end');
+    expect(componentSource).toContain('grid-template-columns: 1fr');
+    expect(componentSource).toContain(
+      'grid-template-columns: repeat(2, minmax(0, 1fr))',
+    );
+    expect(componentSource).toContain('gap: 0.3rem');
+    expect(componentSource).toContain('text-align: left');
+    expect(componentSource).toContain('#mscf-wedding-addons');
+    expect(componentSource).toContain('margin-bottom: 0.55rem');
+    expect(componentSource).toContain('margin-top: 1.25rem');
+  });
 });
 
 describe('adversarial form edge cases', () => {
@@ -1044,16 +1216,17 @@ describe('adversarial form edge cases', () => {
     advanceTo(5);
     expect(
       dom.window.document.getElementById('mscf-recap-text').textContent,
-    ).toContain('Custom DJ Set');
+    ).toContain('Essentials');
 
     dom.window.document.getElementById('mscf-recap-edit').click();
+    selectRadio('event_type', 'private');
     selectRadio('mscf-format', 'vinyl');
     selectRadio('mscf-lighting', 'concert');
     dom.window.document.getElementById('mscf-next-btn').click();
     expect(
       dom.window.document.getElementById('mscf-recap-text').textContent,
     ).toBe(
-      'Wedding · 100 guests · Vinyl Only · Club Sound · Lighting: Concert',
+      'Private · 100 guests · Vinyl Only · Club Sound · Lighting: Concert',
     );
 
     dom.window.document.getElementById('mscf-back-btn').click();

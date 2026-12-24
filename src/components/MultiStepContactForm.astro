@@ -26,6 +26,7 @@ const customDjPrice =
   selectedEventType === 'private' ? 'From $2,000' : 'From $2,500';
 const lightingDefault = 'none';
 const soundRowClass = venueSoundVisible ? 'mscf-sound-n4' : 'mscf-sound-n3';
+const weddingMode = selectedEventType === 'wedding';
 ---
 
 <meta name="recaptcha-site-key" content={recaptchaSiteKey} />
@@ -414,188 +415,311 @@ const soundRowClass = venueSoundVisible ? 'mscf-sound-n4' : 'mscf-sound-n3';
           <fieldset class="mscf-services-fieldset">
             <legend class="mscf-sr-only">Service options</legend>
 
-            <div class="mscf-field-group mscf-group">
-              <span class="mscf-label">Performance Format</span>
-              <div class="mscf-service-grid mscf-format-rows">
-                <label
-                  class:list={[
-                    'mscf-service-card',
-                    {
-                      'mscf-service-card--selected':
-                        selectedFormat === 'custom-dj',
-                    },
-                  ]}
+            <div id="mscf-wedding-step4" hidden={!weddingMode}>
+              <div class="mscf-field-group mscf-group">
+                <span class="mscf-label">Wedding Package</span>
+                <div
+                  class="mscf-service-grid mscf-format-rows mscf-wedding-package-rows"
                 >
-                  <input
-                    type="radio"
-                    name="mscf-format"
-                    value="custom-dj"
-                    checked={selectedFormat === 'custom-dj'}
-                  />
-                  <div class="mscf-service-card-body">
-                    <div class="mscf-service-info">
-                      <div class="mscf-service-name">Custom DJ Set</div>
-                      <div class="mscf-service-meta">
-                        <span class="mscf-service-duration">4 hrs</span>
-                        <span
-                          class="mscf-service-price"
-                          id="mscf-price-custom-dj">{customDjPrice}</span
-                        >
+                  <label class="mscf-service-card mscf-service-card--selected">
+                    <input
+                      type="radio"
+                      name="mscf-wedding-package"
+                      value="essentials"
+                      checked
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">Essentials</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-price">From $2,500</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="mscf-service-check" aria-hidden="true">✓</div>
-                </label>
-
-                <label
-                  class:list={[
-                    'mscf-service-card',
-                    {
-                      'mscf-service-card--selected':
-                        selectedFormat === 'dj-sax',
-                    },
-                  ]}
-                >
-                  <input
-                    type="radio"
-                    name="mscf-format"
-                    value="dj-sax"
-                    checked={selectedFormat === 'dj-sax'}
-                  />
-                  <div class="mscf-service-card-body">
-                    <div class="mscf-service-info">
-                      <div class="mscf-service-name">DJ &amp; Saxophone</div>
-                      <div class="mscf-service-meta">
-                        <span class="mscf-service-duration">4 hrs</span>
-                        <span class="mscf-service-price">$4,000 – $5,000</span>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+                  <label class="mscf-service-card">
+                    <input
+                      type="radio"
+                      name="mscf-wedding-package"
+                      value="signature"
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">Signature</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-duration">Most popular</span
+                          >
+                          <span class="mscf-service-price">From $7,500</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="mscf-service-check" aria-hidden="true">✓</div>
-                </label>
-
-                <label
-                  class:list={[
-                    'mscf-service-card',
-                    {
-                      'mscf-service-card--selected': selectedFormat === 'vinyl',
-                    },
-                  ]}
-                >
-                  <input
-                    type="radio"
-                    name="mscf-format"
-                    value="vinyl"
-                    checked={selectedFormat === 'vinyl'}
-                  />
-                  <div class="mscf-service-card-body">
-                    <div class="mscf-service-info">
-                      <div class="mscf-service-name">Vinyl Only</div>
-                      <div class="mscf-service-meta">
-                        <span class="mscf-service-duration">4 hrs</span>
-                        <span class="mscf-service-price">From $2,500</span>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+                  <label class="mscf-service-card">
+                    <input
+                      type="radio"
+                      name="mscf-wedding-package"
+                      value="luxury"
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">Luxury</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-price">From $13,500</span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <div class="mscf-service-check" aria-hidden="true">✓</div>
-                </label>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+                </div>
+              </div>
+              <div id="mscf-wedding-addons" class="mscf-field-group mscf-group">
+                <span class="mscf-label">Optional Add-Ons</span>
+                <div class="mscf-pill-row mscf-wedding-addon-row">
+                  <label class="mscf-pill mscf-chip">
+                    <input
+                      type="checkbox"
+                      name="mscf-wedding-addon"
+                      value="ceremony-sound"
+                    />
+                    <span
+                      ><i class="mscf-chip-check" aria-hidden="true">✓</i
+                      >Ceremony &amp; cocktail sound</span
+                    >
+                  </label>
+                  <label class="mscf-pill mscf-chip">
+                    <input
+                      type="checkbox"
+                      name="mscf-wedding-addon"
+                      value="live-saxophone"
+                    />
+                    <span
+                      ><i class="mscf-chip-check" aria-hidden="true">✓</i>Live
+                      Saxophone</span
+                    >
+                  </label>
+                  <label class="mscf-pill mscf-chip">
+                    <input
+                      type="checkbox"
+                      name="mscf-wedding-addon"
+                      value="club-sound"
+                    />
+                    <span
+                      ><i class="mscf-chip-check" aria-hidden="true">✓</i>Club
+                      Sound with subs</span
+                    >
+                  </label>
+                  <label class="mscf-pill mscf-chip">
+                    <input
+                      type="checkbox"
+                      name="mscf-wedding-addon"
+                      value="uplighting"
+                    />
+                    <span
+                      ><i class="mscf-chip-check" aria-hidden="true">✓</i
+                      >Architectural Uplighting</span
+                    >
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div class="mscf-field-group mscf-group">
-              <span class="mscf-label">Sound</span>
-              <div
-                id="mscf-sound-row"
-                class:list={['mscf-pill-row', 'mscf-sound-row', soundRowClass]}
-                role="radiogroup"
-                aria-label="Sound"
-              >
-                <label class="mscf-pill">
-                  <input type="radio" name="mscf-sound" value="essential" />
-                  <span>
-                    <b class="mscf-opt-title">Essential</b>
-                    <small class="mscf-opt-sub">Included</small>
-                  </span>
-                </label>
-                <label class="mscf-pill is-selected">
-                  <input type="radio" name="mscf-sound" value="club" checked />
-                  <span>
-                    <b class="mscf-opt-title">Club</b>
-                    <small class="mscf-opt-sub">From $1,500</small>
-                  </span>
-                </label>
-                <label class="mscf-pill">
-                  <input type="radio" name="mscf-sound" value="concert" />
-                  <span>
-                    <b class="mscf-opt-title">Concert</b>
-                    <small class="mscf-opt-sub">Custom quote</small>
-                  </span>
-                </label>
-                <label
-                  class="mscf-pill mscf-sound-venue"
-                  id="mscf-sound-venue"
-                  hidden={!venueSoundVisible}
-                >
-                  <input type="radio" name="mscf-sound" value="venue" />
-                  <span>
-                    <b class="mscf-opt-title">Venue provides sound</b>
-                  </span>
-                </label>
-              </div>
-            </div>
-
-            <div class="mscf-field-group mscf-group">
-              <span class="mscf-label">Lighting</span>
-              <div
-                class="mscf-pill-row mscf-light-row"
-                role="radiogroup"
-                aria-label="Lighting"
-              >
-                <label
-                  class:list={[
-                    'mscf-pill',
-                    { 'is-selected': lightingDefault === 'none' },
-                  ]}
-                >
-                  <input
-                    type="radio"
-                    name="mscf-lighting"
-                    value="none"
-                    checked={lightingDefault === 'none'}
-                  />
-                  <span><b class="mscf-opt-title">None</b></span>
-                </label>
-                <label
-                  class:list={[
-                    'mscf-pill',
-                    { 'is-selected': lightingDefault === 'dance-floor' },
-                  ]}
-                >
-                  <input
-                    type="radio"
-                    name="mscf-lighting"
-                    value="dance-floor"
-                    checked={lightingDefault === 'dance-floor'}
-                  />
-                  <span><b class="mscf-opt-title">Dance Floor</b></span>
-                </label>
-                <label class="mscf-pill">
-                  <input type="radio" name="mscf-lighting" value="club" />
-                  <span><b class="mscf-opt-title">Club</b></span>
-                </label>
-                <label class="mscf-pill">
-                  <input type="radio" name="mscf-lighting" value="concert" />
-                  <span><b class="mscf-opt-title">Concert</b></span>
-                </label>
-              </div>
-              <div class="mscf-uplight-wrap">
-                <label class="mscf-pill mscf-chip">
-                  <input type="checkbox" name="mscf-uplighting" value="yes" />
-                  <span
-                    ><i class="mscf-chip-check" aria-hidden="true">✓</i>Add
-                    Architectural Uplighting</span
+            <div id="mscf-modular-step4" hidden={weddingMode}>
+              <div class="mscf-field-group mscf-group">
+                <span class="mscf-label">Performance Format</span>
+                <div class="mscf-service-grid mscf-format-rows">
+                  <label
+                    class:list={[
+                      'mscf-service-card',
+                      {
+                        'mscf-service-card--selected':
+                          selectedFormat === 'custom-dj',
+                      },
+                    ]}
                   >
-                </label>
+                    <input
+                      type="radio"
+                      name="mscf-format"
+                      value="custom-dj"
+                      checked={selectedFormat === 'custom-dj'}
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">Custom DJ Set</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-duration">4 hrs</span>
+                          <span
+                            class="mscf-service-price"
+                            id="mscf-price-custom-dj">{customDjPrice}</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+
+                  <label
+                    class:list={[
+                      'mscf-service-card',
+                      {
+                        'mscf-service-card--selected':
+                          selectedFormat === 'dj-sax',
+                      },
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name="mscf-format"
+                      value="dj-sax"
+                      checked={selectedFormat === 'dj-sax'}
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">DJ &amp; Saxophone</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-duration">4 hrs</span>
+                          <span class="mscf-service-price">$4,000 – $5,000</span
+                          >
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+
+                  <label
+                    class:list={[
+                      'mscf-service-card',
+                      {
+                        'mscf-service-card--selected':
+                          selectedFormat === 'vinyl',
+                      },
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name="mscf-format"
+                      value="vinyl"
+                      checked={selectedFormat === 'vinyl'}
+                    />
+                    <div class="mscf-service-card-body">
+                      <div class="mscf-service-info">
+                        <div class="mscf-service-name">Vinyl Only</div>
+                        <div class="mscf-service-meta">
+                          <span class="mscf-service-duration">4 hrs</span>
+                          <span class="mscf-service-price">From $2,500</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mscf-service-check" aria-hidden="true">✓</div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="mscf-field-group mscf-group">
+                <span class="mscf-label">Sound</span>
+                <div
+                  id="mscf-sound-row"
+                  class:list={[
+                    'mscf-pill-row',
+                    'mscf-sound-row',
+                    soundRowClass,
+                  ]}
+                  role="radiogroup"
+                  aria-label="Sound"
+                >
+                  <label class="mscf-pill">
+                    <input type="radio" name="mscf-sound" value="essential" />
+                    <span>
+                      <b class="mscf-opt-title">Essential</b>
+                      <small class="mscf-opt-sub">Included</small>
+                    </span>
+                  </label>
+                  <label class="mscf-pill is-selected">
+                    <input
+                      type="radio"
+                      name="mscf-sound"
+                      value="club"
+                      checked
+                    />
+                    <span>
+                      <b class="mscf-opt-title">Club</b>
+                      <small class="mscf-opt-sub">From $1,500</small>
+                    </span>
+                  </label>
+                  <label class="mscf-pill">
+                    <input type="radio" name="mscf-sound" value="concert" />
+                    <span>
+                      <b class="mscf-opt-title">Concert</b>
+                      <small class="mscf-opt-sub">Custom quote</small>
+                    </span>
+                  </label>
+                  <label
+                    class="mscf-pill mscf-sound-venue"
+                    id="mscf-sound-venue"
+                    hidden={!venueSoundVisible}
+                  >
+                    <input type="radio" name="mscf-sound" value="venue" />
+                    <span>
+                      <b class="mscf-opt-title">Venue provides sound</b>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="mscf-field-group mscf-group">
+                <span class="mscf-label">Lighting</span>
+                <div
+                  class="mscf-pill-row mscf-light-row"
+                  role="radiogroup"
+                  aria-label="Lighting"
+                >
+                  <label
+                    class:list={[
+                      'mscf-pill',
+                      { 'is-selected': lightingDefault === 'none' },
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name="mscf-lighting"
+                      value="none"
+                      checked={lightingDefault === 'none'}
+                    />
+                    <span><b class="mscf-opt-title">None</b></span>
+                  </label>
+                  <label
+                    class:list={[
+                      'mscf-pill',
+                      { 'is-selected': lightingDefault === 'dance-floor' },
+                    ]}
+                  >
+                    <input
+                      type="radio"
+                      name="mscf-lighting"
+                      value="dance-floor"
+                      checked={lightingDefault === 'dance-floor'}
+                    />
+                    <span><b class="mscf-opt-title">Dance Floor</b></span>
+                  </label>
+                  <label class="mscf-pill">
+                    <input type="radio" name="mscf-lighting" value="club" />
+                    <span><b class="mscf-opt-title">Club</b></span>
+                  </label>
+                  <label class="mscf-pill">
+                    <input type="radio" name="mscf-lighting" value="concert" />
+                    <span><b class="mscf-opt-title">Concert</b></span>
+                  </label>
+                </div>
+                <div class="mscf-uplight-wrap">
+                  <label class="mscf-pill mscf-chip">
+                    <input type="checkbox" name="mscf-uplighting" value="yes" />
+                    <span
+                      ><i class="mscf-chip-check" aria-hidden="true">✓</i>Add
+                      Architectural Uplighting</span
+                    >
+                  </label>
+                </div>
               </div>
             </div>
             <span id="mscf-error-service" class="mscf-error-msg" role="alert"
@@ -1644,6 +1768,68 @@ const soundRowClass = venueSoundVisible ? 'mscf-sound-n4' : 'mscf-sound-n3';
       min-height: 43px;
       padding-top: 0.4rem;
       padding-bottom: 0.4rem;
+    }
+  }
+
+  .mscf-wedding-package-rows .mscf-service-info {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .mscf-wedding-package-rows .mscf-service-meta {
+    justify-content: flex-end;
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .mscf-wedding-package-rows .mscf-service-price {
+    text-align: right;
+  }
+
+  @media (max-width: 440px) {
+    .mscf-wedding-package-rows .mscf-service-info {
+      flex-direction: row;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .mscf-wedding-package-rows .mscf-service-meta {
+      justify-content: flex-end;
+    }
+  }
+
+  .mscf-wedding-addon-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .mscf-wedding-addon-row .mscf-chip {
+    width: 100%;
+    margin: 0;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .mscf-wedding-addon-row .mscf-chip span {
+    text-align: left;
+  }
+
+  #mscf-wedding-addons {
+    margin-bottom: 0.55rem;
+  }
+
+  #mscf-form:has(
+      .mscf-step[data-step='4']:not([hidden]) #mscf-wedding-addons:not([hidden])
+    )
+    .mscf-action-bar {
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 601px) {
+    .mscf-wedding-addon-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

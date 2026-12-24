@@ -97,7 +97,9 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     );
     expect($('h1').text()).toBe('Wedding DJ in San Diego');
     expect(
-      $('main h2.section-heading__title, main .call-to-action h2')
+      $(
+        'main h2.section-heading__title, main h2.svc-section-heading__title, main .call-to-action h2',
+      )
         .map((_, el) => normalizeText($(el).text()))
         .get(),
     ).toEqual([
@@ -106,9 +108,9 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       'How the Music Is Chosen for Your Wedding',
       'The Timeline of Your Wedding Day Music',
       'Our Wedding DJ Service Package',
-      'San Diego Wedding DJ Cost',
+      'Tailored to your celebration',
       'San Diego Wedding DJ FAQs',
-      'Hire San Diego Wedding DJ',
+      'Exceptional events deserve the right soundtrack',
     ]);
     expect(
       [
@@ -123,18 +125,21 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     ).toBe(true);
   });
 
-  it('follows the body About and Contact links and leaves the flyout nofollow', () => {
+  it('follows the body About link and leaves the flyout nofollow', () => {
     const about = $('#intro a[href="/about/"]');
-    const contact = $('.call-to-action a[href="/contact/"]');
     const flyout = $('.lets-chat a.show-form[href="/contact/"]');
 
     expect(about).toHaveLength(1);
     expect(normalizeText(about.text())).toBe('DJ Misha');
     expect(about.attr('rel') || '').not.toMatch(/nofollow/);
 
-    expect(contact).toHaveLength(1);
-    expect(normalizeText(contact.text())).toBe('Contact DJ Misha');
-    expect(contact.attr('rel') || '').not.toMatch(/nofollow/);
+    expect($('.call-to-action a[href="/contact/"]')).toHaveLength(0);
+    expect($('.call-to-action h2').text()).toBe(
+      'Exceptional events deserve the right soundtrack',
+    );
+    expect($('.call-to-action p').text()).toBe(
+      "Let's bring your musical vision to life",
+    );
 
     expect(flyout).toHaveLength(1);
     expect(flyout.attr('rel')).toMatch(/nofollow/);

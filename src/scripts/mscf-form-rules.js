@@ -114,7 +114,25 @@ export function buildStep5RecapTokens({
   sound,
   lighting,
   uplighting,
+  weddingPackage,
+  weddingAddons,
 } = {}) {
+  if (normalizeEventType(eventType) === 'wedding') {
+    const tokens = [
+      eventTypeLabel(eventType),
+      recapGuestLabel(attendance),
+      weddingPackageLabel(weddingPackage),
+    ].filter(Boolean);
+
+    if (normalizeWeddingTier(weddingPackage) === 'essentials') {
+      normalizeWeddingAddons(weddingAddons).forEach(function (addon) {
+        const label = weddingAddonLabel(addon);
+        if (label) tokens.push(label);
+      });
+    }
+    return tokens;
+  }
+
   const tokens = [
     eventTypeLabel(eventType),
     recapGuestLabel(attendance),
@@ -174,4 +192,100 @@ export function resolvePreselection({
     eventType: query.eventType || normalizeEventType(propEventType),
     format: query.format || normalizeFormat(propFormat),
   };
+}
+
+export const WEDDING_TIERS = ['essentials', 'signature', 'luxury'];
+
+export const WEDDING_TIER_PRESETS = {
+  essentials: {
+    eventType: 'wedding',
+    format: 'custom-dj',
+    sound: 'essential',
+    lighting: 'dance-floor',
+    uplighting: false,
+  },
+  signature: {
+    eventType: 'wedding',
+    format: 'dj-sax',
+    sound: 'club',
+    lighting: 'club',
+    uplighting: true,
+  },
+  luxury: {
+    eventType: 'wedding',
+    format: 'dj-sax',
+    sound: 'concert',
+    lighting: 'concert',
+    uplighting: true,
+  },
+};
+
+export function normalizeWeddingTier(value) {
+  const raw = String(value || '')
+    .trim()
+    .toLowerCase();
+  return WEDDING_TIERS.indexOf(raw) !== -1 ? raw : '';
+}
+
+export function weddingTierPreset(value) {
+  const tier = normalizeWeddingTier(value);
+  return tier ? WEDDING_TIER_PRESETS[tier] : null;
+}
+
+export const WEDDING_PACKAGE_LABELS = {
+  essentials: 'Essentials',
+  signature: 'Signature',
+  luxury: 'Luxury',
+};
+
+export const WEDDING_PACKAGE_PRICES = {
+  essentials: 'From $2,500',
+  signature: 'From $7,500',
+  luxury: 'From $13,500',
+};
+
+export const WEDDING_ADDONS = [
+  'ceremony-sound',
+  'live-saxophone',
+  'club-sound',
+  'uplighting',
+];
+
+export const WEDDING_ADDON_LABELS = {
+  'ceremony-sound': 'Ceremony & cocktail sound',
+  'live-saxophone': 'Live Saxophone',
+  'club-sound': 'Club Sound with subs',
+  uplighting: 'Architectural Uplighting',
+};
+
+export function weddingPackageLabel(value) {
+  return WEDDING_PACKAGE_LABELS[normalizeWeddingTier(value)] || '';
+}
+
+export function weddingPackagePrice(value) {
+  return WEDDING_PACKAGE_PRICES[normalizeWeddingTier(value)] || '';
+}
+
+export function weddingAddonLabel(value) {
+  return WEDDING_ADDON_LABELS[String(value || '').trim()] || '';
+}
+
+export function normalizeWeddingAddons(values) {
+  const list = Array.isArray(values) ? values : [];
+  return WEDDING_ADDONS.filter((addon) => list.indexOf(addon) !== -1);
+}
+
+export function weddingPackageDefaultForGuests(guests) {
+  const count = parseInt(guests, 10);
+  if (!Number.isFinite(count) || count < 150) return 'essentials';
+  return 'signature';
+}
+
+export function composeWeddingServiceSummary(tier) {
+  const normalized = normalizeWeddingTier(tier) || 'essentials';
+  return (
+    WEDDING_PACKAGE_LABELS[normalized] +
+    ' — ' +
+    WEDDING_PACKAGE_PRICES[normalized]
+  );
 }

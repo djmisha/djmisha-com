@@ -28,6 +28,10 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 
 $performanceFormat = mscfPerformanceFormatDisplay($data);
 $showLegacyService = mscfShowLegacyServiceLine($data);
+$weddingPackage = mscfWeddingPackageDisplay($data);
+$weddingAddons = mscfWeddingAddonsDisplay($data);
+$isWeddingPackage = mscfIsWeddingPackageLead($data);
+$isWeddingEvent = mscfIsWeddingEvent($data);
 $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_replace(' ', '%20', trim((string) ($data['name'] ?? '')));
 ?>
 <!DOCTYPE html>
@@ -53,16 +57,22 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_repla
 <?php if (!empty($data['event_type_label'])): ?>
 <b>Event Type:</b> <?= $e($data['event_type_label']) ?><br>
 <?php endif; ?>
-<?php if ($performanceFormat !== ''): ?>
+<?php if ($isWeddingPackage && $weddingPackage !== ''): ?>
+<b>Wedding Package:</b> <?= $e($weddingPackage) ?><br>
+<?php endif; ?>
+<?php if ($isWeddingPackage && $weddingAddons !== ''): ?>
+<b>Essentials add-ons:</b> <?= $e($weddingAddons) ?><br>
+<?php endif; ?>
+<?php if (!$isWeddingEvent && $performanceFormat !== ''): ?>
 <b>Performance Format:</b> <?= $e($performanceFormat) ?><br>
 <?php endif; ?>
-<?php if (!empty($data['sound_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['sound_label'])): ?>
 <b>Sound:</b> <?= $e($data['sound_label']) ?><br>
 <?php endif; ?>
-<?php if (!empty($data['lighting_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['lighting_label'])): ?>
 <b>Lighting:</b> <?= $e($data['lighting_label']) ?><br>
 <?php endif; ?>
-<?php if (!empty($data['uplighting_label'])): ?>
+<?php if (!$isWeddingEvent && !empty($data['uplighting_label'])): ?>
 <b>Architectural Uplighting:</b> <?= $e($data['uplighting_label']) ?><br>
 <?php endif; ?>
 <?php if ($showLegacyService): ?>

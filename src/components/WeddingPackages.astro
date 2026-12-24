@@ -1,0 +1,1042 @@
+---
+/**
+ * WeddingPackages — 3-tier wedding pricing cards with progressive comparison.
+ */
+import ServicesSectionHeading from './ServicesSectionHeading.astro';
+
+export interface Props {
+  id?: string;
+}
+
+const { id = 'cost-of-our-dj-services' } = Astro.props;
+
+const tiers = [
+  {
+    id: 'essentials',
+    name: 'Essentials',
+    subtitle: 'The reception, done right',
+    price: '$2,500',
+    popular: false,
+    cta: 'Reserve your date',
+    primary: false,
+    bullets: [
+      '4-hour reception DJ + MC',
+      'Custom DJ set built for you',
+      'Essential Sound + Dance Floor Lighting',
+      'Full planning + timeline review',
+      'Ceremony & cocktail sound add\u2011ons',
+    ],
+  },
+  {
+    id: 'signature',
+    name: 'Signature',
+    subtitle: 'Your whole day, with live sax',
+    price: '$7,500',
+    popular: true,
+    cta: 'Reserve your date',
+    primary: true,
+    bullets: [
+      'Full day: ceremony to last dance',
+      'DJ & Saxophone',
+      'Club Sound with subs',
+      'Club Lighting, Uplighting & Custom facade',
+      'Two-person crew, all-inclusive',
+    ],
+  },
+  {
+    id: 'luxury',
+    name: 'Luxury',
+    subtitle: 'A concert-level show',
+    price: '$13,500',
+    popular: false,
+    cta: 'Design your night',
+    primary: false,
+    bullets: [
+      'Everything in Signature',
+      'Concert Sound scaled to room',
+      'Concert Lighting + on-site tech',
+      'Custom lighting cues + Illuminated facade',
+      'Venue walkthrough + full crew',
+    ],
+  },
+] as const;
+
+type Cell =
+  | { kind: 'text'; value: string }
+  | { kind: 'check' }
+  | { kind: 'addon' }
+  | { kind: 'dash' };
+
+const comparisonRows: {
+  group?: string;
+  label: string;
+  essentials: Cell;
+  signature: Cell;
+  luxury: Cell;
+}[] = [
+  {
+    group: 'Music & Coverage',
+    label: 'Coverage',
+    essentials: { kind: 'text', value: '4-hr reception' },
+    signature: { kind: 'text', value: 'Full day' },
+    luxury: { kind: 'text', value: 'Full day' },
+  },
+  {
+    label: 'DJ + MC',
+    essentials: { kind: 'check' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'Custom DJ set built for you',
+    essentials: { kind: 'check' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'Planning + timeline & vendor coordination',
+    essentials: { kind: 'check' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'Ceremony & cocktail sound',
+    essentials: { kind: 'addon' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'Live Saxophone',
+    essentials: { kind: 'addon' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    group: 'Sound & Setup',
+    label: 'Sound system',
+    essentials: { kind: 'text', value: 'Essential Sound' },
+    signature: { kind: 'text', value: 'Club Sound with subs' },
+    luxury: { kind: 'text', value: 'Concert Sound scaled to room' },
+  },
+  {
+    label: 'DJ booth',
+    essentials: { kind: 'text', value: 'Clean setup' },
+    signature: { kind: 'text', value: 'Custom facade' },
+    luxury: { kind: 'text', value: 'Illuminated facade' },
+  },
+  {
+    group: 'Lighting & Crew',
+    label: 'Lighting',
+    essentials: { kind: 'text', value: 'Dance Floor' },
+    signature: { kind: 'text', value: 'Club' },
+    luxury: { kind: 'text', value: 'Concert' },
+  },
+  {
+    label: 'Architectural Uplighting',
+    essentials: { kind: 'addon' },
+    signature: { kind: 'check' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'On-site lighting tech + custom cues',
+    essentials: { kind: 'dash' },
+    signature: { kind: 'dash' },
+    luxury: { kind: 'check' },
+  },
+  {
+    label: 'Production crew',
+    essentials: { kind: 'text', value: 'Solo DJ' },
+    signature: { kind: 'text', value: 'Two-person crew' },
+    luxury: { kind: 'text', value: 'Full production crew' },
+  },
+  {
+    label: 'Venue production walkthrough',
+    essentials: { kind: 'dash' },
+    signature: { kind: 'dash' },
+    luxury: { kind: 'check' },
+  },
+];
+
+const compareId = 'wedding-packages-compare';
+---
+
+<section id={id} class="wedding-packages" data-wedding-packages>
+  <div class="wedding-packages__inner">
+    <ServicesSectionHeading
+      eyebrow="Wedding Packages"
+      title="Tailored to your celebration"
+    />
+
+    <div class="wedding-packages__cards">
+      {
+        tiers.map((tier) => (
+          <article
+            class:list={[
+              'wedding-packages__card',
+              { 'wedding-packages__card--sig': tier.popular },
+            ]}
+          >
+            {tier.popular && (
+              <span class="wedding-packages__badge">Most popular</span>
+            )}
+            <h3 class="wedding-packages__name">{tier.name}</h3>
+            <p class="wedding-packages__sub">{tier.subtitle}</p>
+            <p class="wedding-packages__price">
+              <span class="wedding-packages__from">From</span>
+              <span class="wedding-packages__amt">{tier.price}</span>
+            </p>
+            <hr class="wedding-packages__rule" />
+            <ul class="wedding-packages__list">
+              {tier.bullets.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+            <div class="wedding-packages__cta">
+              <button
+                type="button"
+                class:list={['button', 'fit', { primary: tier.primary }]}
+                data-mscf-open
+                data-mscf-tier={tier.id}
+                data-track-event="cta_click"
+                data-track-location="wedding_packages"
+                data-track-label={`${tier.id}_card`}
+                data-track-target="form_modal"
+              >
+                {tier.cta}
+              </button>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="wedding-packages__disclose">
+      <button
+        type="button"
+        class="wedding-packages__disclose-btn"
+        data-wedding-disclose
+        aria-expanded="false"
+        aria-controls={compareId}
+      >
+        <span data-wedding-disclose-label>Compare all features</span>{' '}
+        <span class="wedding-packages__arrow" data-wedding-disclose-arrow
+          >↓</span
+        >
+      </button>
+    </div>
+
+    <div
+      id={compareId}
+      class="wedding-packages__compare"
+      data-wedding-compare
+      hidden
+    >
+      <table class="wedding-packages__table">
+        <colgroup>
+          <col class="wedding-packages__col-label" />
+          <col class="wedding-packages__col-tier" />
+          <col class="wedding-packages__col-tier" />
+          <col class="wedding-packages__col-tier" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="wedding-packages__lbl" scope="col">
+              <span class="wedding-packages__sr">Feature</span>
+            </th>
+            {
+              tiers.map((tier) => (
+                <th
+                  scope="col"
+                  class:list={[
+                    `wedding-packages__${tier.id === 'essentials' ? 'ess' : tier.id === 'signature' ? 'sig' : 'lux'}`,
+                  ]}
+                >
+                  <span class="wedding-packages__tier-name">{tier.name}</span>
+                  <span class="wedding-packages__tier-sub">
+                    {tier.subtitle}
+                  </span>
+                  {tier.popular && (
+                    <span class="wedding-packages__tier-pop">Most popular</span>
+                  )}
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            comparisonRows.map((row) => (
+              <>
+                {row.group && (
+                  <tr class="wedding-packages__group">
+                    <th scope="row">{row.group}</th>
+                    <td />
+                    <td class="wedding-packages__sig" />
+                    <td />
+                  </tr>
+                )}
+                <tr>
+                  <th class="wedding-packages__lbl" scope="row">
+                    {row.label}
+                  </th>
+                  {(['essentials', 'signature', 'luxury'] as const).map(
+                    (tierId) => (
+                      <td
+                        class:list={[
+                          {
+                            'wedding-packages__sig': tierId === 'signature',
+                          },
+                        ]}
+                      >
+                        {row[tierId].kind === 'text' && row[tierId].value}
+                        {row[tierId].kind === 'check' && (
+                          <>
+                            <span
+                              class="wedding-packages__chk"
+                              aria-hidden="true"
+                            />
+                            <span class="wedding-packages__sr">Included</span>
+                          </>
+                        )}
+                        {row[tierId].kind === 'addon' && (
+                          <span class="wedding-packages__addon">Add-on</span>
+                        )}
+                        {row[tierId].kind === 'dash' && (
+                          <>
+                            <span
+                              class="wedding-packages__dash"
+                              aria-hidden="true"
+                            >
+                              —
+                            </span>
+                            <span class="wedding-packages__sr">
+                              Not included
+                            </span>
+                          </>
+                        )}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              </>
+            ))
+          }
+          <tr class="wedding-packages__invest">
+            <th class="wedding-packages__lbl" scope="row"
+              >Starting investment</th
+            >
+            {
+              tiers.map((tier) => (
+                <td
+                  class:list={[
+                    {
+                      'wedding-packages__sig': tier.id === 'signature',
+                    },
+                  ]}
+                >
+                  <span class="wedding-packages__invest-val">
+                    <span class="wedding-packages__from">From</span>
+                    <span class="wedding-packages__amt">{tier.price}</span>
+                  </span>
+                </td>
+              ))
+            }
+          </tr>
+          <tr class="wedding-packages__cta-row">
+            <td></td>
+            {
+              tiers.map((tier) => (
+                <td
+                  class:list={[
+                    {
+                      'wedding-packages__sig': tier.id === 'signature',
+                    },
+                  ]}
+                >
+                  <button
+                    type="button"
+                    class:list={['button', { primary: tier.primary }]}
+                    data-mscf-open
+                    data-mscf-tier={tier.id}
+                    data-track-event="cta_click"
+                    data-track-location="wedding_packages"
+                    data-track-label={`${tier.id}_table`}
+                    data-track-target="form_modal"
+                  >
+                    {tier.cta}
+                  </button>
+                </td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="wedding-packages__mobile">
+        <div
+          class="wedding-packages__tabs"
+          role="tablist"
+          aria-label="Wedding packages"
+        >
+          {
+            tiers.map((tier) => (
+              <button
+                type="button"
+                class="wedding-packages__tab"
+                role="tab"
+                id={`wedding-packages-tab-${tier.id}`}
+                aria-controls={`wedding-packages-panel-${tier.id}`}
+                aria-selected={tier.id === 'signature' ? 'true' : 'false'}
+                tabindex={tier.id === 'signature' ? 0 : -1}
+              >
+                {tier.name}
+                {tier.popular && (
+                  <span class="wedding-packages__tab-pop">Most popular</span>
+                )}
+              </button>
+            ))
+          }
+        </div>
+        {
+          tiers.map((tier) => (
+            <div
+              class="wedding-packages__panel"
+              role="tabpanel"
+              id={`wedding-packages-panel-${tier.id}`}
+              aria-labelledby={`wedding-packages-tab-${tier.id}`}
+              hidden={tier.id !== 'signature'}
+            >
+              <div class="wedding-packages__spec">
+                {comparisonRows.map((row) => (
+                  <>
+                    {row.group && (
+                      <h4 class="wedding-packages__spec-group">{row.group}</h4>
+                    )}
+                    <div class="wedding-packages__spec-row">
+                      <span class="wedding-packages__spec-k">{row.label}</span>
+                      <span class="wedding-packages__spec-v">
+                        {row[tier.id].kind === 'text' && row[tier.id].value}
+                        {row[tier.id].kind === 'check' && (
+                          <>
+                            <span
+                              class="wedding-packages__chk"
+                              aria-hidden="true"
+                            />
+                            <span class="wedding-packages__sr">Included</span>
+                          </>
+                        )}
+                        {row[tier.id].kind === 'addon' && (
+                          <span class="wedding-packages__addon">Add-on</span>
+                        )}
+                        {row[tier.id].kind === 'dash' && (
+                          <>
+                            <span
+                              class="wedding-packages__dash"
+                              aria-hidden="true"
+                            >
+                              —
+                            </span>
+                            <span class="wedding-packages__sr">
+                              Not included
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </>
+                ))}
+                <div class="wedding-packages__spec-invest">
+                  <span class="wedding-packages__spec-invest-k">
+                    Starting investment
+                  </span>
+                  <span class="wedding-packages__invest-val">
+                    <span class="wedding-packages__from">From</span>
+                    <span class="wedding-packages__amt">{tier.price}</span>
+                  </span>
+                </div>
+              </div>
+              <div class="wedding-packages__spec-cta">
+                <button
+                  type="button"
+                  class:list={['button', 'fit', { primary: tier.primary }]}
+                  data-mscf-open
+                  data-mscf-tier={tier.id}
+                  data-track-event="cta_click"
+                  data-track-location="wedding_packages"
+                  data-track-label={`${tier.id}_mobile`}
+                  data-track-target="form_modal"
+                >
+                  {tier.cta}
+                </button>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../scripts/wedding-packages.js';
+</script>
+
+<style>
+  .wedding-packages {
+    padding: var(--section-padding-y) var(--section-padding-x);
+    overflow-x: clip;
+  }
+
+  .wedding-packages__inner {
+    max-width: var(--section-max-width);
+    margin: 0 auto;
+  }
+
+  .wedding-packages__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto auto auto 1fr auto;
+    gap: 0 26px;
+  }
+
+  .wedding-packages__card {
+    position: relative;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 6;
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 40px 18px 36px;
+  }
+
+  .wedding-packages__card--sig {
+    background:
+      linear-gradient(rgba(255, 45, 138, 0.05), rgba(255, 45, 138, 0.05)),
+      var(--color-bg-secondary);
+    border-color: var(--color-accent);
+  }
+
+  .wedding-packages__badge {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--color-accent);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    line-height: 1;
+    padding: 8px 14px 8px 16px;
+    white-space: nowrap;
+  }
+
+  .wedding-packages__name {
+    margin: 0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.4;
+  }
+
+  .wedding-packages__sub {
+    margin: 6px 0 0;
+    font-size: 1rem;
+    font-weight: 200;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.5;
+  }
+
+  .wedding-packages__price {
+    margin: 26px 0 0;
+    color: #fff;
+    font-weight: 200;
+    line-height: 1;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45em;
+  }
+
+  .wedding-packages__from {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.55);
+    font-weight: 300;
+  }
+
+  .wedding-packages__amt {
+    font-size: 2.9rem;
+    letter-spacing: -0.01em;
+  }
+
+  .wedding-packages__rule {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    margin: 30px 0 26px;
+    border: 0;
+  }
+
+  .wedding-packages__card--sig .wedding-packages__rule {
+    background: rgba(255, 45, 138, 0.28);
+  }
+
+  .wedding-packages__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .wedding-packages__list li {
+    position: relative;
+    padding-left: 1.9em;
+    line-height: 1.5;
+    font-size: 0.95rem;
+    font-weight: 200;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .wedding-packages__list li + li {
+    margin-top: 0.8em;
+  }
+
+  @media screen and (min-width: 737px) {
+    .wedding-packages__list li {
+      white-space: nowrap;
+    }
+  }
+
+  .wedding-packages__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.42em;
+    width: 0.85em;
+    height: 0.45em;
+    border-left: 1.5px solid var(--color-accent);
+    border-bottom: 1.5px solid var(--color-accent);
+    transform: rotate(-45deg);
+  }
+
+  .wedding-packages__cta {
+    margin-top: 34px;
+  }
+
+  .wedding-packages__cta .button,
+  .wedding-packages__cta-row .button,
+  .wedding-packages__spec-cta .button {
+    font-family: inherit;
+    width: 100%;
+    padding: 0 1em;
+  }
+
+  .wedding-packages__disclose {
+    text-align: center;
+    margin-top: 44px;
+  }
+
+  .wedding-packages__disclose-btn {
+    appearance: none;
+    font-family: inherit;
+    font-weight: 300;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.88);
+    padding: 0.7rem 1.5rem;
+    height: auto;
+    line-height: 1.4;
+    font-size: 0.95rem;
+    border-radius: 0;
+    transition:
+      border-color 0.2s ease-in-out,
+      color 0.2s ease-in-out,
+      background-color 0.2s ease-in-out;
+  }
+
+  .wedding-packages__disclose-btn:hover {
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .wedding-packages__arrow {
+    display: inline-block;
+    margin-left: 0.5em;
+    color: var(--color-accent);
+  }
+
+  .wedding-packages__compare {
+    margin-top: 36px;
+    padding-top: 8px;
+    animation: wedding-packages-reveal 0.35s ease both;
+  }
+
+  @keyframes wedding-packages-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .wedding-packages__table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .wedding-packages__col-label {
+    width: 34%;
+  }
+
+  .wedding-packages__col-tier {
+    width: 22%;
+  }
+
+  .wedding-packages__table th,
+  .wedding-packages__table td {
+    text-align: center;
+    vertical-align: middle;
+    font-weight: 200;
+  }
+
+  .wedding-packages__table thead th {
+    padding: 26px 16px 22px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .wedding-packages__table thead th.wedding-packages__lbl {
+    text-align: left;
+    padding-left: 24px;
+  }
+
+  .wedding-packages__tier-name {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #fff;
+    line-height: 1.4;
+  }
+
+  .wedding-packages__tier-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.4;
+  }
+
+  .wedding-packages__tier-pop {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    line-height: 1.4;
+  }
+
+  .wedding-packages__table tbody td,
+  .wedding-packages__table tbody th {
+    padding: 15px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .wedding-packages__table tbody th.wedding-packages__lbl {
+    text-align: left;
+    padding-left: 24px;
+    color: rgba(255, 255, 255, 0.82);
+    font-weight: 200;
+  }
+
+  .wedding-packages__group th {
+    text-align: left;
+    padding: 34px 0 12px 24px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.45);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .wedding-packages__sig {
+    background: rgba(255, 45, 138, 0.045);
+  }
+
+  .wedding-packages__table thead .wedding-packages__sig {
+    border-top: 2px solid var(--color-accent);
+  }
+
+  .wedding-packages__invest th,
+  .wedding-packages__invest td {
+    padding-top: 26px;
+    padding-bottom: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 0;
+  }
+
+  .wedding-packages__invest th.wedding-packages__lbl {
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .wedding-packages__invest-val {
+    color: #fff;
+    font-weight: 200;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4em;
+  }
+
+  .wedding-packages__invest-val .wedding-packages__from {
+    font-size: 0.85rem;
+  }
+
+  .wedding-packages__invest-val .wedding-packages__amt {
+    font-size: 1.7rem;
+    line-height: 1;
+  }
+
+  .wedding-packages__cta-row td {
+    padding: 6px 16px 34px;
+    border-bottom: 0;
+  }
+
+  .wedding-packages__cta-row .button {
+    min-width: 200px;
+    width: auto;
+  }
+
+  .wedding-packages__cta-row .wedding-packages__sig {
+    border-bottom: 1px solid rgba(255, 45, 138, 0.25);
+  }
+
+  .wedding-packages__chk {
+    display: inline-block;
+    width: 15px;
+    height: 8px;
+    border-left: 1.5px solid var(--color-accent);
+    border-bottom: 1.5px solid var(--color-accent);
+    transform: rotate(-45deg) translate(1px, -2px);
+  }
+
+  .wedding-packages__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .wedding-packages__addon {
+    display: inline-block;
+    padding: 3px 11px 2px;
+    line-height: 1.5;
+    font-size: 0.74rem;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .wedding-packages__dash {
+    color: rgba(255, 255, 255, 0.42);
+  }
+
+  .wedding-packages__mobile {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wedding-packages__compare {
+      animation: none;
+    }
+
+    .wedding-packages__disclose-btn,
+    .wedding-packages__arrow {
+      transition: none;
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .wedding-packages__cards {
+      grid-template-columns: 1fr;
+      grid-template-rows: none;
+      gap: 22px;
+    }
+
+    .wedding-packages__card {
+      display: flex;
+      flex-direction: column;
+      grid-row: auto;
+      padding: 32px 26px 28px;
+    }
+
+    .wedding-packages__card--sig {
+      margin-top: 12px;
+    }
+
+    .wedding-packages__price {
+      margin-top: 20px;
+    }
+
+    .wedding-packages__price .wedding-packages__amt {
+      font-size: 2.6rem;
+    }
+
+    .wedding-packages__rule {
+      margin: 24px 0 22px;
+    }
+
+    .wedding-packages__list {
+      flex: 1 0 auto;
+    }
+
+    .wedding-packages__cta {
+      margin-top: 28px;
+    }
+
+    .wedding-packages__disclose {
+      margin-top: 32px;
+    }
+
+    .wedding-packages__compare {
+      margin-top: 28px;
+      padding-top: 4px;
+    }
+
+    .wedding-packages__table {
+      display: none;
+    }
+
+    .wedding-packages__mobile {
+      display: block;
+    }
+
+    .wedding-packages__tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .wedding-packages__tab {
+      appearance: none;
+      background: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      font-family: inherit;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      padding: 14px 4px 13px;
+      text-align: center;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      line-height: 1.3;
+    }
+
+    .wedding-packages__tab-pop {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      color: rgba(255, 45, 138, 0.7);
+      font-weight: 500;
+    }
+
+    .wedding-packages__tab[aria-selected='true'] {
+      color: #fff;
+      border-bottom-color: var(--color-accent);
+    }
+
+    .wedding-packages__tab[aria-selected='true'] .wedding-packages__tab-pop {
+      color: var(--color-accent);
+    }
+
+    .wedding-packages__spec {
+      background:
+        linear-gradient(rgba(255, 45, 138, 0.04), rgba(255, 45, 138, 0.04)),
+        transparent;
+      padding: 0 18px;
+    }
+
+    .wedding-packages__spec-group {
+      margin: 0;
+      padding: 28px 0 10px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .wedding-packages__spec-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .wedding-packages__spec-k {
+      color: rgba(255, 255, 255, 0.82);
+      font-weight: 200;
+      max-width: 11.5em;
+    }
+
+    .wedding-packages__spec-v {
+      text-align: right;
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 200;
+    }
+
+    .wedding-packages__spec-invest {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 24px 0 26px;
+      border-top: 1px solid rgba(255, 45, 138, 0.35);
+      margin-top: -1px;
+    }
+
+    .wedding-packages__spec-invest-k {
+      color: #fff;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .wedding-packages__spec-cta {
+      padding: 0 18px 24px;
+      background: linear-gradient(
+        rgba(255, 45, 138, 0.04),
+        rgba(255, 45, 138, 0.04)
+      );
+    }
+  }
+</style>
