@@ -10,15 +10,14 @@ import SectionNav from '../../../components/SectionNav.astro';
 import ImageTextSplit from '../../../components/ImageTextSplit.astro';
 import FeatureGrid from '../../../components/FeatureGrid.astro';
 import FeatureCard from '../../../components/FeatureCard.astro';
+import HomepageTestimonials from '../../../components/HomepageTestimonials.astro';
 import TimelineSection from '../../../components/TimelineSection.astro';
 import TimelineItem from '../../../components/TimelineItem.astro';
-import ChecklistSection from '../../../components/ChecklistSection.astro';
 import WeddingPackages from '../../../components/WeddingPackages.astro';
 import FaqSection from '../../../components/FaqSection.astro';
 import FaqItem from '../../../components/FaqItem.astro';
 import CallToAction from '../../../components/CallToAction.astro';
 import MultiStepContactForm from '../../../components/MultiStepContactForm.astro';
-import TestimonialQuote from '../../../components/TestimonialQuote.astro';
 import SectionHeading from '../../../components/SectionHeading.astro';
 import { buildJsonLd } from '../../../data/schema';
 
@@ -33,8 +32,21 @@ const weddingHeroImages: [string, ...string[]] = [
 const desc =
   'San Diego wedding DJ for your ceremony, cocktail hour and dance floor. Packages start at $2,500 for a 4-hour reception. Check your date with DJ Misha.';
 
-const googleProfileUrl =
-  'https://www.google.com/maps/place/DJ+Misha/@32.798797,-117.2528273,15z/data=!3m1!5s0x80dc019320e5a943:0x21495feab25fb788!4m8!3m7!1s0x80dbffcb31404e13:0x3fae10d8742ab418!8m2!3d32.798797!4d-117.2528273!9m1!1b1!16s%2Fg%2F1hm4n666z?entry=ttu';
+const introAbout =
+  "Think about the most fun wedding you've attended. What do you remember? There's a good chance your time on the dance floor stands out. The music was pumping, the atmosphere was electric, and every track hit at the right moment. That's the kind of experience DJ Misha creates. The music is one of the most important parts of the reception. With DJ Misha, it's not just about playing track after track. You get a custom DJ set built for you that shapes the atmosphere of the night and keeps your dance floor alive. Your wedding is about you. The music should match your vision.";
+
+const weddingReviewIds = [
+  '4f8d5396',
+  'fb39dea6',
+  '3d9e2594',
+  'ef4a5e47',
+  '6bb6dbf4',
+  'e099315f',
+  'a6f06f92',
+  'cd3a0979',
+  '94fe245a',
+  'ef671e33',
+];
 
 const jsonLd = buildJsonLd(
   {
@@ -43,7 +55,7 @@ const jsonLd = buildJsonLd(
     url: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
     headline: 'Wedding DJ in San Diego',
     mainEntityOfPage: 'https://djmisha.com/services/wedding-dj-in-san-diego/',
-    about: desc,
+    about: introAbout,
   },
   {
     '@context': 'https://schema.org',
@@ -99,7 +111,7 @@ const jsonLd = buildJsonLd(
         name: 'Can we see examples of the music you play at weddings?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. You can hear real wedding DJ set playlists, from first song played to the last, on DJ Misha&apos;s Spotify profile. They show how he collaborates with couples to bring their musical vision to the dance floor, and they reflect his versatility. Keep in mind that these aren&apos;t a preview of your set. Your wedding will have its own unique DJ set, and you&apos;ll have input into what gets played.',
+          text: "Yes. You can hear real wedding DJ set playlists, from first song played to the last, on DJ Misha's Spotify profile. They show how he collaborates with couples to bring their musical vision to the dance floor, and they reflect his versatility. Keep in mind that these aren't a preview of your set. Your wedding will have its own unique DJ set, and you'll have input into what gets played.",
         },
       },
       {
@@ -107,23 +119,15 @@ const jsonLd = buildJsonLd(
         name: 'What does the booking process look like?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'We keep booking easy and accessible. We start with an initial conversation and gather details about your event logistics and musical vision. Then we send you an estimate for our services. If everything looks good, we&apos;ll schedule a meet and greet call and secure your date with a deposit. Once you&apos;re ready to confirm, the entire process can be completed online, often in just a few minutes.',
+          text: "Booking starts with a quick conversation about your date, venue, and musical vision, followed by a tailored package estimate. Once availability, logistics, and budget align, DJ Misha schedules a meet and greet call to make sure it's a great fit and walk through next steps. From there, everything is finalized online with a deposit in just a few minutes.",
         },
       },
       {
         '@type': 'Question',
-        name: 'Can we set up a meet and greet call with DJ Misha?',
+        name: 'What does the planning process look like?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Yes. DJ Misha meets with every potential client to make sure it&apos;s a great fit. Once we&apos;ve confirmed availability, logistics, and budget fit, he&apos;ll meet with you to build rapport and walk you through the next steps to secure your date. We look forward to meeting you.',
-        },
-      },
-      {
-        '@type': 'Question',
-        name: 'What does your planning process look like?',
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: 'DJ Misha starts by learning your musical vision and tastes through an initial discovery. Once your date is confirmed, we&apos;ll have a kickoff conversation, and a meeting if you&apos;d like, to get you on your way. From there, he&apos;s available by text or email to answer any questions, so your planning is never held up waiting on him. As your date approaches, we&apos;ll be in touch more often to collect your timeline and music. We&apos;ll then hold a final timeline review and event planning session to go over any music you&apos;ve provided and wrap up all details, so the day runs flawlessly.',
+          text: 'DJ Misha starts by learning your musical tastes and vision during an initial discovery conversation. Once your date is booked, he hosts a kickoff call and stays available by text or email so planning is never held up. Closer to your wedding, he collects your timeline and music notes, then runs a final timeline review and planning session so every detail is locked in.',
         },
       },
       {
@@ -131,7 +135,7 @@ const jsonLd = buildJsonLd(
         name: 'How do you handle our must-play and do-not-play lists?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Any playlists you provide are treated as input toward your DJ set. DJ Misha listens carefully to understand your musical vision and the vibe you&apos;re after, then uses that to shape your final set. Your do-not-play songs are always honored. You&apos;re welcome to share as much as you&apos;d like, including playlists, artists, genres, your guests&apos; demographics, or anything else on your mind.',
+          text: "Any playlists you provide are treated as input toward your DJ set. DJ Misha listens carefully to understand your musical vision and the vibe you're after, then uses that to shape your final set. Your do-not-play songs are always honored. You're welcome to share as much as you'd like, including playlists, artists, genres, your guests' demographics, or anything else on your mind.",
         },
       },
       {
@@ -139,7 +143,7 @@ const jsonLd = buildJsonLd(
         name: 'Can a Wedding DJ Take Song Requests?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Absolutely, and the decision is entirely up to you. Your DJ is available to take requests if that is something you would like. Sometimes, requests can provide useful feedback from the audience and add a fun, interactive element to the party. However, our primary commitment is to you. The DJ will always prioritize your vision and the seamless flow of the musical journey we've planned together, ensuring any request fits the atmosphere and never disrupts the energy on the dance floor.",
+          text: "Yes, and the decision is completely up to you. DJ Misha can take guest requests if you'd like, or keep the night strictly to your guidelines. Either way, his first commitment is to your vision — he only plays requests that fit the vibe and keep energy moving on the dance floor.",
         },
       },
       {
@@ -155,7 +159,7 @@ const jsonLd = buildJsonLd(
         name: 'How Many Hours Does a DJ Play at a Wedding?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: 'Our DJ services can be used throughout the entirety of your wedding day, from before the ceremony to the end of the reception. Our wedding package typically includes 4 hours of reception music. Custom packages can be created based on your individual needs.',
+          text: 'DJ Misha covers anything from a 4-hour wedding reception (Essentials, from $2,500) to full-day ceremony, cocktail hour, dinner, and dancing coverage (Signature from $7,500 and Luxury from $13,500), with scalable sound, lighting, live saxophone, and dedicated production crew tailored to your venue and timeline.',
         },
       },
       {
@@ -163,7 +167,7 @@ const jsonLd = buildJsonLd(
         name: 'Does DJ Misha Perform at Destination Weddings?',
         acceptedAnswer: {
           '@type': 'Answer',
-          text: "Yes! DJ Misha is available for national and international travel. Whether you're in San Diego or hosting a destination wedding in a unique location, he can bring the music to you. Reach out to us with details like your wedding location and date, because travel to any destination is possible. For destination weddings, DJ Misha will take care of all travel booking and equipment rentals that are required for a remote performance, ensuring there is no additional work for you. He will also handle all the coordination between vendors and event planners too, making your destination wedding planning an easy and efficient process.",
+          text: "Yes. DJ Misha travels nationally and internationally — whether you're in San Diego or planning a destination wedding anywhere else. He handles travel booking, local equipment rentals, and vendor coordination with your planner so there is no extra work on your plate.",
         },
       },
     ],
@@ -172,24 +176,24 @@ const jsonLd = buildJsonLd(
 
 const navLinks = [
   {
-    label: 'Why Choose DJ Misha',
+    label: 'Why DJ Misha',
     href: '#why-choose-dj-misha-for-your-wedding',
   },
   {
-    label: 'How Your Music Is Chosen',
+    label: 'Your Music',
     href: '#how-the-music-is-chosen-for-your-wedding',
   },
   {
-    label: 'Timeline of Wedding Day Music',
+    label: "What's Included",
+    href: '#our-wedding-dj-service-package',
+  },
+  { label: 'Packages', href: '#cost-of-our-dj-services' },
+  {
+    label: 'Timeline',
     href: '#the-timeline-of-your-wedding-day-music',
   },
   {
-    label: 'Wedding DJ Service Package',
-    href: '#our-wedding-dj-service-package',
-  },
-  { label: 'Cost of Our Wedding DJ', href: '#cost-of-our-dj-services' },
-  {
-    label: 'Frequently Asked Questions',
+    label: 'FAQs',
     href: '#frequently-asked-questions-about-wedding-djs',
   },
 ];
@@ -220,39 +224,34 @@ const navLinks = [
 
   <CenteredTextBlock id="intro" align="left">
     <p>
-      Think about the most fun wedding you've attended. What do you remember? <br
-      /><br />
-      There's a good chance your time on the dance floor stands out. The music was
-      pumping; the atmosphere was electric; and every song seemed to capture the essence
-      of the couple&#8217;s love story. <br /><br />That&#8217;s the kind of
-      unforgettable experience <a
+      Think about the most fun wedding you've attended. What do you remember?
+    </p>
+    <p>
+      There's a good chance your time on the dance floor stands out. The music
+      was pumping, the atmosphere was electric, and every track hit at the right
+      moment. That's the kind of experience <a
         href="/about/"
         title=""
         data-track-event="internal_link_click"
         data-track-location="body"
         data-track-label="to_about">DJ Misha</a
-      > strives to create.
+      > creates.
     </p>
-
     <p>
-      The music is one of the most important parts of the reception, and with DJ
-      Misha, it's not just about playing track after track — it&#8217;s about
-      creating a seamless blend of music that enhances the overall atmosphere of
-      the night. He works closely with every couple to <a
+      The music is one of the most important parts of the reception. With DJ
+      Misha, it's not just about playing track after track. You get a <a
         href="/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/"
         title="Your Wedding, Your Music: How I Spin a DJ Set Tailored to Your Vision"
-        >design the perfect live DJ set</a
-      >, making their wedding a dance party that creates lasting memories for
-      years to come.
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_wedding_music_blog">custom DJ set built for you</a
+      > that shapes the atmosphere of the night and keeps your dance floor alive.
     </p>
-
-    <center>
-      <p>
-        <strong
-          >Your wedding is about you. Let's make the music match your vision.
-        </strong>
-      </p>
-    </center>
+    <p>
+      <strong
+        >Your wedding is about you. The music should match your vision.</strong
+      >
+    </p>
   </CenteredTextBlock>
 
   <SectionNav links={navLinks} />
@@ -264,31 +263,28 @@ const navLinks = [
     caption="DJ Misha performing at a wedding"
   >
     <SectionHeading
-      eyebrow="Why DJ Misha"
+      eyebrow="The Approach"
       title="Why Choose DJ Misha for Your Wedding"
       align="left"
     />
     <p>
-      With professional experience and today's sound, DJ Misha is one of the
-      top-rated DJs in San Diego. He's committed to making your wedding special
-      as he focuses on music that resonates with you. Here's a glimpse inside
-      why his services are different from other wedding DJs.
+      With 25 years behind the decks and today's sound, DJ Misha is one of the
+      top-rated DJs in San Diego. From an intimate reception to a full
+      production room with scalable sound and lighting, he focuses on music that
+      resonates with you.
     </p>
   </ImageTextSplit>
 
-  <FeatureGrid alt={true}>
+  <FeatureGrid layout="horizontal" alt={true}>
     <FeatureCard
       title="Crafts a Personalized Music Experience"
       icon="music-heart"
       iconSize="3.2em"
     >
       <p>
-        By tailoring a new set list for every event, DJ Misha transforms each
-        wedding into a one-of-a-kind music experience that reflects your unique
-        tastes and preferences. He collaborates with you to plan the perfect
-        playlist to tell your story, ensuring that the music remains perfectly
-        suited to the moment by monitoring the energy of the room and adjusting
-        his set to keep the atmosphere lively and upbeat.
+        DJ Misha builds a custom DJ set for every wedding around your taste,
+        then reads the room and adjusts to keep the dance floor lively and
+        upbeat.
       </p>
     </FeatureCard>
     <FeatureCard
@@ -297,12 +293,9 @@ const navLinks = [
       iconSize="3.2em"
     >
       <p>
-        Throughout DJ Misha's career, he has focused on collecting and curating
-        music that drives dance floor energy and taps into the audience's
-        emotions. His passion for the technical and aesthetic art of DJing is
-        what makes him stand out above the rest. He believes music should be a
-        cohesive experience. By bringing a unique sound to every wedding, DJ
-        Misha creates a feeling that lasts long after the music stops.
+        He collects and picks music that drives dance floor energy. His passion
+        for the technical and aesthetic art of DJing brings a unique sound to
+        every wedding.
       </p>
     </FeatureCard>
     <FeatureCard
@@ -311,68 +304,50 @@ const navLinks = [
       iconSize="3.2em"
     >
       <p>
-        Whether you're local to San Diego or having a destination wedding, DJ
-        Misha is focused on entertaining you and your guests during the most
-        special day of your life, which is why he is dedicated to creating
-        something special just for you. He curates playlists that flow
-        seamlessly, engage your guests, and capture the essence of your
-        celebration. At the end of the day, he wants to bring your vision to
-        life, so you can dance the night away with friends and family.
+        Whether you're local to San Diego or having a <a
+          href="/services/destination-wedding-dj/"
+          data-track-event="internal_link_click"
+          data-track-location="body"
+          data-track-label="to_destination">destination wedding</a
+        >, DJ Misha brings your vision to life, so you can dance the night away
+        with friends and family.
       </p>
     </FeatureCard>
   </FeatureGrid>
 
-  <CenteredTextBlock align="left">
-    <SectionHeading
-      eyebrow="What Clients Say"
-      title="Testimonials for DJ Misha"
-    />
-
-    <p>
-      Throughout his career as a highly sought after San Diego DJ, Misha has
-      connected with many couples, leaving a lasting impression on their big
-      day. <br /><br />How do you know if a DJ is good? Their past customers
-      will tell you!
-
-      <br /><br />Read what some of our wedding clients have said about our
-      services by visiting <a
-        href={googleProfileUrl}
-        target="_blank"
-        rel="noopener"
-        title="DJ Misha's Google Profile"
-        data-track-event="outbound_click"
-        data-track-location="reviews"
-        data-track-label="google_reviews">DJ Misha's Google Profile</a
-      >.
-
-      <br /><br />You can find recent testimonials from satisfied couples and
-      even sort through the reviews with tags like: wedding, playlist, and
-      bride. <br /><br />By reading through these testimonials, you can get a
-      clearer picture of Misha's approach to working with couples and his
-      commitment to collaborating in the most authentic way.
-    </p>
-  </CenteredTextBlock>
-
-  <TestimonialQuote
-    quote="What a TREAT!! What a VIBE!! <br> DJ Misha and his saxophonist were one of our favorite parts of our wedding night!! <br><br> He was so easy to work with and no one left the dance floor all night. He collaborates in the most authentic way, where you provide inspiration for the playlist and then he adds his special touch and makes it even better than you thought!!"
-    author="Rachael Brennan via Google"
+  <HomepageTestimonials
+    id="testimonials-for-dj-misha"
+    eyebrow="Reviews"
+    headline="Testimonials for DJ Misha"
+    desktopCardCount={6}
+    reviewIds={weddingReviewIds}
   />
 
-  <FeatureGrid
+  <ImageTextSplit
     id="how-the-music-is-chosen-for-your-wedding"
-    eyebrow="Your Music"
-    heading="How the Music Is Chosen for Your Wedding"
-    alt={true}
+    image="/images/wedding-page/testimonial-5.webp"
+    alt="Couple dancing together at their San Diego wedding reception"
+    reverse={true}
+    alt_bg={true}
   >
-    <Fragment slot="intro">
-      <p>
-        Every single person has their own personal soundtrack and tastes. During
-        your consultation with DJ Misha, he'll get to know you and learn about
-        what type of music will best represent your personality and the overall
-        atmosphere you envision for your wedding.&nbsp;
-      </p>
-    </Fragment>
+    <SectionHeading
+      eyebrow="Your Music"
+      title="How the Music Is Chosen for Your Wedding"
+      align="left"
+    />
+    <p>
+      Every single person has their own personal soundtrack and tastes. During
+      your consultation, DJ Misha learns what music best represents you and the
+      atmosphere you envision. You can hear real DJ sets on the <a
+        href="/music/"
+        data-track-event="internal_link_click"
+        data-track-location="body"
+        data-track-label="to_music">music page</a
+      >.
+    </p>
+  </ImageTextSplit>
 
+  <FeatureGrid layout="horizontal">
     <FeatureCard
       title="Getting to Know Your Style"
       icon="speech-note"
@@ -380,13 +355,11 @@ const navLinks = [
       titleIsNotHeading={true}
     >
       <p>
-        We'll have a conversation about your music preferences. We'll talk about
-        songs, artists, genres, and epic concerts you've attended. With that
-        knowledge DJ Misha will execute a one-of-a-kind DJ set and a performance
+        You'll talk with DJ Misha about songs, artists, genres, and epic
+        concerts you've attended. From that, he builds a one-of-a-kind DJ set
         that can only be heard on your wedding day.
       </p>
     </FeatureCard>
-
     <FeatureCard
       title="Choosing the Type of Music"
       icon="faders"
@@ -394,21 +367,10 @@ const navLinks = [
       titleIsNotHeading={true}
     >
       <p>
-        Generally, wedding playlists tend to be diverse, eclectic, and include
-        many genres, styles, and songs that span a variety of energy levels.
-        Professional wedding DJs understand this and strive to incorporate
-        different styles of music to appeal to different generations of guests
-        while keeping to the intended vision for the evening. That is exactly
-        what makes a wedding DJ great and something DJ Misha excels at.&nbsp;
-      </p>
-      <p>
-        Since every wedding is different, it is common to see couples create
-        playlists with a variety of genres, like Top 40, R&amp;B, Hip Hop, 80s,
-        90s, Rock, EDM, House Music, Top Dance Hits, and much more.
-      </p>
-      <p>
-        Whatever your vision may be, DJ Misha wants to know, and he wants to
-        make that vision a reality for you.&nbsp;
+        Wedding playlists are often diverse, spanning many genres and energy
+        levels to reach every generation of guests. A professional wedding DJ
+        knows how to tie it together — DJ Misha blends those styles around your
+        vision so every generation stays on the floor.
       </p>
     </FeatureCard>
     <FeatureCard
@@ -418,183 +380,127 @@ const navLinks = [
       iconSize="3.2em"
     >
       <p>
-        To elevate your reception even further, DJ Misha frequently performs DJ
-        sets with live saxophone player accompaniment. This combination of <a
+        DJ Misha frequently performs DJ sets with live saxophone. The
+        combination of <a
           href="/dj-saxophone/"
           data-track-event="internal_link_click"
           data-track-location="body"
           data-track-label="to_sax">DJ and saxophone</a
-        > music creates an exciting, fun dynamic and extremely unique show for your
-        guests to enjoy.&nbsp;
+        > creates an exciting, fun dynamic and a unique show for your guests.
       </p>
     </FeatureCard>
   </FeatureGrid>
 
-  <TestimonialQuote
-    quote="DJ Misha was an incredible partner with us for our wedding, from the planning phase to the actual day of we seriously could not have asked for a better performance.<br /><br />Through the planning phase, he was very communicative and easy to reach which made our lives a lot easier. We met a few times to discuss our style of music, shared a playlist of our music preferences and style, and what we were going for with the after party and he was always receptive and transparent with his recommendations and feedback, which we truly appreciated.<br /><br />DJ Misha curated a set list of disco, house, and dance music for our after party that exceeded our expectations in every way. The sax player layered on to the performance helped make the best day of our lives even better."
-    author="Chris R via Google"
-  />
-
-  <TimelineSection
-    id="the-timeline-of-your-wedding-day-music"
-    eyebrow="Let's Plan"
-    heading="The Timeline of Your Wedding Day Music"
+  <ImageTextSplit
+    id="our-wedding-dj-service-package"
+    image="/images/wedding-page/testimonial-3.webp"
+    alt="Wedding couple entering their reception with arms raised"
+    alt_bg={true}
   >
-    <Fragment slot="intro">
-      <p>
-        It's your day, let's make it special. During your wedding day, there
-        will be a few distinct parts that will require music, planning, and
-        coordination.
-      </p>
-    </Fragment>
+    <SectionHeading
+      eyebrow="Included"
+      title="Wedding DJ Service Package"
+      align="left"
+    />
+    <p>DJ Misha's wedding DJ service includes:</p>
+    <ul class="wp-block-list">
+      <li>Direct music planning and full timeline review</li>
+      <li>Vendor coordination with your planner and venue</li>
+      <li>Arrival 2 hours before music starts for soundcheck and setup</li>
+      <li>Professional MC duties for introductions, toasts, and key moments</li>
+      <li>Backup equipment on site for every event</li>
+    </ul>
+  </ImageTextSplit>
 
+  <WeddingPackages id="cost-of-our-dj-services" />
+
+  <ImageTextSplit
+    id="the-timeline-of-your-wedding-day-music"
+    image="/images/wedding-page/testimonial-7.webp"
+    alt="Bride lifted on a packed wedding dance floor with pink uplighting"
+    reverse={true}
+    alt_bg={true}
+  >
+    <SectionHeading
+      eyebrow="Your Day"
+      title="The Timeline of Your Wedding Day Music"
+      align="left"
+    />
+    <p>
+      Your wedding day has a few distinct parts, and each one calls for its own
+      music, planning, and coordination.
+    </p>
+  </ImageTextSplit>
+
+  <TimelineSection alt={true}>
     <TimelineItem title="Ceremony">
-      <p>
-        The ceremony is magical. No matter how many times you witness one,
-        you're bound to get the chills and feel emotional. For a perfect
-        execution, here's what to consider.&nbsp;
-      </p>
       <ul class="wp-block-list">
         <li>
-          <strong>Before the Ceremony: </strong>Play soft music about 30 minutes
-          before the start, as the guests are arriving and taking their seats.
-          Once the ceremony is ready to begin, an announcement will likely be
-          made for guests to take their seats.
+          <strong>Before the Ceremony:</strong> Soft music as guests arrive, about
+          30 minutes before the start.
         </li>
         <li>
-          <strong>Wedding Procession: </strong>The arrival of the groom, family,
-          ring bearer, and flower girls can each all walk down the aisle to one
-          song. A different song should be played for the arrival of the bride,
-          highlighting their unique entrance.
+          <strong>Wedding Procession:</strong> One song for the wedding party and
+          family, and a separate song for your entrance.
         </li>
         <li>
-          <strong>During the Ceremony:</strong> You'll want to have a quality microphone
-          for the officiant. It's a good idea to practice with the officiant for the
-          moments when they'll need to turn the mic to the couple to give their vows.
+          <strong>During the Ceremony:</strong> A quality microphone for the officiant
+          and your vows.
         </li>
         <li>
-          <strong>After the Ceremony:</strong> Choose a powerful and exciting song
-          for the couple to walk off together after the ceremony.
+          <strong>After the Ceremony:</strong> A powerful, exciting song as you walk
+          off together.
         </li>
       </ul>
       <p>
-        To put all of this together, you'll need a good sound technician to
-        control the volume, make the transitions at the right moments, and
-        prevent any issues like microphone feedback or volume being too low for
-        guests to hear.
+        DJ Misha runs the sound, so every cue lands on time and every guest can
+        hear.
       </p>
     </TimelineItem>
 
     <TimelineItem title="Cocktail Hour">
       <p>
-        Following the ceremony, most weddings move to the cocktail hour, where
-        guests can grab a drink, some appetizers, and socialize before they move
-        into the dinner venue. For the bride, groom and family, this is often
-        the time for photos.
+        After the ceremony, guests grab a drink and mingle while you take
+        photos.
       </p>
       <ul class="wp-block-list">
         <li>
-          <strong>Type of Music:</strong> The music during the cocktail hour is passive
-          and sets the mood for the night. The volume should be medium since it&#8217;s
-          not the main focus. You could hire an instrumental musician, or you could
-          make a playlist for our DJ to play.
+          <strong>Type of Music:</strong> Background music at a medium volume that
+          sets the mood for the night.
         </li>
         <li>
-          <strong>End of the Cocktail Hour: </strong>Towards the end of the
-          hour, an announcement can be made to ask people to take their seats at
-          dinner.
+          <strong>End of Cocktail Hour:</strong> An announcement invites guests to
+          take their seats for dinner.
         </li>
       </ul>
     </TimelineItem>
 
     <TimelineItem title="Dinner & Toasts">
       <p>
-        During dinner the music is once again in the background with the volume
-        at a low to medium level. Keep in mind the music will often be
-        interrupted by other activities.
+        During dinner the music stays in the background at a low to medium
+        volume.
       </p>
       <ul class="wp-block-list">
         <li>
-          <strong>Introducing the Wedding Party: </strong>Before dinner, the
-          wedding party is typically introduced. Pick one song for their
-          entrance, and make sure all names are clearly spelled out on your
-          wedding timeline so that they are easy to read and pronounce.
+          <strong>Introducing the Wedding Party:</strong> One entrance song, with
+          every name spelled out on your timeline.
         </li>
         <li>
-          <strong>Toasts: </strong>Giving toasts<strong> </strong>requires
-          special attention. They almost always go longer than expected, so you
-          should plan for an additional 30 minutes. Since most people aren't
-          public speakers, help prepare them by sending a few tips and maybe a
-          short YouTube video with best practices. This can make a big
-          difference!
+          <strong>Toasts:</strong> Toasts often run long, so DJ Misha keeps a microphone
+          ready and the timeline flexible.
         </li>
       </ul>
     </TimelineItem>
 
     <TimelineItem title="Dancing">
       <p>
-        During the dancing portion of the evening, the music moves into the
-        forefront. The volume goes up; there are fewer interruptions, if any;
-        and people are on the dance floor having a good time.
-      </p>
-      <p>
-        <strong>Dancing is the time for your DJ to shine</strong>, and if you've
-        chosen the right one, they'll bring their A game on your special
-        evening. Hopefully you're giving them the autonomy to do their best work
-        – from there the only thing left to do is to have fun, enjoy yourself,
-        and dance the night away.
+        At the wedding reception, the music moves to the forefront, the volume
+        goes up, and the dance floor fills. <strong
+          >This is the time for DJ Misha to shine</strong
+        > — reading the room and keeping the dance floor packed through the last song.
       </p>
     </TimelineItem>
   </TimelineSection>
-
-  <ChecklistSection
-    id="our-wedding-dj-service-package"
-    heading="Our Wedding DJ Service Package"
-    eyebrow="What We Provide"
-  >
-    <Fragment slot="intro">
-      <p>
-        For a San Diego wedding, DJ Misha brings his state-of-the-art sound
-        system, which is available for announcements and toasts. DJ Misha will
-        be the sound engineer throughout the event so that the volume and music
-        are always appropriate for the situation, including the ceremony,
-        cocktail hour, dinner, and dancing.
-      </p>
-      <p>Misha's wedding service package includes the following:</p>
-    </Fragment>
-    <ul class="wp-block-list">
-      <li>
-        DJ to handle the music and Master of Ceremony announcements for general
-        event flow
-      </li>
-      <li>
-        Event planning session and detailed event timeline review&nbsp;&nbsp;
-      </li>
-      <li>
-        Coordination between other vendors, wedding planners, guests&nbsp;&nbsp;
-      </li>
-      <li>Full music consultation to understand the client expectations</li>
-      <li>
-        Gathering and organizing any special music needed for the night&nbsp;
-      </li>
-      <li>
-        Sound system: 2 high-powered speakers, speaker stands, and DJ mixing
-        booth
-      </li>
-      <li>
-        Equipment setup and breakdown time; we arrive 2 hours before start of
-        music
-      </li>
-      <li>Microphone for toasts and announcements&nbsp;</li>
-    </ul>
-  </ChecklistSection>
-
-  <TestimonialQuote
-    quote="DJ Misha was an absolute pleasure to work with! We consulted with Misha to perform at our wedding in Nantucket, MA. Despite communicating with him from across the country, Misha was extremely responsive throughout every stage of our planning process providing us with a lot of ease and comfort.<br /><br />The music for our wedding was very important to us, and Misha understood our vision from the very beginning. While we provided some guidance so that he could understand our style, we let him take a lot of creative freedom in curating the final playlist and it could not have been more perfect. As the bride, I did not leave the dance floor once, and neither did any of our guests. It was an absolute blast of a dance party and we could not recommend Misha enough! Would highly recommend for your wedding or next party."
-    author="Amanda Liew via Google"
-  />
-
-  <WeddingPackages id="cost-of-our-dj-services" />
 
   <FaqSection
     id="frequently-asked-questions-about-wedding-djs"
@@ -609,50 +515,35 @@ const navLinks = [
           target="_blank"
           data-track-event="outbound_click"
           data-track-location="faq"
-          data-track-label="spotify">DJ Misha&apos;s Spotify profile</a
+          data-track-label="spotify">DJ Misha's Spotify profile</a
         >. They show how he collaborates with couples to bring their musical
         vision to the dance floor, and they reflect his versatility.
       </p>
       <p>
-        Keep in mind that these aren&apos;t a preview of your set. Your wedding
-        will have its own unique DJ set, and you&apos;ll have input into what
-        gets played.
+        Keep in mind that these aren't a preview of your set. Your wedding will
+        have its own unique DJ set, and you'll have input into what gets played.
       </p>
     </FaqItem>
 
     <FaqItem question="What does the booking process look like?">
       <p>
-        We keep booking easy and accessible. We start with an initial
-        conversation and gather details about your event logistics and musical
-        vision. Then we send you an estimate for our services. If everything
-        looks good, we&apos;ll schedule a meet and greet call and secure your
-        date with a deposit. Once you&apos;re ready to confirm, the entire
-        process can be completed online, often in just a few minutes.
+        Booking starts with a quick conversation about your date, venue, and
+        musical vision, followed by a tailored package estimate. Once
+        availability, logistics, and budget align, DJ Misha schedules a meet and
+        greet call to make sure it's a great fit and walk through next steps.
+        From there, everything is finalized online with a deposit in just a few
+        minutes.
       </p>
     </FaqItem>
 
-    <FaqItem question="Can we set up a meet and greet call with DJ Misha?">
+    <FaqItem question="What does the planning process look like?">
       <p>
-        Yes. DJ Misha meets with every potential client to make sure it&apos;s a
-        great fit. Once we&apos;ve confirmed availability, logistics, and budget
-        fit, he&apos;ll meet with you to build rapport and walk you through the
-        next steps to secure your date. We look forward to meeting you.
-      </p>
-    </FaqItem>
-
-    <FaqItem question="What does your planning process look like?">
-      <p>
-        DJ Misha starts by learning your musical vision and tastes through an
-        initial discovery. Once your date is confirmed, we&apos;ll have a
-        kickoff conversation, and a meeting if you&apos;d like, to get you on
-        your way. From there, he&apos;s available by text or email to answer any
-        questions, so your planning is never held up waiting on him.
-      </p>
-      <p>
-        As your date approaches, we&apos;ll be in touch more often to collect
-        your timeline and music. We&apos;ll then hold a final timeline review
-        and event planning session to go over any music you&apos;ve provided and
-        wrap up all details, so the day runs flawlessly.
+        DJ Misha starts by learning your musical tastes and vision during an
+        initial discovery conversation. Once your date is booked, he hosts a
+        kickoff call and stays available by text or email so planning is never
+        held up. Closer to your wedding, he collects your timeline and music
+        notes, then runs a final timeline review and planning session so every
+        detail is locked in.
       </p>
     </FaqItem>
 
@@ -660,22 +551,19 @@ const navLinks = [
       <p>
         Any playlists you provide are treated as input toward your DJ set. DJ
         Misha listens carefully to understand your musical vision and the vibe
-        you&apos;re after, then uses that to shape your final set. Your
-        do-not-play songs are always honored. You&apos;re welcome to share as
-        much as you&apos;d like, including playlists, artists, genres, your
-        guests&apos; demographics, or anything else on your mind.
+        you're after, then uses that to shape your final set. Your do-not-play
+        songs are always honored. You're welcome to share as much as you'd like,
+        including playlists, artists, genres, your guests' demographics, or
+        anything else on your mind.
       </p>
     </FaqItem>
 
     <FaqItem question="Can a Wedding DJ Take Song Requests?">
       <p>
-        Absolutely, and the decision is entirely up to you. Your DJ is available
-        to take requests if that is something you would like. Sometimes,
-        requests can provide useful feedback from the audience and add a fun,
-        interactive element to the party. However, our primary commitment is to
-        you. The DJ will always prioritize your vision and the seamless flow of
-        the musical journey we&#8217;ve planned together, ensuring any request
-        fits the atmosphere and never disrupts the energy on the dance floor.
+        Yes, and the decision is completely up to you. DJ Misha can take guest
+        requests if you'd like, or keep the night strictly to your guidelines.
+        Either way, his first commitment is to your vision — he only plays
+        requests that fit the vibe and keep energy moving on the dance floor.
       </p>
     </FaqItem>
 
@@ -683,7 +571,7 @@ const navLinks = [
       <p>
         Before hiring a wedding DJ, you'll want to ask certain questions to make
         sure they meet your needs for your special day. Here are some helpful
-        questions to consider:&nbsp;
+        questions to consider:
       </p>
       <ul class="wp-block-list">
         <li>
@@ -702,32 +590,25 @@ const navLinks = [
 
     <FaqItem question="How Many Hours Does a DJ Play at a Wedding?">
       <p>
-        Our DJ services can be used throughout the entirety of your wedding day,
-        from before the ceremony to the end of the reception. Our wedding
-        package typically includes 4 hours of reception music. Custom packages
-        can be created based on your individual needs.
+        DJ Misha covers anything from a 4-hour wedding reception (Essentials,
+        from $2,500) to full-day ceremony, cocktail hour, dinner, and dancing
+        coverage (Signature from $7,500 and Luxury from $13,500), with scalable
+        sound, lighting, live saxophone, and dedicated production crew tailored
+        to your venue and timeline.
       </p>
     </FaqItem>
 
     <FaqItem question="Does DJ Misha Perform at Destination Weddings?">
       <p>
-        Yes! DJ Misha is available for national and international travel.
-        Whether you're in San Diego or hosting a <a
+        Yes. DJ Misha travels nationally and internationally — whether you're in
+        San Diego or planning a <a
           href="/services/destination-wedding-dj/"
           title="Destination Wedding DJ"
           data-track-event="internal_link_click"
-          data-track-location="body"
+          data-track-location="faq"
           data-track-label="to_destination">destination wedding</a
-        > in a unique location, he can bring the music to you. Reach out to us with
-        details like your wedding location and date, because travel to any destination
-        is possible.
-      </p>
-      <p>
-        For destination weddings, DJ Misha will take care of all travel booking
-        and equipment rentals that are required for a remote performance,
-        ensuring there is no additional work for you. He will also handle all
-        the coordination between vendors and event planners too, making your
-        destination wedding planning an easy and efficient process.&nbsp;
+        > anywhere else. He handles travel booking, local equipment rentals, and vendor
+        coordination with your planner so there is no extra work on your plate.
       </p>
     </FaqItem>
   </FaqSection>

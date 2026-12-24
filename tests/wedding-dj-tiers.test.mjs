@@ -34,6 +34,12 @@ describe('wedding packages built markup', () => {
     expect(
       $('.section-nav__link[href="#cost-of-our-dj-services"]'),
     ).toHaveLength(1);
+    expect($('#our-wedding-dj-service-package').next('section').attr('id')).toBe(
+      'cost-of-our-dj-services',
+    );
+    expect($('#cost-of-our-dj-services').nextAll('section').first().attr('id')).toBe(
+      'the-timeline-of-your-wedding-day-music',
+    );
   });
 
   it('uses the shared bottom CTA and keeps the trust footer', () => {
