@@ -121,7 +121,7 @@ export function buildStep5RecapTokens({
     const tokens = [
       eventTypeLabel(eventType),
       recapGuestLabel(attendance),
-      weddingPackageLabel(weddingPackage) || weddingPackageLabel('essentials'),
+      weddingPackageLabel(weddingPackage),
     ].filter(Boolean);
 
     if (normalizeWeddingTier(weddingPackage) === 'essentials') {

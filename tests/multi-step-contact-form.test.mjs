@@ -739,6 +739,9 @@ describe('wedding mode step 4', () => {
     expect(
       dom.window.document.getElementById('mscf-recap-text').textContent,
     ).toBe('Wedding · 100 guests · Signature');
+    expect(
+      dom.window.document.getElementById('mscf-recap-text').textContent,
+    ).not.toMatch(/From \$/);
 
     const fetchMock = vi.fn().mockResolvedValue({
       status: 422,

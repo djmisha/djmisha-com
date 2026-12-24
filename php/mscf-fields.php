@@ -98,6 +98,35 @@ function mscfWeddingPackageLabel(string $value): string
     return $map[$key] ?? '';
 }
 
+function mscfWeddingPackagePrice(string $value): string
+{
+    $map = [
+        'essentials' => 'From $2,500',
+        'signature' => 'From $7,500',
+        'luxury' => 'From $13,500',
+    ];
+    $key = strtolower(trim($value));
+
+    return $map[$key] ?? '';
+}
+
+function mscfWeddingPackageKey(array $data): string
+{
+    $package = strtolower(trim((string) ($data['wedding_package'] ?? '')));
+    if (mscfWeddingPackageLabel($package) !== '') {
+        return $package;
+    }
+
+    $label = strtolower(trim((string) ($data['wedding_package_label'] ?? '')));
+    foreach (['essentials', 'signature', 'luxury'] as $key) {
+        if ($label === $key || strpos($label, $key . ' ') === 0) {
+            return $key;
+        }
+    }
+
+    return '';
+}
+
 function mscfWeddingAddonLabel(string $value): string
 {
     $map = [
@@ -265,12 +294,14 @@ function mscfWeddingPackageValidationError(array $data): string
 
 function mscfWeddingPackageDisplay(array $data): string
 {
-    $label = trim((string) ($data['wedding_package_label'] ?? ''));
-    if ($label !== '') {
-        return $label;
+    $key = mscfWeddingPackageKey($data);
+    $label = mscfWeddingPackageLabel($key);
+    $price = mscfWeddingPackagePrice($key);
+    if ($label === '') {
+        return '';
     }
 
-    return mscfWeddingPackageLabel((string) ($data['wedding_package'] ?? ''));
+    return $price !== '' ? $label . ' (' . $price . ')' : $label;
 }
 
 function mscfWeddingAddonsDisplay(array $data): string

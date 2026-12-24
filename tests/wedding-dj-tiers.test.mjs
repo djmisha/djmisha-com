@@ -36,6 +36,19 @@ describe('wedding packages built markup', () => {
     ).toHaveLength(1);
   });
 
+  it('uses the shared bottom CTA and keeps the trust footer', () => {
+    const cta = $('.call-to-action');
+    expect(cta.find('h2').text()).toBe(
+      'Exceptional events deserve the right soundtrack',
+    );
+    expect(cta.find('p').text()).toBe("Let's bring your musical vision to life");
+    expect(cta.find('button[data-mscf-open]').text().trim()).toBe(
+      'Reserve Your Date',
+    );
+    expect(cta.text()).not.toMatch(/Hire San Diego Wedding DJ/);
+    expect($('#footer.trust-footer')).toHaveLength(1);
+  });
+
   it('renders the three approved cards, bullets, and final CTA labels', () => {
     const cards = section.find('.wedding-packages__card');
     expect(cards).toHaveLength(3);

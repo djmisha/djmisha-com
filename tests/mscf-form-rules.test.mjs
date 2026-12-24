@@ -96,7 +96,7 @@ describe('mscf form rules', () => {
         lighting: 'none',
         uplighting: false,
       }),
-    ).toBe('Wedding · 120 guests · Essentials');
+    ).toBe('Wedding · 120 guests');
 
     expect(
       buildStep5RecapText({
@@ -137,7 +137,7 @@ describe('mscf form rules', () => {
       sound: 'club',
       lighting: 'none',
     });
-    expect(tokens[tokens.length - 1]).toBe('Essentials');
+    expect(tokens).toEqual(['Wedding', '120 guests']);
     expect(tokens.join(' · ').endsWith(' · ')).toBe(false);
   });
 

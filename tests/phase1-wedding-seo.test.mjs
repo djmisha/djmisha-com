@@ -110,7 +110,7 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
       'Our Wedding DJ Service Package',
       'Tailored to your celebration',
       'San Diego Wedding DJ FAQs',
-      'Hire San Diego Wedding DJ',
+      'Exceptional events deserve the right soundtrack',
     ]);
     expect(
       [
@@ -125,18 +125,21 @@ describe('Phase 1 wedding DJ page technical fixes', () => {
     ).toBe(true);
   });
 
-  it('follows the body About and Contact links and leaves the flyout nofollow', () => {
+  it('follows the body About link and leaves the flyout nofollow', () => {
     const about = $('#intro a[href="/about/"]');
-    const contact = $('.call-to-action a[href="/contact/"]');
     const flyout = $('.lets-chat a.show-form[href="/contact/"]');
 
     expect(about).toHaveLength(1);
     expect(normalizeText(about.text())).toBe('DJ Misha');
     expect(about.attr('rel') || '').not.toMatch(/nofollow/);
 
-    expect(contact).toHaveLength(1);
-    expect(normalizeText(contact.text())).toBe('Contact DJ Misha');
-    expect(contact.attr('rel') || '').not.toMatch(/nofollow/);
+    expect($('.call-to-action a[href="/contact/"]')).toHaveLength(0);
+    expect($('.call-to-action h2').text()).toBe(
+      'Exceptional events deserve the right soundtrack',
+    );
+    expect($('.call-to-action p').text()).toBe(
+      "Let's bring your musical vision to life",
+    );
 
     expect(flyout).toHaveLength(1);
     expect(flyout.attr('rel')).toMatch(/nofollow/);

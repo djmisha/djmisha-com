@@ -1234,10 +1234,18 @@ import {
   function handleSubmit() {
     if (submitting) return;
     if (!validateStep(4) || !validateStep(5)) {
+      var step4Ok = isStep4Valid();
       track('form_step_error', {
-        step_number: !validateStep(4) ? 4 : 5,
-        step_name: !validateStep(4) ? STEP_NAMES[4] : STEP_NAMES[5],
+        step_number: step4Ok ? 5 : 4,
+        step_name: step4Ok ? STEP_NAMES[5] : STEP_NAMES[4],
       });
+      if (!step4Ok) {
+        showBanner(
+          isWeddingMode()
+            ? 'Please select a wedding package.'
+            : 'Please select a performance format.',
+        );
+      }
       return;
     }
     hideBanner();

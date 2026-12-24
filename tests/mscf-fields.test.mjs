@@ -580,22 +580,50 @@ echo json_encode([
 
       assertWedding(
         parsed.essentialsAddons,
-        'Essentials',
+        'Essentials (From $2,500)',
         'Ceremony &amp; cocktail sound, Live Saxophone',
       );
       expect(parsed.essentialsAddons.text).toContain(
         'Essentials add-ons: Ceremony & cocktail sound, Live Saxophone',
       );
       expect(parsed.essentialsAddons.owner).toContain('First dance please.');
-      assertWedding(parsed.essentialsPlain, 'Essentials', '');
+      assertWedding(parsed.essentialsPlain, 'Essentials (From $2,500)', '');
       expect(parsed.essentialsPlain.owner).not.toContain('<b>Message:</b>');
-      assertWedding(parsed.signature, 'Signature', '');
-      assertWedding(parsed.luxury, 'Luxury', '');
+      assertWedding(parsed.signature, 'Signature (From $7,500)', '');
+      assertWedding(parsed.luxury, 'Luxury (From $13,500)', '');
       expect(parsed.luxury.text).toContain('Need a late night set.');
 
       expect(parsed.corporate.owner).toContain('Performance Format:');
       expect(parsed.corporate.owner).toContain('Sound:</b> Club');
       expect(parsed.corporate.owner).not.toContain('Wedding Package');
+    },
+  );
+
+  it.skipIf(!hasPhp())(
+    'renders canonical wedding package prices even when the label is spoofed',
+    () => {
+      const output = runPhp(`<?php
+error_reporting(E_ALL);
+ini_set('display_errors', '1');
+set_error_handler(function ($severity, $message, $file, $line) {
+    fwrite(STDERR, "PHP warning: $message in $file:$line\\n");
+    exit(1);
+});
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+echo mscfWeddingPackageDisplay([
+    'event_type' => 'wedding',
+    'wedding_package' => 'signature',
+    'wedding_package_label' => 'Luxury (From $1)',
+]), "\\n";
+echo mscfWeddingPackageDisplay([
+    'event_type' => 'wedding',
+    'wedding_package_label' => 'Essentials',
+]), "\\n";
+`);
+      expect(output.trim().split('\n')).toEqual([
+        'Signature (From $7,500)',
+        'Essentials (From $2,500)',
+      ]);
     },
   );
 
