@@ -4,6 +4,7 @@
  *
  * Receives $data array with multi-step form fields:
  *   name, email, phone, venue, date_time, attendance, vibes[], service, message
+ *   optional: event_type_label, format_label, sound_label, lighting_label, uplighting_label
  * All user-supplied values are escaped with htmlspecialchars().
  */
 
@@ -61,6 +62,21 @@ if (!empty($data['vibes']) && is_array($data['vibes'])) {
 <?php endif; ?>
 <b>Event Date &amp; Time:</b> <?= $e($data['date_time']) ?><br>
 <b>Expected Attendance:</b> <?= $e($data['attendance']) ?><br>
+<?php if (!empty($data['event_type_label'])): ?>
+<b>Event Type:</b> <?= $e($data['event_type_label']) ?><br>
+<?php endif; ?>
+<?php if (!empty($data['format_label'])): ?>
+<b>Performance Format:</b> <?= $e($data['format_label']) ?><br>
+<?php endif; ?>
+<?php if (!empty($data['sound_label'])): ?>
+<b>Sound:</b> <?= $e($data['sound_label']) ?><br>
+<?php endif; ?>
+<?php if (!empty($data['lighting_label'])): ?>
+<b>Lighting:</b> <?= $e($data['lighting_label']) ?><br>
+<?php endif; ?>
+<?php if (!empty($data['uplighting_label'])): ?>
+<b>Architectural Uplighting:</b> <?= $e($data['uplighting_label']) ?><br>
+<?php endif; ?>
 <b>Select a service:</b> <?= $e($data['service']) ?><br>
 <b>Vibes &amp; mood:</b> <?= $vibesDisplay ?><br>
 <b>Message:</b><br>

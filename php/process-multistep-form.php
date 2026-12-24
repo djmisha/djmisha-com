@@ -16,7 +16,10 @@
  *  10. Return success JSON
  *
  * Fields: name, email, phone, venue, date_time, attendance, vibes[], service, message
+ * Optional 5-step fields: event_type, format, format_rate, sound, lighting, uplighting
  */
+
+require_once __DIR__ . '/mscf-fields.php';
 
 // ── Suppress error display ──────────────────────────────────────────────────
 ini_set('display_errors', '0');
@@ -176,6 +179,7 @@ $date_time  = trim(strip_tags($_POST['date_time'] ?? ''));
 $attendance = trim(strip_tags($_POST['attendance'] ?? ''));
 $service    = trim(strip_tags($_POST['service'] ?? ''));
 $message    = trim(strip_tags($_POST['message'] ?? ''));
+$optionalLead = mscfCollectOptionalLeadFields($_POST);
 
 // Sanitize vibes[] — array of strings, each strip_tags + trim
 $rawVibes = $_POST['vibes'] ?? [];
@@ -192,6 +196,9 @@ $vibes = array_values(array_filter(array_map(function ($v) {
 $singleLineFields = [$name, $email, $phone, $venue, $date_time, $attendance, $service];
 foreach ($vibes as $v) {
     $singleLineFields[] = $v;
+}
+foreach (['event_type', 'format', 'format_rate', 'sound', 'lighting', 'uplighting'] as $optionalKey) {
+    $singleLineFields[] = $optionalLead[$optionalKey];
 }
 foreach ($singleLineFields as $value) {
     if (preg_match("/[\r\n]/", $value)) {
@@ -233,6 +240,17 @@ $data = [
     'service'    => $service,
     'vibes'      => $vibes,
     'message'    => $message,
+    'event_type' => $optionalLead['event_type'],
+    'format'     => $optionalLead['format'],
+    'format_rate' => $optionalLead['format_rate'],
+    'sound'      => $optionalLead['sound'],
+    'lighting'   => $optionalLead['lighting'],
+    'uplighting' => $optionalLead['uplighting'],
+    'event_type_label' => $optionalLead['event_type_label'],
+    'format_label' => $optionalLead['format_label'],
+    'sound_label' => $optionalLead['sound_label'],
+    'lighting_label' => $optionalLead['lighting_label'],
+    'uplighting_label' => $optionalLead['uplighting_label'],
 ];
 
 // ── 9. Send emails ──────────────────────────────────────────────────────────

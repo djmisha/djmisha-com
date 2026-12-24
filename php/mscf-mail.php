@@ -74,6 +74,21 @@ function mscfBuildConfirmationText(array $data): string
     }
     $lines[] = 'Event Date & Time: ' . $dateTime;
     $lines[] = 'Expected Attendance: ' . $attendance;
+    if (!empty($data['event_type_label'])) {
+        $lines[] = 'Event Type: ' . (string) $data['event_type_label'];
+    }
+    if (!empty($data['format_label'])) {
+        $lines[] = 'Performance Format: ' . (string) $data['format_label'];
+    }
+    if (!empty($data['sound_label'])) {
+        $lines[] = 'Sound: ' . (string) $data['sound_label'];
+    }
+    if (!empty($data['lighting_label'])) {
+        $lines[] = 'Lighting: ' . (string) $data['lighting_label'];
+    }
+    if (!empty($data['uplighting_label'])) {
+        $lines[] = 'Architectural Uplighting: ' . (string) $data['uplighting_label'];
+    }
     $lines[] = 'Select a service: ' . $service;
     $lines[] = 'Vibes & mood: ' . $vibesDisplay;
     $lines[] = 'Message: ' . $message;

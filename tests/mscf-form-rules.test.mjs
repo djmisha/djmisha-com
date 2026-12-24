@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest';
+import {
+  composeServiceSummary,
+  customDjPrice,
+  formatPrice,
+  lightingDefault,
+  normalizeEventType,
+  normalizeFormat,
+  parseContactQuery,
+  resolvePreselection,
+  showsVenueSound,
+  soundDefaultForGuests,
+} from '../src/scripts/mscf-form-rules.js';
+
+describe('mscf form rules', () => {
+  it('normalizes event types and formats, including aliases', () => {
+    expect(normalizeEventType('Wedding')).toBe('wedding');
+    expect(normalizeEventType('party')).toBe('private');
+    expect(normalizeEventType('unknown')).toBe('');
+    expect(normalizeFormat('DJ & Saxophone')).toBe('dj-sax');
+    expect(normalizeFormat('vinyl-only')).toBe('vinyl');
+    expect(normalizeFormat('custom')).toBe('custom-dj');
+    expect(normalizeFormat('nope')).toBe('');
+  });
+
+  it('switches Custom DJ Set pricing for Private and keeps other rates stable', () => {
+    expect(customDjPrice('private')).toBe('From $2,000');
+    expect(customDjPrice('wedding')).toBe('From $2,500');
+    expect(customDjPrice('corporate')).toBe('From $2,500');
+    expect(customDjPrice('destination')).toBe('From $2,500');
+    expect(customDjPrice('')).toBe('From $2,500');
+    expect(formatPrice('dj-sax', 'private')).toBe('$4,000 – $5,000');
+    expect(formatPrice('dj-sax', 'wedding')).toBe('$4,000 – $5,000');
+    expect(formatPrice('dj-sax', 'wedding')).not.toBe('$4,000');
+    expect(formatPrice('vinyl', 'corporate')).toBe('From $2,500');
+    expect(composeServiceSummary('custom-dj', 'private')).toBe(
+      'Custom DJ Set — 4 hrs (From $2,000)',
+    );
+  });
+
+  it('maps guest-count cutoffs onto Sound defaults', () => {
+    expect(soundDefaultForGuests(25)).toBe('essential');
+    expect(soundDefaultForGuests(99)).toBe('essential');
+    expect(soundDefaultForGuests(100)).toBe('club');
+    expect(soundDefaultForGuests(200)).toBe('club');
+    expect(soundDefaultForGuests(201)).toBe('concert');
+    expect(soundDefaultForGuests(250)).toBe('concert');
+  });
+
+  it('shows Venue provides sound only for Corporate and Destination', () => {
+    expect(showsVenueSound('corporate')).toBe(true);
+    expect(showsVenueSound('destination')).toBe(true);
+    expect(showsVenueSound('wedding')).toBe(false);
+    expect(showsVenueSound('private')).toBe(false);
+    expect(showsVenueSound('')).toBe(false);
+  });
+
+  it('defaults Lighting to Dance Floor for Wedding/Private and None for Corporate/Destination', () => {
+    expect(lightingDefault('wedding')).toBe('dance-floor');
+    expect(lightingDefault('private')).toBe('dance-floor');
+    expect(lightingDefault('corporate')).toBe('none');
+    expect(lightingDefault('destination')).toBe('none');
+  });
+
+  it('parses /contact/ query params and prefers them over page props', () => {
+    expect(parseContactQuery('?event=wedding&format=vinyl')).toEqual({
+      eventType: 'wedding',
+      format: 'vinyl',
+    });
+    expect(parseContactQuery('eventType=destination&format=dj-sax')).toEqual({
+      eventType: 'destination',
+      format: 'dj-sax',
+    });
+    expect(
+      resolvePreselection({
+        search: '?event=corporate',
+        propEventType: 'wedding',
+        propFormat: 'vinyl',
+      }),
+    ).toEqual({
+      eventType: 'corporate',
+      format: 'vinyl',
+    });
+  });
+});

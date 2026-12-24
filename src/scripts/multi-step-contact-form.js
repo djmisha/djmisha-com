@@ -7,11 +7,23 @@
  *
  * Steps:
  *   1 — Name / Email / Phone
- *   2 — Event Date & Time / Attendance Slider
+ *   2 — Event Type / Venue / Date & Time / Attendance Slider
  *   3 — Mood Selection (9 tiles, multi-select)
- *   4 — Service Selection (4 radio cards)
+ *   4 — Performance Format / Sound / Lighting / Uplighting
  *   5 — Message + Submit
  */
+import {
+  composeServiceSummary,
+  customDjPrice,
+  formatPrice,
+  lightingDefault,
+  normalizeEventType,
+  normalizeFormat,
+  resolvePreselection,
+  showsVenueSound,
+  soundDefaultForGuests,
+} from './mscf-form-rules.js';
+
 (function () {
   'use strict';
 
@@ -46,13 +58,16 @@
     };
   }
 
-  function normalizeService(value) {
-    var v = value || '';
-    if (v.indexOf('Saxophone') !== -1) return 'sax';
-    if (v.indexOf('Wedding') === 0) return 'wedding';
-    if (v.indexOf('Corporate') === 0) return 'corporate';
-    if (v.indexOf('Private Party') === 0) return 'party';
-    return v ? 'other' : '';
+  function normalizeService(format, eventType) {
+    var normalizedFormat = normalizeFormat(format);
+    if (normalizedFormat === 'dj-sax') return 'sax';
+    if (normalizedFormat === 'vinyl') return 'vinyl';
+    var normalizedEvent = normalizeEventType(eventType);
+    if (normalizedEvent === 'wedding') return 'wedding';
+    if (normalizedEvent === 'corporate') return 'corporate';
+    if (normalizedEvent === 'private') return 'party';
+    if (normalizedEvent === 'destination') return 'destination';
+    return normalizedFormat || '';
   }
 
   // ── Default state ────────────────────────────────────────────────────────
@@ -61,10 +76,19 @@
     name: '',
     email: '',
     phone: '',
+    event_type: '',
     venue: '',
     date_time: '',
     attendance: '100',
     moods: [],
+    format: 'custom-dj',
+    sound: 'club',
+    lighting: 'dance-floor',
+    uplighting: false,
+    soundManual: false,
+    lightingManual: false,
+    eventTypeManual: false,
+    formatManual: false,
     service: '',
     message: '',
     formLoadedAt: 0,
@@ -112,6 +136,68 @@
     return (ctx || document).querySelectorAll(sel);
   }
 
+  function syncServiceSummary() {
+    state.service = composeServiceSummary(state.format, state.event_type);
+  }
+
+  function applyStep4Defaults(resetManual) {
+    if (resetManual) {
+      state.soundManual = false;
+      state.lightingManual = false;
+    }
+
+    if (!showsVenueSound(state.event_type) && state.sound === 'venue') {
+      state.soundManual = false;
+    }
+
+    if (!state.soundManual) {
+      state.sound = soundDefaultForGuests(state.attendance);
+    }
+
+    if (!state.lightingManual) {
+      state.lighting = lightingDefault(state.event_type);
+    }
+
+    if (!state.format) {
+      state.format = 'custom-dj';
+    }
+
+    syncServiceSummary();
+  }
+
+  function applyPreselection() {
+    var modal = byId('mscf-modal');
+    var preselect = resolvePreselection({
+      search: window.location.search,
+      propEventType: modal ? modal.getAttribute('data-event-type') : '',
+      propFormat: modal ? modal.getAttribute('data-format') : '',
+    });
+
+    if (preselect.eventType && !state.eventTypeManual) {
+      if (state.event_type !== preselect.eventType) {
+        state.event_type = preselect.eventType;
+        applyStep4Defaults(true);
+      } else if (!state.event_type) {
+        state.event_type = preselect.eventType;
+      }
+    }
+
+    if (preselect.format && !state.formatManual) {
+      state.format = preselect.format;
+    } else if (!normalizeFormat(state.format)) {
+      state.format = 'custom-dj';
+    }
+
+    if (!state.event_type) {
+      applyStep4Defaults(false);
+    } else if (!state.soundManual || !state.lightingManual) {
+      applyStep4Defaults(false);
+    }
+
+    syncServiceSummary();
+    saveState();
+  }
+
   // ── Validation ───────────────────────────────────────────────────────────
   function nonWs(str) {
     return (str || '').replace(/\s/g, '').length;
@@ -126,7 +212,9 @@
   }
 
   function isStep2Valid() {
-    return nonWs(state.date_time) >= 2;
+    return (
+      normalizeEventType(state.event_type) !== '' && nonWs(state.date_time) >= 2
+    );
     // attendance slider always carries a value, never empty
   }
 
@@ -135,7 +223,7 @@
   }
 
   function isStep4Valid() {
-    return (state.service || '').trim() !== '';
+    return (normalizeFormat(state.format) || '') !== '';
   }
 
   function isStep5Valid() {
@@ -211,6 +299,13 @@
     }
 
     if (n === 2) {
+      if (normalizeEventType(state.event_type) === '') {
+        showFieldError('event_type', 'Please select an event type.');
+        ok = false;
+      } else {
+        clearFieldError('event_type');
+      }
+
       if (nonWs(state.date_time) < 2) {
         showFieldError('date_time', 'Please enter your event date and time.');
         ok = false;
@@ -237,9 +332,9 @@
 
     if (n === 4) {
       var serviceErr = byId('mscf-error-service');
-      if ((state.service || '').trim() === '') {
+      if ((normalizeFormat(state.format) || '') === '') {
         if (serviceErr) {
-          serviceErr.textContent = 'Please select a service package.';
+          serviceErr.textContent = 'Please select a performance format.';
           serviceErr.style.display = 'block';
         }
         ok = false;
@@ -316,6 +411,54 @@
     }
   }
 
+  function setPillSelection(name, value) {
+    qsa('input[name="' + name + '"]').forEach(function (input) {
+      input.checked = input.value === value;
+      var pill = input.closest('.mscf-pill');
+      if (pill) pill.classList.toggle('is-selected', input.checked);
+    });
+  }
+
+  function updateCustomDjPrice() {
+    var priceEl = byId('mscf-price-custom-dj');
+    if (priceEl) priceEl.textContent = customDjPrice(state.event_type);
+  }
+
+  function updateVenueSoundVisibility() {
+    var venuePill = byId('mscf-sound-venue');
+    var soundRow = byId('mscf-sound-row');
+    var show = showsVenueSound(state.event_type);
+    if (venuePill) {
+      if (show) venuePill.removeAttribute('hidden');
+      else venuePill.setAttribute('hidden', '');
+    }
+    if (soundRow) {
+      soundRow.classList.toggle('mscf-sound-n4', show);
+      soundRow.classList.toggle('mscf-sound-n3', !show);
+    }
+  }
+
+  function renderStep4() {
+    updateCustomDjPrice();
+    updateVenueSoundVisibility();
+
+    qsa('input[name="mscf-format"]').forEach(function (r) {
+      r.checked = r.value === state.format;
+      var card = r.closest('.mscf-service-card');
+      if (card) card.classList.toggle('mscf-service-card--selected', r.checked);
+    });
+
+    setPillSelection('mscf-sound', state.sound);
+    setPillSelection('mscf-lighting', state.lighting);
+
+    var uplight = document.querySelector('input[name="mscf-uplighting"]');
+    if (uplight) {
+      uplight.checked = !!state.uplighting;
+      var chip = uplight.closest('.mscf-chip');
+      if (chip) chip.classList.toggle('is-selected', uplight.checked);
+    }
+  }
+
   // ── Restore field values from state into DOM ─────────────────────────────
   function restoreFields(n) {
     if (n === 1) {
@@ -323,6 +466,7 @@
       setVal('mscf-input-email', state.email);
       setVal('mscf-input-phone', state.phone);
     } else if (n === 2) {
+      setPillSelection('event_type', state.event_type);
       setVal('mscf-input-venue', state.venue);
       setVal('mscf-input-date_time', state.date_time);
       var slider = byId('mscf-input-attendance');
@@ -335,12 +479,8 @@
         cb.checked = state.moods.indexOf(cb.value) !== -1;
       });
     } else if (n === 4) {
-      qsa('input[name="mscf-service"]').forEach(function (r) {
-        r.checked = r.value === state.service;
-        var card = r.closest('.mscf-service-card');
-        if (card)
-          card.classList.toggle('mscf-service-card--selected', r.checked);
-      });
+      applyStep4Defaults(false);
+      renderStep4();
     } else if (n === 5) {
       setVal('mscf-input-message', state.message);
     }
@@ -535,6 +675,22 @@
       });
     }
 
+    // Step 2 — event type
+    qsa('input[name="event_type"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        var nextType = normalizeEventType(this.value);
+        var changed = state.event_type !== nextType;
+        state.event_type = nextType;
+        state.eventTypeManual = true;
+        if (changed) applyStep4Defaults(true);
+        saveState();
+        setPillSelection('event_type', state.event_type);
+        renderStep4();
+        clearFieldError('event_type');
+        updateActionButtons();
+      });
+    });
+
     // Step 2 — venue / location
     var venueEl = byId('mscf-input-venue');
     if (venueEl) {
@@ -560,8 +716,12 @@
     if (sliderEl) {
       sliderEl.addEventListener('input', function () {
         state.attendance = this.value;
+        if (!state.soundManual) {
+          state.sound = soundDefaultForGuests(state.attendance);
+        }
         saveState();
         updateSliderBubble();
+        renderStep4();
         updateActionButtons();
       });
     }
@@ -583,12 +743,13 @@
       });
     });
 
-    // Step 4 — service radio cards
-    qsa('input[name="mscf-service"]').forEach(function (r) {
+    // Step 4 — performance format
+    qsa('input[name="mscf-format"]').forEach(function (r) {
       r.addEventListener('change', function () {
-        state.service = this.value;
+        state.format = normalizeFormat(this.value) || 'custom-dj';
+        state.formatManual = true;
+        syncServiceSummary();
         saveState();
-        // Update card selected styling
         qsa('.mscf-service-card').forEach(function (card) {
           card.classList.remove('mscf-service-card--selected');
         });
@@ -602,6 +763,41 @@
         updateActionButtons();
       });
     });
+
+    // Step 4 — sound
+    qsa('input[name="mscf-sound"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        state.sound = this.value;
+        state.soundManual = true;
+        if (state.sound === 'venue') {
+          state.lighting = 'none';
+          state.lightingManual = false;
+        }
+        saveState();
+        renderStep4();
+      });
+    });
+
+    // Step 4 — lighting
+    qsa('input[name="mscf-lighting"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        state.lighting = this.value;
+        state.lightingManual = true;
+        saveState();
+        setPillSelection('mscf-lighting', state.lighting);
+      });
+    });
+
+    // Step 4 — architectural uplighting
+    var uplightEl = document.querySelector('input[name="mscf-uplighting"]');
+    if (uplightEl) {
+      uplightEl.addEventListener('change', function () {
+        state.uplighting = !!this.checked;
+        saveState();
+        var chip = this.closest('.mscf-chip');
+        if (chip) chip.classList.toggle('is-selected', this.checked);
+      });
+    }
 
     // Step 5 — message
     var msgEl = byId('mscf-input-message');
@@ -640,16 +836,23 @@
 
   // ── Form submission ──────────────────────────────────────────────────────
   function submitForm(token) {
+    syncServiceSummary();
     var params = new URLSearchParams();
     params.append('name', state.name);
     params.append('email', state.email);
     params.append('phone', state.phone);
+    params.append('event_type', state.event_type);
     params.append('venue', state.venue);
     params.append('date_time', state.date_time);
     params.append('attendance', state.attendance);
     state.moods.forEach(function (mood) {
       params.append('vibes[]', mood);
     });
+    params.append('format', state.format);
+    params.append('format_rate', formatPrice(state.format, state.event_type));
+    params.append('sound', state.sound);
+    params.append('lighting', state.lighting);
+    params.append('uplighting', state.uplighting ? 'yes' : 'no');
     params.append('service', state.service);
     params.append('message', state.message);
     params.append('website', ''); // honeypot — empty for real users
@@ -681,7 +884,10 @@
             'generate_lead',
             Object.assign(
               {
-                service_selected: normalizeService(state.service),
+                service_selected: normalizeService(
+                  state.format,
+                  state.event_type,
+                ),
                 lead_path:
                   location.pathname.indexOf('/contact') === 0
                     ? 'contact_page'
@@ -757,6 +963,7 @@
     if (metaKey) RECAPTCHA_SITE_KEY = metaKey.getAttribute('content') || '';
 
     loadState();
+    applyPreselection();
 
     // Trigger button — opens modal
     var triggerBtn = byId('mscf-trigger-btn');
@@ -807,6 +1014,8 @@
 
     // Initialize slider bubble on load
     updateSliderBubble();
+    renderStep4();
+    setPillSelection('event_type', state.event_type);
 
     // Recalculate slider bubble position on window resize
     window.addEventListener('resize', updateSliderBubble);
@@ -831,6 +1040,8 @@
       EMAIL_RE: EMAIL_RE,
       PHONE_RE: PHONE_RE,
       state: state,
+      applyStep4Defaults: applyStep4Defaults,
+      applyPreselection: applyPreselection,
     };
   }
 })();

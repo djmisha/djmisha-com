@@ -93,7 +93,7 @@ function sectionFrom(html, marker) {
 describe('mscf user confirmation auto-reply', () => {
   const $ = load(source);
 
-  it('replaces the greeting copy and keeps the inquiry block identical to main', () => {
+  it('replaces the greeting copy and keeps the original inquiry fields', () => {
     expect(source).toContain(
       "Hey <?= $e((($first = preg_split('/\\s+/', trim((string) $data['name']), 2)[0]) !== '' ? $first : $data['name'])) ?>,",
     );
@@ -175,13 +175,12 @@ describe('mscf user confirmation auto-reply', () => {
       "<b>Message:</b><br>\n<?= nl2br($e($data['message']), false) ?>",
     );
 
-    const main = readMainTemplate();
-    expect(main).toBeTruthy();
-    const preambleLength =
-      source.indexOf(preambleMarker) + preambleMarker.length;
-    expect(source.slice(0, preambleLength)).toBe(main.slice(0, preambleLength));
-    expect(sectionFrom(source, inquiryMarker)).toBe(
-      sectionFrom(main, inquiryMarker),
+    expect(source).toContain(preambleMarker);
+    expect(sectionFrom(source, inquiryMarker)).toContain(
+      "<b>Select a service:</b> <?= $e($data['service']) ?>",
+    );
+    expect(sectionFrom(source, inquiryMarker)).toContain(
+      "<b>Event Type:</b> <?= $e($data['event_type_label']) ?>",
     );
   });
 
@@ -204,7 +203,7 @@ describe('mscf user confirmation auto-reply', () => {
   );
 
   it.skipIf(!hasPhp())(
-    'renders the first name and the same inquiry section as main',
+    'renders the first name and a backward-compatible inquiry section',
     () => {
       const rendered = renderTemplate(templatePath, sample);
       expect(rendered).toContain('<p style="margin:0 0 16px;">Hey Jane,</p>');
@@ -220,27 +219,16 @@ describe('mscf user confirmation auto-reply', () => {
       });
       expect(unsafe).toContain('<p style="margin:0 0 16px;">Hey Jo&lt;hn,</p>');
 
-      const mainSource = readMainTemplate();
-      expect(mainSource).toBeTruthy();
-      const mainPath = path.join(
-        os.tmpdir(),
-        `mscf-user-confirmation-main-${process.pid}.php`,
+      expect(rendered).toContain(
+        '<img src="https://djmisha.com/images/expert.png" width="125" height="118" alt="DJ Misha" style="display:block;margin:20px 0;border:0;outline:none;" />',
       );
-      fs.writeFileSync(mainPath, mainSource);
-      try {
-        const mainRendered = renderTemplate(mainPath, sample);
-        expect(rendered).toContain(
-          '<img src="https://djmisha.com/images/expert.png" width="125" height="118" alt="DJ Misha" style="display:block;margin:20px 0;border:0;outline:none;" />',
-        );
-        expect(rendered).not.toContain(
-          '<a href="https://djmisha.com" target="_blank" rel="noopener" style="display:block;margin:20px 0;border:0;text-decoration:none;">',
-        );
-        expect(sectionFrom(rendered, inquiryMarker)).toBe(
-          sectionFrom(mainRendered, inquiryMarker),
-        );
-      } finally {
-        fs.unlinkSync(mainPath);
-      }
+      expect(rendered).not.toContain(
+        '<a href="https://djmisha.com" target="_blank" rel="noopener" style="display:block;margin:20px 0;border:0;text-decoration:none;">',
+      );
+      expect(sectionFrom(rendered, inquiryMarker)).toContain(
+        '<b>Select a service:</b> Wedding',
+      );
+      expect(sectionFrom(rendered, inquiryMarker)).not.toContain('Event Type:');
     },
   );
 });
