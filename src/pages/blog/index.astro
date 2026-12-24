@@ -1,50 +1,141 @@
 ---
-import BlogLayout from '../../layouts/BlogLayout.astro';
+import LandingLayout from '../../layouts/LandingLayout.astro';
+import HeroSection from '../../components/HeroSection.astro';
+import BlogCard from '../../components/BlogCard.astro';
+import CallToAction from '../../components/CallToAction.astro';
+import MultiStepContactForm from '../../components/MultiStepContactForm.astro';
 import { buildJsonLd } from '../../data/schema';
 import { SITE_URL } from '../../data/config';
 import { blogPosts } from '../../data/blog-posts';
 
-const jsonLd = buildJsonLd({
-  '@context': 'http://schema.org/',
-  '@type': 'WebPage',
-  url: `${SITE_URL}/blog/`,
-  headline: "DJ Misha's Blog",
-  mainEntityOfPage: `${SITE_URL}/blog/`,
-  about:
-    'DJ tips, wedding music guides, and behind-the-scenes insights from DJ Misha. Read about event planning, song requests, and creating unforgettable celebrations.',
-});
-const blogDesc =
-  'DJ tips, wedding music guides, and behind-the-scenes insights from DJ Misha. Read about event planning, song requests, and creating unforgettable celebrations.';
+const title = "DJ Misha's Blog - Wedding & Event Music Guides";
+const description =
+  'Wedding music guides, DJ pricing breakdowns, song request advice, and event planning tips from DJ Misha for weddings, parties, and events.';
+const canonicalUrl = `${SITE_URL}/blog/`;
+const ogImage = `${SITE_URL}/images/blog/wedding-your-music.webp`;
+
+const jsonLd = buildJsonLd(
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: "DJ Misha's Blog",
+    description,
+    url: canonicalUrl,
+    mainEntityOfPage: canonicalUrl,
+    blogPost: blogPosts.map((post) => ({
+      '@type': 'BlogPosting',
+      headline: post.title,
+      url: `${SITE_URL}/blog/${post.slug}/`,
+    })),
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: blogPosts.map((post, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: post.title,
+        url: `${SITE_URL}/blog/${post.slug}/`,
+      })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: canonicalUrl,
+      },
+    ],
+  },
+);
 ---
 
-<BlogLayout
-  title="DJ Misha's Blog"
-  pageHeading="DJ Misha's Blog"
-  description={blogDesc}
-  canonicalUrl={`${SITE_URL}/blog/`}
-  ogTitle="DJ Misha's Blog"
-  ogImage={`${SITE_URL}/images/logo-djmisha.png`}
-  ogUrl={`${SITE_URL}/blog/`}
+<LandingLayout
+  footer="default"
+  title={title}
+  description={description}
+  canonicalUrl={canonicalUrl}
+  ogTitle={title}
+  ogDescription={description}
+  ogImage={ogImage}
+  ogUrl={canonicalUrl}
   ogType="website"
-  twitterTitle="DJ Misha's Blog"
-  twitterImage={`${SITE_URL}/images/logo-djmisha.png`}
+  twitterTitle={title}
+  twitterDescription={description}
+  twitterImage={ogImage}
   jsonLd={jsonLd}
 >
-  {
-    blogPosts.map((post, i) => (
-      <section class="col-4 col-12-small">
-        <a href={`/blog/${post.slug}/`} rel="bookmark" class="blog-card__link">
-          <img
-            class="blog-card__img"
-            src={post.image}
-            alt={post.title}
-            width={post.imageWidth}
-            height={post.imageHeight}
-            loading={i === 0 ? 'eager' : 'lazy'}
+  <HeroSection
+    backgroundImage="/images/banner.webp"
+    backgroundPosition="center"
+    alt="DJ booth mixer and decks lit in blue"
+    scrollTarget="#blog-posts"
+  >
+    <p slot="headline">Guides & Stories</p>
+    <h1 slot="title">DJ Misha's Blog</h1>
+  </HeroSection>
+
+  <section id="blog-posts" class="blog-index">
+    <div class="blog-index__grid">
+      {
+        blogPosts.map((post, index) => (
+          <BlogCard
+            title={post.title}
+            slug={post.slug}
+            image={post.image}
+            imageAlt={post.imageAlt}
+            imageWidth={post.imageWidth}
+            imageHeight={post.imageHeight}
+            category={post.category}
+            excerpt={post.excerpt}
+            heading="h2"
+            loading={index === 0 ? 'eager' : 'lazy'}
+            trackLocation="blog_index"
           />
-          <h2 class="blog-card__title">{post.title}</h2>
-        </a>
-      </section>
-    ))
+        ))
+      }
+    </div>
+  </section>
+
+  <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
+    <h2>Exceptional events deserve the right soundtrack</h2>
+    <p>Let's bring your musical vision to life</p>
+  </CallToAction>
+
+  <MultiStepContactForm showTrigger={false} />
+</LandingLayout>
+
+<style>
+  .blog-index {
+    padding: var(--section-padding-y) var(--section-padding-x);
   }
-</BlogLayout>
+
+  .blog-index__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.25rem, 2.4vw, 1.85rem);
+    max-width: 78em;
+    margin: 0 auto;
+  }
+
+  @media screen and (min-width: 737px) and (max-width: 980px) {
+    .blog-index__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .blog-index__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+</style>

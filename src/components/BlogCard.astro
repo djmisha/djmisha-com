@@ -1,0 +1,150 @@
+---
+export interface Props {
+  title: string;
+  slug: string;
+  image: string;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
+  category: string;
+  excerpt: string;
+  heading?: 'h2' | 'h4';
+  loading?: 'eager' | 'lazy';
+  trackLocation?: string;
+}
+
+const {
+  title,
+  slug,
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  category,
+  excerpt,
+  heading = 'h2',
+  loading = 'lazy',
+  trackLocation = 'blog_index',
+} = Astro.props;
+
+const Heading = heading;
+const href = `/blog/${slug}/`;
+---
+
+<article class="blog-card">
+  <a
+    href={href}
+    class="blog-card__link"
+    data-track-event="internal_link_click"
+    data-track-location={trackLocation}
+    data-track-label={`blog_${slug}`}
+  >
+    <img
+      class="blog-card__img"
+      src={image}
+      alt={imageAlt}
+      width={imageWidth}
+      height={imageHeight}
+      loading={loading}
+      decoding="async"
+    />
+    <div class="blog-card__body">
+      <span class="blog-card__category">{category}</span>
+      <Heading class="blog-card__title">{title}</Heading>
+      <p class="blog-card__excerpt">{excerpt}</p>
+      <span class="blog-card__cta">Read guide →</span>
+    </div>
+  </a>
+</article>
+
+<style>
+  .blog-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+  }
+
+  .blog-card:hover,
+  .blog-card:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .blog-card__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--color-text-strong);
+    text-decoration: none;
+    border: 0;
+    border-bottom: none;
+  }
+
+  .blog-card__link:hover,
+  .blog-card__link:focus-visible {
+    color: var(--color-text-strong);
+    text-decoration: none;
+    border-bottom: none;
+  }
+
+  .blog-card__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .blog-card__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .blog-card__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.7rem;
+    padding: 1.25rem 1.35rem 1.4rem;
+  }
+
+  .blog-card__category {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .blog-card__title {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    font-weight: 300;
+    color: var(--color-text-strong);
+  }
+
+  .blog-card__excerpt {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 300;
+    line-height: 1.6;
+    color: var(--color-text);
+  }
+
+  .blog-card__cta {
+    margin-top: auto;
+    font-size: 0.9rem;
+    font-weight: 300;
+    color: var(--color-text-strong);
+  }
+
+  .blog-card:hover .blog-card__cta,
+  .blog-card:focus-within .blog-card__cta {
+    color: var(--color-accent);
+  }
+</style>
