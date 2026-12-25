@@ -7,6 +7,7 @@ import { buildJsonLdWithRating } from '../data/schema';
 import { PHONE } from '../data/config';
 import { blogPosts } from '../data/blog-posts';
 import BlogCard from '../components/BlogCard.astro';
+import HomeVideoCard from '../components/HomeVideoCard.astro';
 import reviews from '../data/reviews.json';
 
 const jsonLd = buildJsonLdWithRating({
@@ -14,6 +15,46 @@ const jsonLd = buildJsonLdWithRating({
   reviewCount: reviews.totalReviews,
 });
 const homeBlogPosts = blogPosts.slice(0, 3);
+const homeVideos = [
+  {
+    href: 'https://www.youtube.com/embed/pC1JDp0rNCk',
+    title: 'Margarita Month Festival',
+    image: '/images/vid4.webp',
+    imageAlt:
+      'Festival guests dancing in purple leis at Margarita Month Festival',
+    imageWidth: 1280,
+    imageHeight: 720,
+    trackLabel: 'video_pC1JDp0rNCk',
+  },
+  {
+    href: 'https://www.youtube.com/embed/TJjdCK0Qq1c',
+    title: 'Banana Republic Event',
+    image: '/images/vid1.webp',
+    imageAlt:
+      'DJ performing for a packed dance floor at a Banana Republic event',
+    imageWidth: 640,
+    imageHeight: 360,
+    trackLabel: 'video_TJjdCK0Qq1c',
+  },
+  {
+    href: 'https://www.youtube.com/embed/lQkUsgD0Bio',
+    title: 'Uncorked Wine Festival',
+    image: '/images/vid2.webp',
+    imageAlt: 'Guests posing in flower leis at Uncorked Wine Festival',
+    imageWidth: 480,
+    imageHeight: 270,
+    trackLabel: 'video_lQkUsgD0Bio',
+  },
+  {
+    href: 'https://www.youtube.com/embed/zcSpRqKdBvI',
+    title: 'Pacific Magazine Festival',
+    image: '/images/vid3.webp',
+    imageAlt: 'Guests with drinks and leis at Pacific Magazine Festival',
+    imageWidth: 640,
+    imageHeight: 360,
+    trackLabel: 'video_zcSpRqKdBvI',
+  },
+];
 const bannerPreload =
   '<link rel="preload" as="image" href="/images/banner.webp" type="image/webp" fetchpriority="high" />';
 ---
@@ -374,89 +415,60 @@ const bannerPreload =
       <div class="container">
         <header class="major">
           <h3>Watch Videos</h3>
-          <div class="row uniform">
-            <section class="col-3 col-12-medium">
-              <a
-                href="https://www.youtube.com/embed/pC1JDp0rNCk"
-                data-fancybox
-                data-track-event="video_play"
-                data-track-location="home_videos"
-                data-track-label="video_pC1JDp0rNCk"
-              >
-                <img
-                  src="/images/vid4.webp"
-                  alt="play video"
-                  width="1280"
-                  height="720"
-                  style="width: 100%;"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <p>Margarita Month Festival</p>
-            </section>
-            <section class="col-3 col-12-medium">
-              <a
-                href="https://www.youtube.com/embed/TJjdCK0Qq1c"
-                data-fancybox
-                data-track-event="video_play"
-                data-track-location="home_videos"
-                data-track-label="video_TJjdCK0Qq1c"
-              >
-                <img
-                  src="/images/vid1.webp"
-                  alt="play video"
-                  width="640"
-                  height="360"
-                  style="width: 100%;"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <p>Banana Republic Corporate Event with DJ + Saxophone</p>
-            </section>
-            <section class="col-3 col-12-medium">
-              <a
-                href="https://www.youtube.com/embed/lQkUsgD0Bio"
-                data-fancybox
-                data-track-event="video_play"
-                data-track-location="home_videos"
-                data-track-label="video_lQkUsgD0Bio"
-              >
-                <img
-                  src="/images/vid2.webp"
-                  alt="play video"
-                  width="480"
-                  height="270"
-                  style="width: 100%;"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <p>Uncorked Wine Festival</p>
-            </section>
-            <section class="col-3 col-12-medium">
-              <a
-                href="https://www.youtube.com/embed/zcSpRqKdBvI"
-                data-fancybox
-                data-track-event="video_play"
-                data-track-location="home_videos"
-                data-track-label="video_zcSpRqKdBvI"
-              >
-                <img
-                  src="/images/vid3.webp"
-                  alt="play video"
-                  width="640"
-                  height="360"
-                  style="width: 100%;"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </a>
-              <p>Pacific Magazine Festival</p>
-            </section>
-          </div>
         </header>
+        <div class="home-videos" data-home-videos>
+          <div class="home-videos__grid">
+            {
+              homeVideos
+                .slice(0, 2)
+                .map((video) => (
+                  <HomeVideoCard
+                    href={video.href}
+                    title={video.title}
+                    image={video.image}
+                    imageAlt={video.imageAlt}
+                    imageWidth={video.imageWidth}
+                    imageHeight={video.imageHeight}
+                    trackLabel={video.trackLabel}
+                  />
+                ))
+            }
+            <div id="home-videos-more" class="home-videos__more">
+              {
+                homeVideos
+                  .slice(2)
+                  .map((video) => (
+                    <HomeVideoCard
+                      href={video.href}
+                      title={video.title}
+                      image={video.image}
+                      imageAlt={video.imageAlt}
+                      imageWidth={video.imageWidth}
+                      imageHeight={video.imageHeight}
+                      trackLabel={video.trackLabel}
+                      extra={true}
+                    />
+                  ))
+              }
+            </div>
+          </div>
+          <div class="home-videos__toggle-wrap">
+            <button
+              type="button"
+              class="home-videos__toggle"
+              data-home-videos-toggle
+              aria-expanded="false"
+              aria-controls="home-videos-more"
+            >
+              <span data-home-videos-label>Show more videos</span>{' '}
+              <span
+                class="home-videos__arrow"
+                data-home-videos-arrow
+                aria-hidden="true">↓</span
+              >
+            </button>
+          </div>
+        </div>
 
         <h3>Latest From DJ Misha's Blog</h3>
         <div class="home-blog-grid">
@@ -677,6 +689,67 @@ const bannerPreload =
     }
   }
 
+  #four header.major {
+    margin-bottom: 1.75rem;
+  }
+
+  .home-videos {
+    margin: 0 0 3.25rem;
+  }
+
+  .home-videos__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(0.55rem, 1.4vw, 1.35rem);
+    text-align: left;
+  }
+
+  .home-videos__more {
+    display: contents;
+  }
+
+  .home-videos__toggle-wrap {
+    display: none;
+    text-align: center;
+    margin-top: 1.35rem;
+  }
+
+  .home-videos__toggle {
+    appearance: none;
+    font-family: inherit;
+    font-weight: 300;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.88);
+    padding: 0.7rem 1.5rem;
+    height: auto;
+    line-height: 1.4;
+    font-size: 0.95rem;
+    border-radius: 0;
+    transition:
+      border-color 0.2s ease-in-out,
+      color 0.2s ease-in-out,
+      background-color 0.2s ease-in-out;
+  }
+
+  .home-videos__toggle:hover,
+  .home-videos__toggle:focus-visible {
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  .home-videos__toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .home-videos__arrow {
+    display: inline-block;
+    margin-left: 0.5em;
+    color: var(--color-accent);
+  }
+
   .home-blog-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -692,6 +765,23 @@ const bannerPreload =
   }
 
   @media screen and (max-width: 736px) {
+    .home-videos__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.15rem;
+    }
+
+    .home-videos__more {
+      display: none;
+    }
+
+    .home-videos.is-expanded .home-videos__more {
+      display: contents;
+    }
+
+    .home-videos__toggle-wrap {
+      display: block;
+    }
+
     .home-blog-grid {
       grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
@@ -699,6 +789,12 @@ const bannerPreload =
 
     .home-blog-item--desktop {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-videos__toggle {
+      transition: none;
     }
   }
 </style>

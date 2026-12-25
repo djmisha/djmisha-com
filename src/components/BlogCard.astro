@@ -110,6 +110,7 @@ const href = `/blog/${slug}/`;
     flex: 1;
     gap: 0.7rem;
     padding: 1.25rem 1.35rem 1.4rem;
+    text-align: left;
   }
 
   .blog-card__category {
@@ -120,12 +121,27 @@ const href = `/blog/${slug}/`;
     color: var(--color-accent);
   }
 
+  .blog-card h2.blog-card__title,
+  .blog-card h4.blog-card__title,
   .blog-card__title {
     margin: 0;
+    padding: 0;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: left;
     font-size: 1.15rem;
     line-height: 1.4;
     font-weight: 300;
     color: var(--color-text-strong);
+  }
+
+  :global(#four) .blog-card h4.blog-card__title,
+  :global(#four.special) .blog-card h4.blog-card__title,
+  :global(section.special) .blog-card h4.blog-card__title,
+  :global(header.major) .blog-card h4.blog-card__title {
+    padding: 0;
+    padding-left: 0;
+    text-align: left;
   }
 
   .blog-card__excerpt {

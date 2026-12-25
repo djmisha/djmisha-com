@@ -4079,21 +4079,30 @@ body.contact-page #content > .wp-block-image {
   object-fit: cover;
 }
 
-.blog-card__title {
-  padding: 14px 16px;
-  font-size: 0.85em;
-  line-height: 1.4;
-  font-weight: 600;
-  color: var(--color-text-strong);
-  margin: 0;
-  /* Reserve space for 2 lines so cards align evenly */
-  min-height: calc(2 * 1.4em + 28px);
+.blog-card__body {
+  text-align: left;
 }
 
-@media screen and (max-width: 736px) {
-  .blog-card__title {
-    min-height: 0;
-  }
+.blog-card h2.blog-card__title,
+.blog-card h4.blog-card__title,
+.blog-card__title {
+  padding: 0;
+  padding-left: 0;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  font-weight: 300;
+  color: var(--color-text-strong);
+  margin: 0;
+  text-align: left;
+}
+
+#four .blog-card h4.blog-card__title,
+#four.wrapper.special .blog-card h4.blog-card__title,
+section.special .blog-card .blog-card__title,
+header.major .blog-card .blog-card__title {
+  padding: 0;
+  padding-left: 0;
+  text-align: left;
 }
 
 /* XLarge */
