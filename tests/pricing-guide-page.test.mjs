@@ -12,6 +12,21 @@ const pagePath = path.join(
 );
 const html = fs.readFileSync(pagePath, 'utf8');
 const $ = load(html);
+const distDir = path.join(root, 'dist');
+
+function pageCss() {
+  const linkedCss = $('link[rel="stylesheet"]')
+    .map((_, link) => $(link).attr('href'))
+    .get()
+    .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'))
+    .map((href) => fs.readFileSync(path.join(distDir, href.slice(1)), 'utf8'))
+    .join('');
+  const inlineCss = $('style')
+    .map((_, el) => $(el).text())
+    .get()
+    .join('');
+  return `${linkedCss}${inlineCss}`;
+}
 
 const title = 'San Diego Wedding & Event DJ Pricing Guide - DJ Misha';
 const description =
@@ -81,16 +96,18 @@ describe('repositioned pricing guide', () => {
     expect(normalizeText($('#intro').text())).toContain(
       'This guide breaks down San Diego wedding DJ prices and event investment from $2,000 to $13,500+',
     );
-    expect($('#packages .feature-card')).toHaveLength(4);
+    expect($('#packages .package-card')).toHaveLength(6);
     expect(
-      $('#packages .feature-card__title')
+      $('#packages .package-card__title')
         .map((_, el) => normalizeText($(el).text()))
         .get(),
     ).toEqual([
-      'Weddings — From $2,500 to $13,500+',
-      'DJ & Live Saxophone — Typically $4,000 to $5,000 (4-Hour Set)',
-      'Corporate Events & Full Production — Custom Quoted',
-      'Private Parties & Milestone Events — From $2,000',
+      'Essentials',
+      'Signature',
+      'Luxury',
+      'DJ & Live Saxophone',
+      'Corporate Events & Full Production',
+      'Private Parties & Milestone Events',
     ]);
     expect($('#packages').text()).toContain('$4,000 to $5,000');
     expect($('main').text()).not.toMatch(/\$3,500/);
@@ -185,5 +202,101 @@ describe('repositioned pricing guide', () => {
     expect(ctaIndex).toBeGreaterThan(lastFaqIndex);
     expect(footerIndex).toBeGreaterThan(ctaIndex);
     expect($('#pricing-faqs ~ .call-to-action')).toHaveLength(1);
+  });
+
+  it('shows two 3-card package rows with unified accent-hover cards', () => {
+    const rows = $('#packages .package-row');
+    expect(rows).toHaveLength(2);
+    expect(normalizeText(rows.eq(0).find('.package-row__heading').text())).toBe(
+      'Weddings — From $2,500 to $13,500+',
+    );
+    expect(normalizeText(rows.eq(0).find('.package-row__intro').text())).toContain(
+      "On DJ Misha's San Diego wedding DJ page, packages scale across three tiers:",
+    );
+    expect(
+      rows
+        .eq(0)
+        .find('.package-card')
+        .toArray()
+        .map((el) => [
+          normalizeText($(el).find('.package-card__title').text()),
+          normalizeText($(el).find('.package-card__price').text()),
+        ]),
+    ).toEqual([
+      ['Essentials', 'From $2,500'],
+      ['Signature', 'From $7,500'],
+      ['Luxury', 'From $13,500'],
+    ]);
+    expect(normalizeText(rows.eq(0).find('.package-card').eq(0).text())).toContain(
+      '4-hour reception DJ + MC, custom DJ set built for you, Essential Sound, and Dance Floor Lighting, with ceremony/cocktail sound, live saxophone, Club Sound, and Architectural Uplighting available as add-ons.',
+    );
+    expect(normalizeText(rows.eq(0).find('.package-card').eq(1).text())).toContain(
+      'Full-day coverage from ceremony to last dance, DJ and live saxophone, Club Sound with subwoofers, Club Lighting, Architectural Uplighting, a custom DJ facade, and a two-person crew.',
+    );
+    expect(normalizeText(rows.eq(0).find('.package-card').eq(2).text())).toContain(
+      'Concert-scaled sound and lighting tailored to the room, an on-site lighting technician running custom cues, an illuminated facade, a venue production walkthrough, and a full production crew.',
+    );
+
+    expect(normalizeText(rows.eq(1).find('.package-row__heading').text())).toBe(
+      'Other Events & Live Formats',
+    );
+    expect(
+      rows
+        .eq(1)
+        .find('.package-card')
+        .toArray()
+        .map((el) => [
+          normalizeText($(el).find('.package-card__title').text()),
+          normalizeText($(el).find('.package-card__price').text()),
+        ]),
+    ).toEqual([
+      ['DJ & Live Saxophone', 'Typically $4,000 to $5,000 · 4-Hour Set'],
+      ['Corporate Events & Full Production', 'Custom Quoted'],
+      ['Private Parties & Milestone Events', 'From $2,000'],
+    ]);
+    expect(rows.eq(0).find('.package-card')).toHaveLength(3);
+    expect(rows.eq(1).find('.package-card')).toHaveLength(3);
+    expect($('#packages').hasClass('section--alt')).toBe(false);
+    expect($('#packages .feature-card')).toHaveLength(0);
+
+    const css = pageCss();
+    expect(css).toMatch(
+      /\.package-row__cards(?:\[[^\]]+\])?\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?\{[^}]*background:\s*var\(--color-bg-secondary\)/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?\{[^}]*border:\s*1px solid (?:rgba\(255,\s*255,\s*255,\s*0\.1\)|#ffffff1a)/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?\{[^}]*border-radius:\s*0/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0?\.25s/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?:hover[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /\.package-card(?:\[[^\]]+\])?:focus-within[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /@media(?: screen and)? \((?:max-width:\s*736px|width\s*<=\s*736px)\)/,
+    );
+    expect(css).toMatch(
+      /@media(?: screen and)? \((?:max-width:\s*736px|width\s*<=\s*736px)\)\{[^}]*\.package-row__cards(?:\[[^\]]+\])?[^}]*grid-template-columns:\s*(?:minmax\(0,\s*1fr\)|1fr)/,
+    );
+  });
+
+  it('captions the pricing photo with matching alt and visible figcaption text', () => {
+    const photo = $('#pricing-factors-photo img');
+    expect(photo.attr('src')).toBe(
+      '/images/corporate-event-dj/dj-misha-playing-dance-music.webp',
+    );
+    expect(photo.attr('alt')).toBe('DJ Misha playing dance music');
+    expect($('#pricing-factors-photo figcaption').text()).toBe(
+      'DJ Misha playing dance music',
+    );
   });
 });
