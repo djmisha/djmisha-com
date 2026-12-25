@@ -32,7 +32,17 @@ $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
 $isWeddingEvent = mscfIsWeddingEvent($data);
-$weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_replace(' ', '%20', trim((string) ($data['name'] ?? '')));
+$weddingPlanningQuery = [];
+$planningName = trim((string) ($data['name'] ?? ''));
+if ($planningName !== '') {
+    $weddingPlanningQuery[] = 'name=' . rawurlencode($planningName);
+}
+$weddingTier = mscfWeddingPackageKey($data);
+if ($isWeddingPackage && in_array($weddingTier, ['essentials', 'signature', 'luxury'], true)) {
+    $weddingPlanningQuery[] = 'tier=' . rawurlencode($weddingTier);
+}
+$weddingPlanningLink = 'https://djmisha.com/wedding-planning/'
+    . ($weddingPlanningQuery !== [] ? '?' . implode('&', $weddingPlanningQuery) : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -87,8 +97,8 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_repla
 
 <p style="margin-top:24px;">
   <b>Wedding planning form link:</b><br>
-  <a href="<?= $weddingPlanningLink ?>" style="color:#1a73e8; word-break:break-word; text-decoration:underline;">
-    <?= $weddingPlanningLink ?>
+  <a href="<?= $e($weddingPlanningLink) ?>" style="color:#1a73e8; word-break:break-word; text-decoration:underline;">
+    <?= $e($weddingPlanningLink) ?>
   </a>
 </p>
 

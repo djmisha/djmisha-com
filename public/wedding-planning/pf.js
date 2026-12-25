@@ -1,10 +1,12 @@
 (function () {
-  const STORAGE_KEY = 'pf-state-v2';
+  const STORAGE_KEY = 'pf-state-v4';
   const PF_SUCCESS_REVIEWS_URL = 'https://maps.app.goo.gl/fSnwh5hcqzUykNnV9';
+  const ALLOWED_TIERS = ['essentials', 'signature', 'luxury'];
 
   const state = {
     currentStep: 0,
     name: '',
+    tier: '',
     data: {},
     valid: false,
   };
@@ -33,12 +35,28 @@
     return cleaned.length > 100 ? cleaned.slice(0, 100) : cleaned;
   }
 
+  function normalizeTier(raw) {
+    const cleaned = safeTrim(String(raw || '')).toLowerCase();
+    return ALLOWED_TIERS.includes(cleaned) ? cleaned : '';
+  }
+
+  function applyHiddenFields() {
+    const hiddenName = form.querySelector('[name="name"]');
+    const hiddenWebsite = form.querySelector('[name="website"]');
+    const hiddenTier = form.querySelector('[name="tier"]');
+    if (hiddenName) hiddenName.value = state.name;
+    if (hiddenWebsite) hiddenWebsite.value = '';
+    if (hiddenTier) hiddenTier.value = state.tier;
+  }
+
   function getInitialState() {
     const params = new URLSearchParams(window.location.search);
     const name = normalizeName(params.get('name'));
+    const tier = normalizeTier(params.get('tier'));
 
     if (name) {
       state.name = name;
+      state.tier = tier;
       window.history.replaceState({}, '', window.location.pathname);
       return true;
     }
@@ -46,6 +64,7 @@
     const saved = readSavedState();
     if (saved && saved.name) {
       state.name = saved.name;
+      state.tier = normalizeTier(saved.tier);
       return true;
     }
 
@@ -68,8 +87,6 @@
         delete parsed.email;
         if (parsed.data && typeof parsed.data === 'object') {
           delete parsed.data.email;
-          delete parsed.data.music_involvement;
-          delete parsed.data.music_involvement_touched;
         }
         return parsed;
       }
@@ -83,6 +100,7 @@
     try {
       const payload = {
         name: state.name,
+        tier: state.tier,
         currentStep: state.currentStep,
         data: state.data,
         savedAt: Date.now(),
@@ -198,14 +216,6 @@
     });
   }
 
-  function setValue(name, value) {
-    if (!name) return;
-    const input = form.querySelector(`[name="${name}"]`);
-    if (input) {
-      input.value = value || '';
-    }
-  }
-
   function syncFormDataFromInputs() {
     const allInputs = form.querySelectorAll('input, textarea');
     allInputs.forEach((input) => {
@@ -230,12 +240,6 @@
         if (input.checked) {
           state.data[rawName] = input.value;
         }
-        return;
-      }
-
-      if (input.type === 'range') {
-        state.data[rawName] = input.value;
-        state.data[`${rawName}_touched`] = input.dataset.touched === 'true';
         return;
       }
 
@@ -264,13 +268,6 @@
         if (input.type === 'radio') {
           input.checked = input.value === value;
         }
-        if (input.type === 'range') {
-          input.value = value || '';
-          if (data[`${fieldName}_touched`]) {
-            input.dataset.touched = 'true';
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        }
         if (
           input.tagName === 'TEXTAREA' ||
           input.type === 'text' ||
@@ -281,17 +278,6 @@
         }
       });
     });
-
-    const budgetMin = form.querySelector('[name="budget_min"]');
-    const budgetMax = form.querySelector('[name="budget_max"]');
-    const budgetTouched = form.querySelector('[name="budget_touched"]');
-    if (budgetMin && budgetMax) {
-      budgetMin.value = data.budget_min || 2500;
-      budgetMax.value = data.budget_max || 10000;
-    }
-    if (budgetTouched) {
-      budgetTouched.value = data.budget_touched || 'false';
-    }
   }
 
   function handleExclusiveSelection(input) {
@@ -415,19 +401,6 @@
     }
   }
 
-  function updateDecisionStageField() {
-    const selected = form.querySelector(
-      'input[name="decision_stage"]:checked',
-    )?.value;
-    const wrapper = document.getElementById('competing_vendors_wrap');
-    const input = form.querySelector('[name="competing_vendors"]');
-    if (!wrapper || !input) return;
-
-    const shouldShow = selected === 'comparing_vendors';
-    wrapper.hidden = !shouldShow;
-    if (!shouldShow) input.value = '';
-  }
-
   function adjustTimelineTime(button) {
     const input = document.getElementById(button.dataset.timeField);
     if (!input) return;
@@ -497,7 +470,7 @@
       return false;
     }
 
-    if (step === 1) {
+    if (activeStep?.querySelector('input[name="parts_of_day[]"]')) {
       const selectedParts = form.querySelectorAll(
         'input[name="parts_of_day[]"]:checked',
       );
@@ -510,7 +483,7 @@
       }
     }
 
-    if (step === 2) {
+    if (activeStep?.querySelector('[name="timeline_ceremony_start"]')) {
       const selectedParts = new Set(
         Array.from(
           form.querySelectorAll('input[name="parts_of_day[]"]:checked'),
@@ -550,7 +523,7 @@
       return true;
     }
 
-    if (step === 3) {
+    if (activeStep?.querySelector('input[name="space_type[]"]')) {
       const selected = form.querySelectorAll(
         'input[name="space_type[]"]:checked',
       );
@@ -571,7 +544,7 @@
       }
     }
 
-    if (step === 5) {
+    if (activeStep?.querySelector('input[name="key_moments[]"]')) {
       const selected = form.querySelectorAll(
         'input[name="key_moments[]"]:checked',
       );
@@ -607,7 +580,7 @@
       }
     }
 
-    if (step === 6) {
+    if (activeStep?.querySelector('input[name="mc_style"]')) {
       const selected = form.querySelector('input[name="mc_style"]:checked');
       if (!selected) {
         showError('mc_style', 'Please pick the MC style that fits your day.');
@@ -615,7 +588,7 @@
       }
     }
 
-    if (step === 7) {
+    if (activeStep?.querySelector('input[name="coordinator"]')) {
       const selected = form.querySelector('input[name="coordinator"]:checked');
       if (!selected) {
         showError(
@@ -626,17 +599,25 @@
       }
     }
 
-    if (step === 8) {
+    if (activeStep?.querySelector('input[name="separate_sound[]"]')) {
       const selected = form.querySelectorAll(
-        'input[name="music_styles[]"]:checked',
+        'input[name="separate_sound[]"]:checked',
       );
-      if (selected.length < 1) {
-        showError('music_styles', 'Please pick at least one music style.');
+      if (
+        selected.length > 1 &&
+        form.querySelector(
+          'input[name="separate_sound[]"][value="not_sure"]:checked',
+        )
+      ) {
+        showError(
+          'separate_sound',
+          'Please choose either specific spaces or not sure yet.',
+        );
         return false;
       }
     }
 
-    if (step === 10) {
+    if (activeStep?.querySelector('input[name="dancers[]"]')) {
       const selected = form.querySelectorAll('input[name="dancers[]"]:checked');
       if (selected.length < 1) {
         showError('dancers', 'Please select at least one group of guests.');
@@ -644,149 +625,7 @@
       }
     }
 
-    if (step === 12) {
-      const selected = form.querySelectorAll(
-        'input[name="music_involvement[]"]:checked',
-      );
-      if (selected.length < 1) {
-        showError(
-          'music_involvement',
-          'Please choose at least one music planning option.',
-        );
-        return false;
-      }
-    }
-
-    if (step === 13) {
-      const selected = form.querySelector(
-        'input[name="planning_style"]:checked',
-      );
-      if (!selected) {
-        showError('planning_style', 'Please choose your planning style.');
-        return false;
-      }
-    }
-
-    if (step === 14) {
-      const selected = form.querySelectorAll(
-        'input[name="lighting[]"]:checked',
-      );
-      if (selected.length < 1) {
-        showError('lighting', 'Please select at least one lighting option.');
-        return false;
-      }
-      if (
-        selected.length > 1 &&
-        form.querySelector(
-          'input[name="lighting[]"][value="not_sure"]:checked, input[name="lighting[]"][value="not_interested"]:checked',
-        )
-      ) {
-        showError(
-          'lighting',
-          'Please choose either a lighting service or one of the exclusive options.',
-        );
-        return false;
-      }
-    }
-
-    if (step === 15) {
-      const selected = form.querySelectorAll('input[name="addons[]"]:checked');
-      if (selected.length < 1) {
-        showError(
-          'addons',
-          'Please choose at least one add-on or select none.',
-        );
-        return false;
-      }
-    }
-
-    if (step === 17) {
-      const min = Number(form.querySelector('[name="budget_min"]').value || 0);
-      const max = Number(form.querySelector('[name="budget_max"]').value || 0);
-      if (
-        min < 2500 ||
-        min > 10000 ||
-        max < 2500 ||
-        max > 10000 ||
-        min + 250 > max ||
-        min % 250 !== 0 ||
-        max % 250 !== 0
-      ) {
-        showError('budget', 'Please choose a valid budget range.');
-        return false;
-      }
-    }
-
-    if (step === 18) {
-      const selected = form.querySelector(
-        'input[name="spending_mindset"]:checked',
-      );
-      if (!selected) {
-        showError(
-          'spending_mindset',
-          'Please choose the spending approach that feels right for you.',
-        );
-        return false;
-      }
-    }
-
-    if (step === 19) {
-      const selected = form.querySelector(
-        'input[name="decision_stage"]:checked',
-      );
-      if (!selected) {
-        showError(
-          'decision_stage',
-          'Please pick where you are in your decision.',
-        );
-        return false;
-      }
-
-      const bookingTimeline = form.querySelector(
-        'input[name="booking_timeline"]:checked',
-      );
-      if (
-        !bookingTimeline ||
-        ![
-          'this_week',
-          'within_2_weeks',
-          'within_1_month',
-          'within_3_months',
-          'not_sure',
-        ].includes(bookingTimeline.value)
-      ) {
-        showError('booking_timeline', 'Please choose when you hope to decide.');
-        return false;
-      }
-    }
-
-    if (step === 20) {
-      const selectedContactMethods = form.querySelectorAll(
-        'input[name="contact_method[]"]:checked',
-      );
-      if (selectedContactMethods.length < 1) {
-        showError('contact_method', 'Please pick the best way to reach you.');
-        return false;
-      }
-
-      const selectedTimes = form.querySelectorAll(
-        'input[name="best_time[]"]:checked',
-      );
-      if (
-        selectedTimes.length > 1 &&
-        form.querySelector(
-          'input[name="best_time[]"][value="no_preference"]:checked',
-        )
-      ) {
-        showError(
-          'best_time',
-          'Please choose either specific times or no preference.',
-        );
-        return false;
-      }
-    }
-
-    if (step === 22) {
+    if (activeStep?.querySelector('input[name="meeting_day"]')) {
       const selected = form.querySelector('input[name="meeting_day"]:checked');
       if (!selected) {
         showError('meeting_day', 'Please select a weekday or skip for now.');
@@ -804,125 +643,11 @@
       ...state.data,
       name: state.name,
       website: '',
+      tier: state.tier,
     };
-    const hiddenName = form.querySelector('[name="name"]');
-    const hiddenWebsite = form.querySelector('[name="website"]');
-    if (hiddenName) hiddenName.value = state.name;
-    if (hiddenWebsite) hiddenWebsite.value = '';
+    applyHiddenFields();
     saveState();
     return state.data;
-  }
-
-  function attachBudgetBehaviour() {
-    const slider = document.getElementById('budget-slider');
-    const lowHandle = document.getElementById('budget-low-handle');
-    const highHandle = document.getElementById('budget-high-handle');
-    const valueNode = document.getElementById('budget_value');
-    const minInput = form.querySelector('[name="budget_min"]');
-    const maxInput = form.querySelector('[name="budget_max"]');
-    const touchedInput = form.querySelector('[name="budget_touched"]');
-    const step = 250;
-    let activeHandle = null;
-
-    function formatMoney(value) {
-      if (value >= 10000) return '$10,000+';
-      return `$${Number(value).toLocaleString()}`;
-    }
-
-    function valueFromPointer(event) {
-      const bounds = slider.getBoundingClientRect();
-      const ratio = Math.min(
-        1,
-        Math.max(0, (event.clientX - bounds.left) / bounds.width),
-      );
-      return Math.round((2500 + ratio * (10000 - 2500)) / step) * step;
-    }
-
-    function renderBudget(min, max, touched = true) {
-      min = Math.min(Math.max(2500, min), 10000 - step);
-      max = Math.max(min + step, Math.min(10000, max));
-      const leftPct = ((min - 2500) / (10000 - 2500)) * 100;
-      const rightPct = ((max - 2500) / (10000 - 2500)) * 100;
-      lowHandle.style.left = `${leftPct}%`;
-      highHandle.style.left = `${rightPct}%`;
-      minInput.value = String(min);
-      maxInput.value = String(max);
-      lowHandle.setAttribute('aria-valuenow', String(min));
-      lowHandle.setAttribute('aria-valuemax', String(max - step));
-      highHandle.setAttribute('aria-valuenow', String(max));
-      highHandle.setAttribute('aria-valuemin', String(min + step));
-      touchedInput.value = touched ? 'true' : 'false';
-      valueNode.textContent = `${formatMoney(min)} - ${formatMoney(max)}`;
-    }
-
-    function moveHandle(handle, value) {
-      const min = Number(minInput.value);
-      const max = Number(maxInput.value);
-      if (handle === lowHandle) {
-        renderBudget(Math.min(value, max - step), max);
-      } else {
-        renderBudget(min, Math.max(value, min + step));
-      }
-    }
-
-    function handleKeydown(handle, event) {
-      const value = Number(handle.getAttribute('aria-valuenow'));
-      if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
-        event.preventDefault();
-        moveHandle(handle, value - step);
-      }
-      if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
-        event.preventDefault();
-        moveHandle(handle, value + step);
-      }
-    }
-
-    function startDrag(handle, event) {
-      event.preventDefault();
-      activeHandle = handle;
-      handle.focus({ preventScroll: true });
-      handle.setPointerCapture(event.pointerId);
-    }
-
-    [lowHandle, highHandle].forEach((handle) => {
-      handle.addEventListener('pointerdown', (event) =>
-        startDrag(handle, event),
-      );
-      handle.addEventListener('keydown', (event) =>
-        handleKeydown(handle, event),
-      );
-      handle.addEventListener('pointermove', (event) => {
-        if (
-          activeHandle === handle &&
-          handle.hasPointerCapture(event.pointerId)
-        ) {
-          moveHandle(handle, valueFromPointer(event));
-        }
-      });
-      handle.addEventListener('pointerup', () => {
-        activeHandle = null;
-      });
-      handle.addEventListener('pointercancel', () => {
-        activeHandle = null;
-      });
-    });
-
-    slider.addEventListener('pointerdown', (event) => {
-      if (event.target === lowHandle || event.target === highHandle) return;
-      const value = valueFromPointer(event);
-      const min = Number(minInput.value);
-      const max = Number(maxInput.value);
-      const handle =
-        Math.abs(value - min) <= Math.abs(value - max) ? lowHandle : highHandle;
-      moveHandle(handle, value);
-      startDrag(handle, event);
-    });
-
-    renderBudget(
-      Number(minInput.value || 2500),
-      Number(maxInput.value || 10000),
-      touchedInput.value === 'true',
-    );
   }
 
   async function submitForm() {
@@ -932,6 +657,7 @@
     const payload = new FormData(form);
     payload.set('name', state.name);
     payload.set('website', '');
+    payload.set('tier', state.tier);
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
@@ -981,18 +707,22 @@
     }
   }
 
+  function goNext() {
+    if (!validateCurrentStep()) return;
+    syncFormDataFromInputs();
+    const nextStep = state.currentStep + 1;
+    if (nextStep <= getMaxSteps()) {
+      goToStep(nextStep);
+    }
+  }
+
   function bindEvents() {
     backBtn.addEventListener('click', () =>
       goToStep(Math.max(0, state.currentStep - 1)),
     );
 
     nextBtn.addEventListener('click', () => {
-      if (!validateCurrentStep()) return;
-      syncFormDataFromInputs();
-      const nextStep = state.currentStep + 1;
-      if (nextStep <= getMaxSteps()) {
-        goToStep(nextStep);
-      }
+      goNext();
     });
 
     form.addEventListener('submit', (event) => {
@@ -1000,9 +730,21 @@
       submitForm();
     });
 
+    form.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      if (event.target instanceof HTMLTextAreaElement) return;
+      if (event.target instanceof HTMLButtonElement) return;
+      event.preventDefault();
+      if (state.currentStep >= getMaxSteps()) {
+        submitForm();
+      } else {
+        goNext();
+      }
+    });
+
     document
       .querySelectorAll(
-        'input[name="parts_of_day[]"], input[name="separate_sound[]"], input[name="key_moments[]"], input[name="lighting[]"], input[name="addons[]"], input[data-exclusive], input[data-other-toggle]',
+        'input[name="parts_of_day[]"], input[name="separate_sound[]"], input[name="key_moments[]"], input[data-exclusive], input[data-other-toggle]',
       )
       .forEach((input) => {
         input.addEventListener('change', () => {
@@ -1039,12 +781,6 @@
         toggle.addEventListener('change', toggleSubFields);
       }
     });
-
-    form
-      .querySelectorAll('input[name="decision_stage"]')
-      .forEach((input) =>
-        input.addEventListener('change', updateDecisionStageField),
-      );
   }
 
   function showSuccess() {
@@ -1062,6 +798,7 @@
     if (!ready) return;
 
     applyWelcomeText();
+    applyHiddenFields();
     bindEvents();
     const saved = readSavedState();
     if (saved && saved.name === state.name && saved.currentStep) {
@@ -1072,10 +809,9 @@
       if (saved) clearSavedState();
       state.currentStep = 0;
     }
+    applyHiddenFields();
     updateTimelineSections();
     updateSoundRows();
-    updateDecisionStageField();
-    attachBudgetBehaviour();
     goToStep(state.currentStep);
     toggleSubFields();
   }
