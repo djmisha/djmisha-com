@@ -6,6 +6,7 @@ import ServicesIntro from '../../components/ServicesIntro.astro';
 import ServicesPerformance from '../../components/ServicesPerformance.astro';
 import ServicesProduction from '../../components/ServicesProduction.astro';
 import ServicesEvents from '../../components/ServicesEvents.astro';
+import PhotoStrip from '../../components/PhotoStrip.astro';
 import { buildJsonLd } from '../../data/schema';
 import { SITE_URL } from '../../data/config';
 
@@ -116,6 +117,8 @@ const jsonLd = buildJsonLd(
   <ServicesPerformance />
   <ServicesProduction />
   <ServicesEvents />
+
+  <PhotoStrip />
 
   <CallToAction buttonLabel="Reserve Your Date" opensForm={true}>
     <h2>Exceptional events deserve the right soundtrack</h2>
