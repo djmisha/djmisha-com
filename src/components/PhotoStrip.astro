@@ -1,0 +1,566 @@
+---
+import Icon from './Icon.astro';
+import { SOCIAL } from '../data/config';
+import { eventGallery } from '../data/event-gallery';
+
+export interface Props {
+  variant?: 'default' | 'alt';
+  class?: string;
+}
+
+const { variant = 'default', class: className = '' } = Astro.props;
+const VISIBLE_TILES = 7;
+const visiblePhotos = eventGallery.slice(0, VISIBLE_TILES);
+const hiddenPhotos = eventGallery.slice(VISIBLE_TILES);
+const instagramUrl = SOCIAL.instagram;
+---
+
+<section
+  class:list={[
+    'photo-strip',
+    variant === 'alt' && 'photo-strip--alt',
+    className,
+  ]}
+  aria-label="Recent events"
+  data-photo-strip
+>
+  <div class="photo-strip__inner">
+    <div class="photo-strip__head">
+      <p class="photo-strip__label">Recent Events</p>
+      <a
+        class="photo-strip__ig"
+        href={instagramUrl}
+        target="_blank"
+        rel="noopener"
+      >
+        See more on Instagram
+        <svg class="arr" viewBox="0 0 12 12" aria-hidden="true">
+          <path
+            d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linecap="square"></path>
+        </svg>
+      </a>
+    </div>
+  </div>
+  <div class="photo-strip__inner photo-strip__viewport">
+    <div class="photo-strip__track" data-photo-strip-track>
+      {
+        visiblePhotos.map((photo) => (
+          <a
+            class="photo-strip__tile"
+            href={photo.src}
+            data-fancybox="event-gallery"
+            data-caption={photo.alt}
+            data-photo-strip-gallery
+          >
+            <img
+              src={photo.thumb}
+              alt={photo.alt}
+              width="240"
+              height="180"
+              loading="lazy"
+              decoding="async"
+              style={
+                photo.objectPosition
+                  ? `object-position: ${photo.objectPosition}`
+                  : undefined
+              }
+            />
+          </a>
+        ))
+      }
+      <a
+        class="photo-strip__end"
+        href={instagramUrl}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name="instagram" size="22px" class="ig-glyph" />
+        <span class="end-text">
+          See more on<br class="m-only" /> Instagram
+          <svg class="arr" viewBox="0 0 12 12" aria-hidden="true">
+            <path
+              d="M2.5 9.5 9.5 2.5M4 2.5h5.5V8"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.3"
+              stroke-linecap="square"></path>
+          </svg>
+        </span>
+      </a>
+    </div>
+    <div class="photo-strip__fade" aria-hidden="true"></div>
+  </div>
+  {
+    hiddenPhotos.map((photo) => (
+      <a
+        class="photo-strip__hidden-link"
+        href={photo.src}
+        data-fancybox="event-gallery"
+        data-caption={photo.alt}
+        data-photo-strip-gallery
+        hidden
+        aria-hidden="true"
+        tabindex="-1"
+      />
+    ))
+  }
+  <script
+    type="application/json"
+    data-photo-strip-data
+    set:html={JSON.stringify(eventGallery)}
+  />
+</section>
+
+<script>
+  import type { EventGalleryPhoto } from '../data/event-gallery';
+
+  const VISIBLE_TILES = 7;
+
+  function shufflePhotos(photos: EventGalleryPhoto[]) {
+    const next = photos.slice();
+    for (let i = next.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [next[i], next[j]] = [next[j], next[i]];
+    }
+    return next;
+  }
+
+  function applyPhoto(
+    link: HTMLAnchorElement,
+    photo: EventGalleryPhoto,
+    withImage: boolean,
+  ) {
+    link.href = photo.src;
+    link.setAttribute('data-fancybox', 'event-gallery');
+    link.setAttribute('data-caption', photo.alt);
+    link.setAttribute('data-photo-strip-gallery', '');
+    if (!withImage) return;
+    const img = link.querySelector('img');
+    if (!img) return;
+    img.src = photo.thumb;
+    img.alt = photo.alt;
+    img.style.objectPosition = photo.objectPosition || 'center 25%';
+  }
+
+  function updateFade(section: HTMLElement, track: HTMLElement) {
+    const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    section.classList.toggle('is-end', atEnd);
+  }
+
+  function restoreGalleryAttrs(
+    section: HTMLElement,
+    photosBySrc: Map<string, EventGalleryPhoto>,
+  ) {
+    section
+      .querySelectorAll<HTMLAnchorElement>('[data-photo-strip-gallery]')
+      .forEach((link) => {
+        const photo = photosBySrc.get(link.getAttribute('href') || '');
+        const img = link.querySelector('img');
+        link.setAttribute('data-fancybox', 'event-gallery');
+        link.setAttribute(
+          'data-caption',
+          photo?.alt || img?.alt || link.getAttribute('data-caption') || '',
+        );
+      });
+  }
+
+  function bindFancybox(
+    section: HTMLElement,
+    photosBySrc: Map<string, EventGalleryPhoto>,
+  ) {
+    const jquery = (
+      window as Window & {
+        jQuery?: {
+          fn?: { fancybox?: unknown };
+          (selector: string): {
+            fancybox: (options: Record<string, unknown>) => void;
+          };
+        };
+      }
+    ).jQuery;
+    if (!jquery?.fn?.fancybox) return false;
+
+    restoreGalleryAttrs(section, photosBySrc);
+    jquery('[data-fancybox="event-gallery"]').fancybox({
+      loop: false,
+      margin: [44, 0],
+      gutter: 50,
+      keyboard: true,
+      arrows: true,
+      infobar: false,
+      toolbar: true,
+      buttons: ['slideShow', 'fullScreen', 'thumbs', 'close'],
+      idleTime: 4,
+      protect: false,
+      modal: false,
+      animationEffect: 'zoom',
+      animationDuration: 350,
+      transitionEffect: 'fade',
+      transitionDuration: 350,
+    });
+    return true;
+  }
+
+  function initPhotoStrip(section: HTMLElement) {
+    const dataEl = section.querySelector('[data-photo-strip-data]');
+    const track = section.querySelector<HTMLElement>(
+      '[data-photo-strip-track]',
+    );
+    if (!dataEl || !track) return;
+
+    const photos = JSON.parse(
+      dataEl.textContent || '[]',
+    ) as EventGalleryPhoto[];
+    if (photos.length !== 44) return;
+
+    const shuffled = shufflePhotos(photos);
+    const tiles = [
+      ...section.querySelectorAll<HTMLAnchorElement>('.photo-strip__tile'),
+    ];
+    const hiddenLinks = [
+      ...section.querySelectorAll<HTMLAnchorElement>(
+        '.photo-strip__hidden-link',
+      ),
+    ];
+
+    shuffled.slice(0, VISIBLE_TILES).forEach((photo, index) => {
+      if (tiles[index]) applyPhoto(tiles[index], photo, true);
+    });
+    shuffled.slice(VISIBLE_TILES).forEach((photo, index) => {
+      if (hiddenLinks[index]) applyPhoto(hiddenLinks[index], photo, false);
+    });
+
+    const onScroll = () => updateFade(section, track);
+    track.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    updateFade(section, track);
+
+    const photosBySrc = new Map(
+      shuffled.map((photo) => [photo.src, photo] as const),
+    );
+
+    section.addEventListener(
+      'click',
+      () => {
+        restoreGalleryAttrs(section, photosBySrc);
+      },
+      true,
+    );
+
+    const tryBind = () => {
+      if (bindFancybox(section, photosBySrc)) return;
+      window.setTimeout(tryBind, 40);
+    };
+
+    const bindAfterFooter = () => {
+      // Footer Fancybox rewrites image-link gallery attributes on DOMContentLoaded.
+      window.setTimeout(tryBind, 0);
+      window.setTimeout(() => bindFancybox(section, photosBySrc), 50);
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bindAfterFooter, {
+        once: true,
+      });
+    } else {
+      bindAfterFooter();
+    }
+
+    window.addEventListener('load', () => {
+      bindFancybox(section, photosBySrc);
+    });
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-photo-strip]')
+    .forEach(initPhotoStrip);
+</script>
+
+<style>
+  .photo-strip {
+    --photo-strip-bg: #1c1d26;
+    position: relative;
+    background: var(--photo-strip-bg);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 34px 0 44px;
+    border-radius: 0;
+  }
+
+  .photo-strip--alt {
+    --photo-strip-bg: #272833;
+  }
+
+  .photo-strip__inner {
+    width: 70em;
+    max-width: calc(100% - 4em);
+    margin: 0 auto;
+  }
+
+  .photo-strip__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0 0 14px;
+  }
+
+  .photo-strip__label {
+    margin: 0;
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.4;
+  }
+
+  .photo-strip__ig {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    line-height: 1.4;
+    border-bottom: none;
+    border-radius: 0;
+    transition: color 0.2s ease;
+  }
+
+  .photo-strip__ig:hover,
+  .photo-strip__ig:focus-visible {
+    color: #ff2d8a;
+  }
+
+  .photo-strip__ig .arr,
+  .photo-strip__end .arr {
+    color: #ff2d8a;
+    width: 0.8em;
+    height: 0.8em;
+    flex: 0 0 auto;
+  }
+
+  .photo-strip__viewport {
+    position: relative;
+  }
+
+  .photo-strip__track {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+  }
+
+  .photo-strip__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .photo-strip__tile {
+    position: relative;
+    flex: 0 0 auto;
+    display: block;
+    width: 240px;
+    height: 180px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    scroll-snap-align: start;
+    transition: border-color 0.25s ease;
+  }
+
+  .photo-strip__tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 25%;
+    border-radius: 0;
+    transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+  }
+
+  .photo-strip__tile:hover,
+  .photo-strip__tile:focus-visible {
+    border-color: #ff2d8a;
+  }
+
+  .photo-strip__tile:hover img {
+    transform: scale(1.02);
+  }
+
+  .photo-strip__tile:focus-visible,
+  .photo-strip__end:focus-visible,
+  .photo-strip__ig:focus-visible {
+    outline: 2px solid #ff2d8a;
+    outline-offset: 2px;
+  }
+
+  .photo-strip__end {
+    flex: 0 0 auto;
+    width: 200px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    text-decoration: none;
+    background: #272833;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
+    color: rgba(255, 255, 255, 0.85);
+    transition:
+      border-color 0.25s ease,
+      color 0.25s ease;
+    scroll-snap-align: end;
+    padding: 0 18px;
+  }
+
+  .photo-strip__end:hover,
+  .photo-strip__end:focus-visible {
+    border-color: #ff2d8a;
+    color: #fff;
+  }
+
+  .photo-strip__end :global(.ig-glyph) {
+    width: 22px;
+    height: 22px;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .photo-strip__end .end-text {
+    font-size: 0.86rem;
+    font-weight: 300;
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+  }
+
+  .photo-strip__end .arr {
+    display: inline-block;
+    width: 0.78em;
+    height: 0.78em;
+    margin-left: 0.25em;
+    vertical-align: -0.02em;
+  }
+
+  .photo-strip__fade {
+    pointer-events: none;
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 72px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--photo-strip-bg, #1c1d26) 92%
+    );
+    transition: opacity 0.25s ease;
+    border-radius: 0;
+  }
+
+  .photo-strip.is-end .photo-strip__fade {
+    opacity: 0;
+  }
+
+  .photo-strip__hidden-link {
+    display: none;
+  }
+
+  .m-only {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photo-strip__tile,
+    .photo-strip__tile img,
+    .photo-strip__end,
+    .photo-strip__ig,
+    .photo-strip__fade {
+      transition: none;
+    }
+
+    .photo-strip__tile:hover img {
+      transform: none;
+    }
+
+    .photo-strip__track {
+      scroll-behavior: auto;
+    }
+  }
+
+  @media screen and (max-width: 736px) {
+    .m-only {
+      display: inline;
+    }
+
+    .photo-strip {
+      padding: 24px 0 30px;
+    }
+
+    .photo-strip__inner {
+      width: auto;
+      max-width: none;
+      margin: 0 20px;
+    }
+
+    .photo-strip__head {
+      margin-bottom: 12px;
+    }
+
+    .photo-strip__label {
+      font-size: 0.7rem;
+    }
+
+    .photo-strip__ig {
+      font-size: 0.8rem;
+    }
+
+    .photo-strip__viewport {
+      width: calc(100% - 20px);
+      max-width: none;
+      margin: 0 0 0 20px;
+    }
+
+    .photo-strip__track {
+      gap: 10px;
+      padding-right: 20px;
+      scroll-padding-left: 0;
+    }
+
+    .photo-strip__tile {
+      width: 152px;
+      height: 148px;
+    }
+
+    .photo-strip__end {
+      width: 152px;
+      height: 148px;
+      gap: 8px;
+      padding: 0 14px;
+    }
+
+    .photo-strip__end :global(.ig-glyph) {
+      width: 20px;
+      height: 20px;
+    }
+
+    .photo-strip__end .end-text {
+      font-size: 0.8rem;
+    }
+
+    .photo-strip__fade {
+      width: 44px;
+    }
+  }
+</style>

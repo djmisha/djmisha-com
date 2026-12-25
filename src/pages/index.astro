@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
 import HomepageTestimonials from '../components/HomepageTestimonials.astro';
+import PhotoStrip from '../components/PhotoStrip.astro';
 import { buildJsonLdWithRating } from '../data/schema';
 import { PHONE } from '../data/config';
 import { blogPosts } from '../data/blog-posts';
@@ -280,6 +281,8 @@ const bannerPreload =
     </section>
 
     <HomepageTestimonials />
+
+    <PhotoStrip />
 
     <section id="services" class="wrapper style1 special fade">
       <div class="container">
