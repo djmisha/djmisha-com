@@ -283,11 +283,15 @@ const bannerPreload =
 
     <section id="services" class="wrapper style1 special fade">
       <div class="container">
-        <h2>
-          Professional DJ Services <span class="services-subhead"
-            >for Weddings, Corporate Events &amp; Private Parties</span
-          >
-        </h2>
+        <header class="section-heading section-heading--center">
+          <p class="section-heading__eyebrow">TAILORED SOUND</p>
+          <h2>
+            Professional DJ Services <span class="services-subhead"
+              >for Weddings, Corporate Events &amp; Private Parties</span
+            >
+          </h2>
+          <hr class="section-heading__rule" />
+        </header>
         <p class="services-intro">
           From San Diego weddings and corporate events to milestone
           celebrations, DJ Misha pairs custom DJ sets with scalable sound and
@@ -442,8 +446,10 @@ const bannerPreload =
 
     <section id="four" class="wrapper style1 special fade-up">
       <div class="container">
-        <header class="major">
+        <header class="major section-heading section-heading--center">
+          <p class="section-heading__eyebrow">IN ACTION</p>
           <h3>Watch Videos</h3>
+          <hr class="section-heading__rule" />
         </header>
         <div class="home-videos" data-home-videos>
           <div class="home-videos__grid">
@@ -499,7 +505,11 @@ const bannerPreload =
           </div>
         </div>
 
-        <h3>Latest From DJ Misha's Blog</h3>
+        <header class="section-heading section-heading--center">
+          <p class="section-heading__eyebrow">GUIDES &amp; INSIGHTS</p>
+          <h3>Latest From DJ Misha's Blog</h3>
+          <hr class="section-heading__rule" />
+        </header>
         <div class="home-blog-grid">
           {
             homeBlogPosts.map((post, index) => (
@@ -598,6 +608,36 @@ const bannerPreload =
   /* The empty mobile video box is a flex sibling. Hold the still at its loaded size. */
   .wedding-dj-image {
     min-width: min(100%, 400px);
+  }
+
+  .section-heading {
+    margin: 0 0 var(--section-heading-gap, 2.5rem) 0;
+  }
+
+  .section-heading--center {
+    text-align: center;
+  }
+
+  .section-heading__eyebrow {
+    margin: 0 0 0.6em 0;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .section-heading h2,
+  .section-heading h3 {
+    margin: 0;
+  }
+
+  .section-heading__rule {
+    width: 4em;
+    height: 3px;
+    border: none;
+    background: var(--color-accent);
+    margin: 1em auto 0;
   }
 
   .services-subhead {
@@ -762,6 +802,10 @@ const bannerPreload =
 
   #four header.major {
     margin-bottom: 1.75rem;
+  }
+
+  #four header.major:after {
+    display: none;
   }
 
   .home-videos {
