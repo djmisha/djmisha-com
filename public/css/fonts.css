@@ -1,4 +1,26 @@
 @font-face {
+  font-family: 'Poppins Fallback';
+  font-style: normal;
+  font-weight: 200;
+  src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+  size-adjust: 107.64%;
+  ascent-override: 97.55%;
+  descent-override: 32.52%;
+  line-gap-override: 9.29%;
+}
+
+@font-face {
+  font-family: 'Poppins Fallback';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+  size-adjust: 106.67%;
+  ascent-override: 98.43%;
+  descent-override: 32.81%;
+  line-gap-override: 9.37%;
+}
+
+@font-face {
   font-family: 'Poppins';
   font-style: normal;
   font-weight: 200;
