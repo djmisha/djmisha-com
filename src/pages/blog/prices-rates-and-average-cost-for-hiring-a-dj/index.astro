@@ -136,8 +136,6 @@ const jsonLd = buildJsonLd(
   <FeatureGrid
     id="packages"
     heading="What Professional DJ and Production Packages Actually Cost"
-    layout="grid"
-    alt={true}
   >
     <FeatureCard
       title="Weddings — From $2,500 to $13,500+"
@@ -299,3 +297,49 @@ const jsonLd = buildJsonLd(
 
   <MultiStepContactForm showTrigger={false} />
 </LandingLayout>
+
+<style>
+  :global(#packages .feature-grid__items) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  :global(#packages .feature-card:first-child) {
+    grid-column: 1 / -1;
+  }
+
+  :global(#packages .feature-card) {
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    transition: border-color 0.25s;
+  }
+
+  :global(#packages .feature-card:hover),
+  :global(#packages .feature-card:focus-within) {
+    border-color: var(--color-accent);
+  }
+
+  :global(#packages .feature-card:first-child ul) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2vw, 1.5rem);
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+  }
+
+  :global(#packages .feature-card:first-child ul li) {
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.25rem);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  @media screen and (max-width: 736px) {
+    :global(#packages .feature-grid__items),
+    :global(#packages .feature-card:first-child ul) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

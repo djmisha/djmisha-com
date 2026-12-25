@@ -12,6 +12,21 @@ const pagePath = path.join(
 );
 const html = fs.readFileSync(pagePath, 'utf8');
 const $ = load(html);
+const distDir = path.join(root, 'dist');
+
+function pageCss() {
+  const linkedCss = $('link[rel="stylesheet"]')
+    .map((_, link) => $(link).attr('href'))
+    .get()
+    .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'))
+    .map((href) => fs.readFileSync(path.join(distDir, href.slice(1)), 'utf8'))
+    .join('');
+  const inlineCss = $('style')
+    .map((_, el) => $(el).text())
+    .get()
+    .join('');
+  return `${linkedCss}${inlineCss}`;
+}
 
 const title = 'San Diego Wedding & Event DJ Pricing Guide - DJ Misha';
 const description =
@@ -185,5 +200,66 @@ describe('repositioned pricing guide', () => {
     expect(ctaIndex).toBeGreaterThan(lastFaqIndex);
     expect(footerIndex).toBeGreaterThan(ctaIndex);
     expect($('#pricing-faqs ~ .call-to-action')).toHaveLength(1);
+  });
+
+  it('features Weddings full-width, then a 3-column package row with accent hover borders', () => {
+    const packageCards = $('#packages .feature-card');
+    expect(packageCards).toHaveLength(4);
+    expect(normalizeText(packageCards.first().find('.feature-card__title').text())).toBe(
+      'Weddings — From $2,500 to $13,500+',
+    );
+    expect(packageCards.first().find('ul li')).toHaveLength(3);
+    expect(
+      packageCards
+        .first()
+        .find('ul li')
+        .map((_, el) => normalizeText($(el).text()))
+        .get()
+        .map((text) => text.split(' (')[0]),
+    ).toEqual(['Essentials', 'Signature', 'Luxury']);
+    expect(
+      packageCards
+        .slice(1)
+        .map((_, el) => normalizeText($(el).find('.feature-card__title').text()))
+        .get(),
+    ).toEqual([
+      'DJ & Live Saxophone — Typically $4,000 to $5,000 (4-Hour Set)',
+      'Corporate Events & Full Production — Custom Quoted',
+      'Private Parties & Milestone Events — From $2,000',
+    ]);
+    expect($('#packages').hasClass('section--alt')).toBe(false);
+
+    const css = pageCss();
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-grid__items(?:\[[^\]]+\])?\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?:first-child(?:\[[^\]]+\])?\{[^}]*grid-column:\s*1\s*\/\s*-1/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?:first-child(?:\[[^\]]+\])?\s+ul(?:\[[^\]]+\])?\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?\{[^}]*background:\s*var\(--color-bg-secondary\)/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?\{[^}]*border:\s*1px solid (?:rgba\(255,\s*255,\s*255,\s*0\.1\)|#ffffff1a)/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?\{[^}]*border-radius:\s*0/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0?\.25s/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?:hover[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?:focus-within[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(/@media screen and \(max-width:\s*736px\)/);
+    expect(css).toMatch(
+      /@media screen and \(max-width:\s*736px\)\{[^}]*#packages(?:\[[^\]]+\])?\s+\.feature-grid__items(?:\[[^\]]+\])?[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+    );
   });
 });
