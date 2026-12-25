@@ -135,7 +135,7 @@ describe('homepage #services copy and specialty strip', () => {
       /\.service-card(?:\[[^\]]+\])?\{[^}]*border-radius:\s*0/,
     );
     expect(css).toMatch(
-      /\.service-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0\.25s/,
+      /\.service-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0?\.25s/,
     );
     expect(css).toMatch(
       /\.service-card(?:\[[^\]]+\])?:hover[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,

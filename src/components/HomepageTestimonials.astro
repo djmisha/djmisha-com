@@ -630,13 +630,17 @@ const initialMobileSelected = new Set(
     position: relative;
     cursor: pointer;
     background: var(--color-bg-secondary);
-    border-radius: var(--border-radius);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
     padding: 1.5em;
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s ease;
+    transition: border-color 0.25s;
     opacity: 1;
     transform: scale(1);
+  }
+
+  .homepage-review-card:hover,
+  .homepage-review-card:focus-within {
+    border-color: var(--color-accent);
   }
 
   .homepage-review-text {

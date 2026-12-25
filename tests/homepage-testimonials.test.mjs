@@ -16,6 +16,21 @@ const reviewsData = JSON.parse(
   fs.readFileSync(path.join(root, 'src/data/reviews.json'), 'utf8'),
 );
 
+function pageCss($page) {
+  const distDir = path.join(root, 'dist');
+  const linkedCss = $page('link[rel="stylesheet"]')
+    .map((_, link) => $page(link).attr('href'))
+    .get()
+    .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'))
+    .map((href) => fs.readFileSync(path.join(distDir, href.slice(1)), 'utf8'))
+    .join('');
+  const inlineCss = $page('style')
+    .map((_, el) => $page(el).text())
+    .get()
+    .join('');
+  return `${linkedCss}${inlineCss}`;
+}
+
 describe('homepage testimonial row', () => {
   it('renders an initial random selection of six eligible reviews', () => {
     const candidates = $('.homepage-review-candidate');
@@ -103,6 +118,25 @@ describe('homepage testimonial row', () => {
     expect(compactStyles).toContain('homepage-review-mobile-first');
     expect(compactStyles).toContain(
       'homepage-review-selected:not(.homepage-review-mobile-first)',
+    );
+  });
+
+  it('matches BlogCard and HomeVideoCard border and hover treatment', () => {
+    const css = pageCss($);
+    expect(css).toMatch(
+      /\.homepage-review-card(?:\[[^\]]+\])?\{[^}]*border:\s*1px solid (?:rgba\(255,\s*255,\s*255,\s*0\.1\)|#ffffff1a)/,
+    );
+    expect(css).toMatch(
+      /\.homepage-review-card(?:\[[^\]]+\])?\{[^}]*border-radius:\s*0/,
+    );
+    expect(css).toMatch(
+      /\.homepage-review-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0?\.25s/,
+    );
+    expect(css).toMatch(
+      /\.homepage-review-card(?:\[[^\]]+\])?:hover[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /\.homepage-review-card(?:\[[^\]]+\])?:focus-within[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
     );
   });
 
