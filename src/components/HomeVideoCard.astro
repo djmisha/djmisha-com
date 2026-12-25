@@ -1,0 +1,187 @@
+---
+export interface Props {
+  href: string;
+  title: string;
+  image: string;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
+  trackLabel: string;
+  extra?: boolean;
+  id?: string;
+}
+
+const {
+  href,
+  title,
+  image,
+  imageAlt,
+  imageWidth,
+  imageHeight,
+  trackLabel,
+  extra = false,
+  id,
+} = Astro.props;
+---
+
+<article
+  class:list={['home-video-card', extra && 'home-video-card--more']}
+  id={id}
+>
+  <a
+    href={href}
+    class="home-video-card__link"
+    data-fancybox
+    data-track-event="video_play"
+    data-track-location="home_videos"
+    data-track-label={trackLabel}
+  >
+    <span class="home-video-card__thumb">
+      <img
+        src={image}
+        alt={imageAlt}
+        width={imageWidth}
+        height={imageHeight}
+        loading="lazy"
+        decoding="async"
+      />
+      <span class="home-video-card__play" aria-hidden="true">
+        <span class="home-video-card__play-btn">
+          <span class="home-video-card__play-triangle"></span>
+        </span>
+      </span>
+    </span>
+    <span class="home-video-card__body">
+      <p class="home-video-card__title">{title}</p>
+    </span>
+  </a>
+</article>
+
+<style>
+  .home-video-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    overflow: hidden;
+    transition: border-color 0.25s;
+  }
+
+  .home-video-card:hover,
+  .home-video-card:focus-within {
+    border-color: #ff2d8a;
+  }
+
+  .home-video-card__link {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    color: var(--color-text-strong);
+    text-decoration: none;
+    border: 0;
+    border-bottom: none;
+  }
+
+  .home-video-card__link:hover,
+  .home-video-card__link:focus-visible {
+    color: var(--color-text-strong);
+    text-decoration: none;
+    border-bottom: none;
+  }
+
+  .home-video-card__link:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  .home-video-card__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--color-bg-primary);
+  }
+
+  .home-video-card__thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .home-video-card__play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .home-video-card__play-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.15rem;
+    height: 3.15rem;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    transition: background-color 0.25s;
+  }
+
+  .home-video-card__play-triangle {
+    display: block;
+    width: 0;
+    height: 0;
+    margin-left: 0.18rem;
+    border-style: solid;
+    border-width: 0.42rem 0 0.42rem 0.72rem;
+    border-color: transparent transparent transparent #fff;
+  }
+
+  .home-video-card:hover .home-video-card__play-btn,
+  .home-video-card:focus-within .home-video-card__play-btn {
+    background: #ff2d8a;
+  }
+
+  .home-video-card__body {
+    display: flex;
+    flex-direction: column;
+    padding: 0.85rem 0.7rem 1rem;
+    text-align: left;
+  }
+
+  .home-video-card__title {
+    margin: 0;
+    padding: 0;
+    text-align: left;
+    font-family: var(--font-family);
+    font-size: 0.92rem;
+    font-weight: 300;
+    line-height: 1.4;
+    color: var(--color-text-strong);
+  }
+
+  @media screen and (min-width: 737px) {
+    .home-video-card__title {
+      white-space: nowrap;
+      font-size: clamp(0.62rem, 1.05vw, 0.92rem);
+    }
+  }
+
+  @media screen and (min-width: 737px) and (max-width: 980px) {
+    .home-video-card__body {
+      padding-left: 0.4rem;
+      padding-right: 0.4rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-video-card,
+    .home-video-card__play-btn {
+      transition: none;
+    }
+  }
+</style>
