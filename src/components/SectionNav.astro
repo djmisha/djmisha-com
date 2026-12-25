@@ -1,6 +1,6 @@
 ---
 /**
- * SectionNav — centered anchor links to in-page section ids.
+ * SectionNav — single-row chip links to in-page section ids.
  * Sticky under the site nav by default. Replaces a bare <ul> table of contents.
  */
 export interface NavLink {
@@ -44,10 +44,12 @@ const { links, sticky = false } = Astro.props;
 
 <style>
   .section-nav {
+    position: relative;
     background: var(--color-bg-secondary);
     border-top: 1px solid var(--color-border-faint);
     border-bottom: 1px solid var(--color-border-faint);
     padding: 0.75em var(--section-padding-x);
+    border-radius: 0;
   }
 
   .section-nav--sticky {
@@ -58,67 +60,114 @@ const { links, sticky = false } = Astro.props;
 
   .section-nav__list {
     list-style: none;
-    margin: 0 auto;
+    margin: 0;
     padding: 0;
 
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75em 1em;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    border-radius: 0;
+  }
+
+  .section-nav__list::-webkit-scrollbar {
+    display: none;
   }
 
   .section-nav__list li {
     display: flex;
     align-items: center;
-    gap: 1em;
+    flex: 0 0 auto;
+    padding-left: 0;
+    margin: 0;
+    border-radius: 0;
   }
 
-  .section-nav__list li:not(:last-child)::after {
-    content: '•';
-    color: #fff;
+  .section-nav__list li::after {
+    content: none;
   }
 
   .section-nav__link {
-    display: inline-block;
-    color: var(--color-text);
-    font-size: 0.9rem;
-    font-weight: 200;
-    border-bottom: dotted 1px rgba(255, 255, 255, 0.35);
+    flex: 0 0 auto;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 0;
+    font-size: 0.85rem;
+    font-weight: 300;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.85);
     text-decoration: none;
-    transition: color 0.2s ease;
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
   }
 
-  .section-nav__link:hover {
-    color: var(--color-text-strong);
-    border-bottom-color: currentColor;
+  .section-nav__link:hover,
+  .section-nav__link:focus-visible,
+  .section-nav__link:active {
+    border-color: #ff2d8a;
+    color: #fff !important;
+    background: rgba(255, 45, 138, 0.08);
   }
 
-  @media (max-width: 600px) {
+  @media (max-width: 768px) {
+    .section-nav {
+      position: relative;
+      padding: 12px 0;
+    }
+
+    .section-nav--sticky {
+      position: sticky;
+    }
+
     .section-nav__list {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.125em;
-    }
-
-    .section-nav__list li {
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .section-nav__list li::after {
-      display: none;
+      justify-content: flex-start;
+      gap: 8px;
+      padding-left: 16px;
+      padding-right: 32px;
+      scroll-padding-left: 16px;
     }
 
     .section-nav__link {
-      display: flex;
-      align-items: center;
-      min-height: 44px;
+      min-height: 38px;
+      padding: 0 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .section-nav::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 1px;
+      bottom: 1px;
+      width: 30px;
+      pointer-events: none;
+      background: linear-gradient(
+        to right,
+        transparent,
+        var(--color-bg-secondary) 88%
+      );
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .section-nav__link {
       transition: none;
+    }
+
+    .section-nav__list {
+      scroll-behavior: auto;
     }
   }
 </style>
