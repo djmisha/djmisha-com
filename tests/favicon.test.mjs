@@ -44,7 +44,7 @@ describe('site-wide favicon', () => {
       true,
     );
     expect(fs.existsSync(path.join(root, 'public/images/logo-djmisha-200x200.png'))).toBe(
-      true,
+      false,
     );
   });
 

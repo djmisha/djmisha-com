@@ -353,24 +353,22 @@ describe('destination wedding DJ page', () => {
     ).toEqual(faqItems.map((item) => [item.question, item.answer]));
   });
 
-  it('deletes only the two unused gallery images', () => {
-    expect(
-      fs.existsSync(
-        path.join(root, 'public/images/Screenshot-2024-09-14-at-6.18.37-AM.jpg'),
-      ),
-    ).toBe(false);
-    expect(
-      fs.existsSync(path.join(root, 'public/images/epic-wedding-dance-party.jpg')),
-    ).toBe(false);
+  it('deletes unused gallery images and keeps referenced ones', () => {
+    [
+      'public/images/Screenshot-2024-09-14-at-6.18.37-AM.jpg',
+      'public/images/epic-wedding-dance-party.jpg',
+      'public/images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech.jpg',
+      'public/images/wedding-dj-toast.jpg',
+      'public/images/Screenshot-2024-09-14-at-6.18.37-AM-274x200.jpg',
+      'public/images/epic-wedding-dance-party-300x200.jpg',
+    ].forEach((relativePath) => {
+      expect(fs.existsSync(path.join(root, relativePath))).toBe(false);
+    });
 
     [
       'public/images/Screenshot-2024-09-14-at-6.15.51-AM.png',
-      'public/images/Crafting-the-Perfect-Toast-DJ-Tips-for-a-Memorable-Wedding-Speech.jpg',
-      'public/images/wedding-dj-toast.jpg',
       'public/images/epic-DJ-set-wedding-dance-party.jpg',
       'public/images/expert.png',
-      'public/images/Screenshot-2024-09-14-at-6.18.37-AM-274x200.jpg',
-      'public/images/epic-wedding-dance-party-300x200.jpg',
     ].forEach((relativePath) => {
       expect(fs.existsSync(path.join(root, relativePath))).toBe(true);
     });
