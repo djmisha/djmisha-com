@@ -4,6 +4,7 @@ import HeroSection from '../../../components/HeroSection.astro';
 import CenteredTextBlock from '../../../components/CenteredTextBlock.astro';
 import FeatureGrid from '../../../components/FeatureGrid.astro';
 import FeatureCard from '../../../components/FeatureCard.astro';
+import SectionHeading from '../../../components/SectionHeading.astro';
 import ImageTextSplit from '../../../components/ImageTextSplit.astro';
 import FaqSection from '../../../components/FaqSection.astro';
 import FaqItem from '../../../components/FaqItem.astro';
@@ -133,105 +134,123 @@ const jsonLd = buildJsonLd(
     </p>
   </CenteredTextBlock>
 
-  <FeatureGrid
-    id="packages"
-    heading="What Professional DJ and Production Packages Actually Cost"
-    layout="grid"
-    alt={true}
-  >
-    <FeatureCard
-      title="Weddings — From $2,500 to $13,500+"
-      icon="music-heart"
-      iconSize="3em"
-    >
-      <p>
-        Weddings vary widely depending on whether you need reception-only
-        coverage or a full-day production. On DJ Misha's <a
-          href="/services/wedding-dj-in-san-diego/"
-          data-track-event="internal_link_click"
-          data-track-location="body"
-          data-track-label="to_wedding">San Diego wedding DJ</a
-        > page, packages scale across three tiers:
-      </p>
-      <ul>
-        <li>
-          Essentials (From $2,500): 4-hour reception DJ + MC, custom DJ set
-          built for you, Essential Sound, and Dance Floor Lighting, with
-          ceremony/cocktail sound, live saxophone, Club Sound, and Architectural
-          Uplighting available as add-ons.
-        </li>
-        <li>
-          Signature (From $7,500): Full-day coverage from ceremony to last
-          dance, DJ and live saxophone, Club Sound with subwoofers, Club
-          Lighting, Architectural Uplighting, a custom DJ facade, and a
-          two-person crew.
-        </li>
-        <li>
-          Luxury (From $13,500): Concert-scaled sound and lighting tailored to
-          the room, an on-site lighting technician running custom cues, an
-          illuminated facade, a venue production walkthrough, and a full
-          production crew.
-        </li>
-      </ul>
-    </FeatureCard>
-    <FeatureCard
-      title="DJ & Live Saxophone — Typically $4,000 to $5,000 (4-Hour Set)"
-      icon="saxophone"
-      iconSize="3em"
-    >
-      <p>
-        Pairing a custom DJ set with live saxophone adds live energy across
-        cocktail hour and peak dance floor moments. Standalone 4-hour bookings
-        typically range from $4,000 to $5,000, and live sax is built directly
-        into the Signature and Luxury wedding tiers. See <a
-          href="/dj-saxophone/"
-          data-track-event="internal_link_click"
-          data-track-location="body"
-          data-track-label="to_sax">DJ and live saxophone</a
-        > for details.
-      </p>
-    </FeatureCard>
-    <FeatureCard
-      title="Corporate Events & Full Production — Custom Quoted"
-      icon="speech-note"
-      iconSize="3em"
-    >
-      <p>
-        Brand activations, galas, and conferences depend heavily on room
-        acoustics, AV requirements, staging, and schedule. Explore <a
-          href="/services/corporate-event-dj-in-san-diego/"
-          data-track-event="internal_link_click"
-          data-track-location="body"
-          data-track-label="to_corporate">corporate event DJ</a
-        > and <a
-          href="/services/"
-          data-track-event="internal_link_click"
-          data-track-location="body"
-          data-track-label="to_services">DJ and production services</a
-        > for custom production builds.
-      </p>
-    </FeatureCard>
-    <FeatureCard
-      title="Private Parties & Milestone Events — From $2,000"
-      icon="champagne-toast"
-      iconSize="3em"
-    >
-      <p>
-        A focused 4-hour custom DJ set with clean, reliable sound and lighting
-        for birthdays, anniversaries, and private celebrations. See <a
-          href="/services/party-birthday-dj-in-san-diego/"
-          data-track-event="internal_link_click"
-          data-track-location="body"
-          data-track-label="to_party">private party DJ</a
-        > options for details.
-      </p>
-    </FeatureCard>
-  </FeatureGrid>
+  <section id="packages" class="package-packages">
+    <div class="package-packages__inner">
+      <SectionHeading
+        title="What Professional DJ and Production Packages Actually Cost"
+      />
+
+      <div class="package-row">
+        <h3 class="package-row__heading">Weddings — From $2,500 to $13,500+</h3>
+        <p class="package-row__intro">
+          Weddings vary widely depending on whether you need reception-only
+          coverage or a full-day production. On DJ Misha's <a
+            href="/services/wedding-dj-in-san-diego/"
+            data-track-event="internal_link_click"
+            data-track-location="body"
+            data-track-label="to_wedding">San Diego wedding DJ</a
+          > page, packages scale across three tiers:
+        </p>
+        <div class="package-row__cards">
+          <article class="package-card">
+            <h4 class="package-card__title">Essentials</h4>
+            <p class="package-card__price">From $2,500</p>
+            <p>
+              4-hour reception DJ + MC, custom DJ set built for you, Essential
+              Sound, and Dance Floor Lighting, with ceremony/cocktail sound,
+              live saxophone, Club Sound, and Architectural Uplighting available
+              as add-ons.
+            </p>
+          </article>
+          <article class="package-card">
+            <h4 class="package-card__title">Signature</h4>
+            <p class="package-card__price">From $7,500</p>
+            <p>
+              Full-day coverage from ceremony to last dance, DJ and live
+              saxophone, Club Sound with subwoofers, Club Lighting,
+              Architectural Uplighting, a custom DJ facade, and a two-person
+              crew.
+            </p>
+          </article>
+          <article class="package-card">
+            <h4 class="package-card__title">Luxury</h4>
+            <p class="package-card__price">From $13,500</p>
+            <p>
+              Concert-scaled sound and lighting tailored to the room, an on-site
+              lighting technician running custom cues, an illuminated facade, a
+              venue production walkthrough, and a full production crew.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <div class="package-row package-row--follow">
+        <h3 class="package-row__heading">Other Events & Live Formats</h3>
+        <div class="package-row__cards">
+          <article class="package-card">
+            <h4 class="package-card__title">DJ & Live Saxophone</h4>
+            <p class="package-card__price">
+              Typically $4,000 to $5,000 · 4-Hour Set
+            </p>
+            <p>
+              Pairing a custom DJ set with live saxophone adds live energy
+              across cocktail hour and peak dance floor moments. Standalone
+              4-hour bookings typically range from $4,000 to $5,000, and live
+              sax is built directly into the Signature and Luxury wedding tiers.
+              See <a
+                href="/dj-saxophone/"
+                data-track-event="internal_link_click"
+                data-track-location="body"
+                data-track-label="to_sax">DJ and live saxophone</a
+              > for details.
+            </p>
+          </article>
+          <article class="package-card">
+            <h4 class="package-card__title">
+              Corporate Events & Full Production
+            </h4>
+            <p class="package-card__price">Custom Quoted</p>
+            <p>
+              Brand activations, galas, and conferences depend heavily on room
+              acoustics, AV requirements, staging, and schedule. Explore <a
+                href="/services/corporate-event-dj-in-san-diego/"
+                data-track-event="internal_link_click"
+                data-track-location="body"
+                data-track-label="to_corporate">corporate event DJ</a
+              > and <a
+                href="/services/"
+                data-track-event="internal_link_click"
+                data-track-location="body"
+                data-track-label="to_services">DJ and production services</a
+              > for custom production builds.
+            </p>
+          </article>
+          <article class="package-card">
+            <h4 class="package-card__title">
+              Private Parties & Milestone Events
+            </h4>
+            <p class="package-card__price">From $2,000</p>
+            <p>
+              A focused 4-hour custom DJ set with clean, reliable sound and
+              lighting for birthdays, anniversaries, and private celebrations.
+              See <a
+                href="/services/party-birthday-dj-in-san-diego/"
+                data-track-event="internal_link_click"
+                data-track-location="body"
+                data-track-label="to_party">private party DJ</a
+              > options for details.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <ImageTextSplit
     id="pricing-factors-photo"
     image="/images/corporate-event-dj/dj-misha-playing-dance-music.webp"
-    alt="DJ Misha mixing dance music for guests at an event"
+    alt="DJ Misha playing dance music"
+    caption="DJ Misha playing dance music"
   >
     <p>
       A DJ quote reflects more than hours of music. Coverage, room size, live
@@ -299,3 +318,79 @@ const jsonLd = buildJsonLd(
 
   <MultiStepContactForm showTrigger={false} />
 </LandingLayout>
+
+<style>
+  .package-packages {
+    padding: var(--section-padding-y) var(--section-padding-x);
+  }
+
+  .package-packages__inner {
+    max-width: var(--section-max-width);
+    margin: 0 auto;
+  }
+
+  .package-row__heading {
+    margin: 0 0 0.75em;
+    color: var(--color-text-strong);
+    font-size: 1.35em;
+    line-height: 1.5em;
+    font-weight: 300;
+  }
+
+  .package-row__intro {
+    max-width: var(--section-text-measure);
+    margin: 0 0 1.5rem;
+    font-weight: 200;
+  }
+
+  .package-row__cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .package-row--follow {
+    margin-top: clamp(2.75rem, 6vw, 4.5rem);
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .package-card {
+    background: var(--color-bg-secondary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    height: 100%;
+    transition: border-color 0.25s;
+  }
+
+  .package-card:hover,
+  .package-card:focus-within {
+    border-color: var(--color-accent);
+  }
+
+  .package-card__title {
+    margin: 0 0 0.4em;
+    color: var(--color-text-strong);
+    font-size: 1.2em;
+    line-height: 1.4em;
+    font-weight: 300;
+  }
+
+  .package-card__price {
+    margin: 0 0 0.9em;
+    color: var(--color-accent);
+    font-weight: 300;
+  }
+
+  .package-card p:last-child {
+    margin-bottom: 0;
+    font-weight: 200;
+  }
+
+  @media (max-width: 736px) {
+    .package-row__cards {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
