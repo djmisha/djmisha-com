@@ -6,6 +6,29 @@
 
 /* ========== VARIABLES ========== */
 
+/* Metric-matched fallbacks so swap from local fonts to Poppins 200/300 does not shift layout. */
+@font-face {
+  font-family: 'Poppins Fallback';
+  font-style: normal;
+  font-weight: 200;
+  src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+  size-adjust: 107.64%;
+  ascent-override: 97.55%;
+  descent-override: 32.52%;
+  line-gap-override: 9.29%;
+}
+
+@font-face {
+  font-family: 'Poppins Fallback';
+  font-style: normal;
+  font-weight: 300;
+  src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+  size-adjust: 106.67%;
+  ascent-override: 98.43%;
+  descent-override: 32.81%;
+  line-gap-override: 9.37%;
+}
+
 :root {
   /* Colors */
   --color-bg-primary: #1c1d26;
@@ -59,7 +82,7 @@
   --color-border-medium: rgba(255, 255, 255, 0.5);
 
   /* Typography */
-  --font-family: 'Poppins', Helvetica, sans-serif;
+  --font-family: 'Poppins', 'Poppins Fallback', Helvetica, sans-serif;
   --font-weight-thin: 200;
   --font-weight-light: 300;
 
