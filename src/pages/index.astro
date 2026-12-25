@@ -285,15 +285,13 @@ const bannerPreload =
       <div class="container">
         <h2>
           Professional DJ Services <span class="services-subhead"
-            >for Corporate Events, Weddings, Private Parties</span
+            >for Weddings, Corporate Events &amp; Private Parties</span
           >
         </h2>
         <p class="services-intro">
-          Get ready to dance the night away with our expert DJ services! We
-          offer an incredible selection of dance music for any occasion. Whether
-          you're tying the knot and need the perfect soundtrack for your special
-          day or you're hosting a corporate event or private party, DJ Misha has
-          got you covered.
+          From San Diego weddings and corporate events to milestone
+          celebrations, DJ Misha pairs custom DJ sets with scalable sound and
+          lighting.
         </p>
         <br />
         <div class="row">
@@ -314,11 +312,9 @@ const bannerPreload =
                 <h3>Wedding DJ</h3>
               </div>
               <p>
-                Say "I do" to our Wedding DJ services, where we'll help you
-                create the perfect atmosphere for every part of your big day.
-                From the ceremony to the cocktail hour, and right through to the
-                reception, we'll keep the tunes bumping and the dance floor
-                packed.
+                Custom DJ sets and professional MC direction from ceremony
+                through last dance, backed by scalable sound, lighting, and
+                optional live saxophone.
               </p>
               <ul class="actions service-actions">
                 <li>
@@ -350,11 +346,9 @@ const bannerPreload =
                 <h3>Corporate DJ</h3>
               </div>
               <p>
-                Take your corporate event to the next level with our Corporate
-                DJ services. We'll work with any venue to ensure your event is
-                unforgettable. Our professional sound equipment and music
-                selection will have your guests raving about your event for
-                years to come.
+                Polished sound, lighting, and music direction for galas,
+                conferences, brand activations, and holiday parties — trusted by
+                Tiffany &amp; Co., Salesforce, and Intel.
               </p>
               <ul class="actions service-actions">
                 <li>
@@ -386,11 +380,9 @@ const bannerPreload =
                 <h3>Private Party DJ</h3>
               </div>
               <p>
-                Planning a private party? Look no further than DJ Misha! We
-                provide top-of-the-line DJ and sound equipment services in San
-                Diego and surrounding areas. We guarantee your guests will have
-                a blast as we provide the musical entertainment that will keep
-                them dancing all night long.
+                High-energy custom DJ sets and clean sound setups for milestone
+                birthdays, anniversaries, and private celebrations, built around
+                your crowd.
               </p>
               <ul class="actions service-actions">
                 <li>
@@ -408,6 +400,43 @@ const bannerPreload =
             </div>
           </div>
         </div>
+        <p class="services-specialty-strip">
+          <span class="services-specialty-label">Also available:</span>
+          <a
+            href="/dj-saxophone/"
+            class="service-card-link services-specialty-link"
+            data-track-event="internal_link_click"
+            data-track-location="home_services"
+            data-track-label="specialty_sax"><span>DJ &amp; Saxophone</span></a
+          >
+          <span class="services-specialty-sep" aria-hidden="true">·</span>
+          <a
+            href="/services/vinyl-dj-san-diego/"
+            class="service-card-link services-specialty-link"
+            data-track-event="internal_link_click"
+            data-track-location="home_services"
+            data-track-label="specialty_vinyl"><span>Vinyl Only</span></a
+          >
+          <span class="services-specialty-sep" aria-hidden="true">·</span>
+          <a
+            href="/services/destination-wedding-dj/"
+            class="service-card-link services-specialty-link"
+            data-track-event="internal_link_click"
+            data-track-location="home_services"
+            data-track-label="specialty_destination"
+            ><span>Destination Weddings</span></a
+          >
+          <span class="services-specialty-sep" aria-hidden="true">·</span>
+          <a
+            href="/services/"
+            class="service-card-link services-specialty-link"
+            data-track-event="internal_link_click"
+            data-track-location="home_services"
+            data-track-label="specialty_all_services"
+            ><span>Explore all services</span>{' '}
+            <span aria-hidden="true">→</span></a
+          >
+        </p>
       </div>
     </section>
 
@@ -585,6 +614,14 @@ const bannerPreload =
     text-align: left;
     background: var(--color-bg-tertiary);
     padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    transition: border-color 0.25s;
+  }
+
+  .service-card:hover,
+  .service-card:focus-within {
+    border-color: var(--color-accent);
   }
 
   .service-card p {
@@ -670,7 +707,41 @@ const bannerPreload =
     outline-offset: 3px;
   }
 
+  .services-specialty-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.35em 0.7em;
+    margin: 1.75rem 0 0;
+    text-align: center;
+    font-size: 0.9em;
+    line-height: 1.7;
+  }
+
+  .services-specialty-label,
+  .services-specialty-sep {
+    color: var(--color-text-muted);
+  }
+
+  .services-specialty-link,
+  .services-specialty-link:hover,
+  .services-specialty-link:focus-visible {
+    border-bottom: none;
+  }
+
+  .services-specialty-link:hover,
+  .services-specialty-link:focus-visible {
+    color: var(--color-accent);
+  }
+
+  .services-specialty-link:hover span:first-child,
+  .services-specialty-link:focus-visible span:first-child {
+    text-decoration: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .service-card,
     .service-card-link span[aria-hidden='true'] {
       transition: none;
     }
