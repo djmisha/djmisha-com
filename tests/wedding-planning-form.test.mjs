@@ -31,7 +31,7 @@ function bindGlobals() {
   globalThis.URLSearchParams = win.URLSearchParams;
 }
 
-function setup(search = '?name=Jane%20Doe') {
+function setup(search = '?name=Jane%20Doe', savedState) {
   dom = new JSDOM(pageHtml, {
     url: `https://djmisha.com/wedding-planning/${search}`,
     pretendToBeVisual: true,
@@ -39,6 +39,9 @@ function setup(search = '?name=Jane%20Doe') {
   });
   dom.window.matchMedia = () => ({ matches: true });
   dom.window.scrollTo = () => {};
+  if (savedState) {
+    dom.window.localStorage.setItem('pf-state-v4', JSON.stringify(savedState));
+  }
   bindGlobals();
   dom.window.eval(scriptSource);
   return dom.window;
@@ -100,7 +103,7 @@ afterEach(() => {
   dom?.window?.localStorage?.clear();
 });
 
-describe('wedding planning 15-step form', () => {
+describe('wedding planning 14-step form', () => {
   it('blocks visitors who arrive without a personalized name', () => {
     setup('');
     expect($('#pf-form').hidden).toBe(true);
@@ -119,9 +122,27 @@ describe('wedding planning 15-step form', () => {
     expect($('#pf-form').hidden).toBe(false);
   });
 
+  it('restores saved answers, tier, and step after the query string is cleared', () => {
+    setup('?name=Jane%20Doe&tier=luxury');
+    continueIfValid();
+    check('input[name="parts_of_day[]"][value="reception"]');
+    continueIfValid();
+    expect(visibleStep().dataset.step).toBe('2');
+
+    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v4'));
+    setup('', saved);
+    expect($('#pf-form').hidden).toBe(false);
+    expect($('input[name="tier"]').value).toBe('luxury');
+    expect($('input[name="parts_of_day[]"][value="reception"]').checked).toBe(
+      true,
+    );
+    expect(visibleStep().dataset.step).toBe('2');
+    expect($('#pf-step-label').textContent).toBe('Step 2 of 14');
+  });
+
   it('requires answers on mandatory screens and lets optional screens skip blank', () => {
     setup();
-    expect($('#pf-step-label').textContent).toBe('Step 1 of 15');
+    expect($('#pf-step-label').textContent).toBe('Step 1 of 14');
 
     continueIfValid();
     expect(visibleStep().dataset.step).toBe('1');
@@ -149,39 +170,43 @@ describe('wedding planning 15-step form', () => {
     expect(visibleStep().dataset.step).toBe('11');
     continueIfValid();
     expect(visibleStep().dataset.step).toBe('12');
-    expect($('[data-error-for="lighting"]').textContent).toBe('');
-
-    pressEnter($('input[name="lighting[]"]'));
+    continueIfValid(); // priorities optional
     expect(visibleStep().dataset.step).toBe('13');
-    continueIfValid();
+    continueIfValid(); // burning questions optional
     expect(visibleStep().dataset.step).toBe('14');
-    continueIfValid();
-    expect(visibleStep().dataset.step).toBe('15');
     expect($('#pf-submit').hidden).toBe(false);
-    expect($('#pf-step-label').textContent).toBe('Step 15 of 15');
+    expect($('#pf-step-label').textContent).toBe('Step 14 of 14');
+    expect($('#pf-progress-fill').style.width).toBe('100%');
+
+    click('#pf-back');
+    expect(visibleStep().dataset.step).toBe('13');
+    expect($('#pf-next').hidden).toBe(false);
   });
 
-  it('submits optional blanks and the hidden tier with the form payload', async () => {
+  it('submits optional blanks, skip-for-now, and the hidden tier', async () => {
     setup('?name=Jane%20Doe&tier=luxury');
     fillRequiredThroughCall();
     continueIfValid(); // skip genres
     continueIfValid(); // skip favorites
     check('input[name="dancers[]"][value="kids"]');
     continueIfValid();
-    continueIfValid(); // skip stay-away
-    continueIfValid(); // skip lighting
+    check('input[name="clean_lyrics"]');
+    continueIfValid(); // stay-away text blank, clean lyrics checked
     continueIfValid(); // skip priorities
     continueIfValid(); // skip questions
-    check('input[name="meeting_day"][value="thursday"]');
+    check('input[name="meeting_day"][value="skip_for_now"]');
 
     const fetchMock = vi.fn(async (_url, options) => {
       const payload = options.body;
       expect(payload.get('name')).toBe('Jane Doe');
       expect(payload.get('tier')).toBe('luxury');
       expect(payload.getAll('music_styles[]')).toEqual([]);
-      expect(payload.getAll('lighting[]')).toEqual([]);
+      expect(payload.get('lighting[]')).toBeNull();
       expect(payload.get('songs_to_skip')).toBe('');
-      expect(payload.get('clean_lyrics')).toBeNull();
+      expect(payload.get('clean_lyrics')).toBe('yes');
+      expect(payload.get('wedding_priorities')).toBe('');
+      expect(payload.get('anything_else')).toBe('');
+      expect(payload.get('meeting_day')).toBe('skip_for_now');
       expect(payload.get('addons[]')).toBeNull();
       return {
         ok: true,
@@ -190,7 +215,7 @@ describe('wedding planning 15-step form', () => {
     });
     dom.window.fetch = fetchMock;
 
-    expect(visibleStep().dataset.step).toBe('15');
+    expect(visibleStep().dataset.step).toBe('14');
     click('#pf-submit');
     await vi.waitFor(() => {
       expect(fetchMock).toHaveBeenCalledTimes(1);

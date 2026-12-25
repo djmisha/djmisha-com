@@ -67,11 +67,6 @@ $bodyBlocks = [
         'Clean / radio-edit lyrics only',
         !empty($cleanLyrics) ? 'Yes' : 'No'
     ),
-    'THE EXTRAS',
-    $questionHtml(
-        'Which lighting services interest you?',
-        displayLines($lighting ?? [], $lightingLabels)
-    ),
     'PRIORITIES',
     $questionHtml(
         'Tell us what is most important to you on your wedding day.',

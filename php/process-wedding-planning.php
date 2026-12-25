@@ -116,7 +116,6 @@ $allowedSpaces = ['indoor_event_space', 'ballroom', 'outdoors', 'tent_or_marquee
 $allowedSeparateSound = ['ceremony', 'cocktail_hour', 'reception', 'afterparty', 'not_sure'];
 $allowedMoments = ['grand_entrance', 'first_dance', 'parent_dances', 'cake_cutting', 'bouquet_garter', 'last_dance', 'not_sure_yet'];
 $allowedMusicStyles = ['dance', 'pop', 'disco', 'funk', 'edm', 'house', 'tech_house', 'hip_hop', 'rnb', 'sing_alongs', 'rock', 'country', 'latin', 'reggaeton', 'reggae', 'dancehall', 'soul', 'indie', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
-$allowedLighting = ['dance_floor_lighting', 'club_lighting', 'concert_lighting', 'architectural_uplighting', 'not_sure', 'not_interested'];
 $allowedDancers = ['friends_my_age', 'mixed_generations', 'older_relatives', 'kids'];
 $allowedCoordinatorValues = ['wedding_planner', 'day_of_coordinator', 'both', 'diy', 'not_sure'];
 $allowedMeetingOptions = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'skip_for_now'];
@@ -300,16 +299,6 @@ if ($musicStyles === null) {
     $errors['music_styles'] = 'Please select valid music styles.';
 }
 
-$lighting = cleanArrayValues($_POST['lighting'] ?? [], $allowedLighting);
-if ($lighting === null) {
-    $errors['lighting'] = 'Please choose valid lighting options.';
-} elseif (
-    count(array_intersect($lighting, ['not_sure', 'not_interested'])) > 0
-    && count($lighting) > 1
-) {
-    $errors['lighting'] = 'Please choose either a lighting service or one of the exclusive options.';
-}
-
 if (textLength($weddingPriorities) > 1000) {
     $errors['wedding_priorities'] = 'Please keep your wedding priorities to 1,000 characters or fewer.';
 }
@@ -393,11 +382,6 @@ $choiceLabels = [
     'both' => 'Both',
     'diy' => "I'm DIY coordinating",
     'not_sure' => "I'm not sure yet",
-    'dance_floor_lighting' => 'Dance Floor Lighting',
-    'club_lighting' => 'Club Lighting',
-    'concert_lighting' => 'Concert Lighting',
-    'architectural_uplighting' => 'Architectural Uplighting',
-    'not_interested' => "I'm not interested in lighting services",
     'friends_my_age' => 'Friends in my age group',
     'mixed_generations' => 'Mixed generations',
     'older_relatives' => 'Lots of older relatives',
@@ -416,8 +400,6 @@ $separateSoundLabels = [
     'afterparty' => 'Afterparty',
     'not_sure' => "I'm not sure yet. Please advise.",
 ];
-$lightingLabels = $choiceLabels;
-$lightingLabels['not_sure'] = "Not sure yet. Show me what's possible.";
 // info@ already forwards each lead, so it is the only owner recipient.
 $to = 'info@djmisha.com';
 $fromEmail = 'no-reply@djmisha.com';

@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = 'pf-state-v3';
+  const STORAGE_KEY = 'pf-state-v4';
   const PF_SUCCESS_REVIEWS_URL = 'https://maps.app.goo.gl/fSnwh5hcqzUykNnV9';
   const ALLOWED_TIERS = ['essentials', 'signature', 'luxury'];
 
@@ -599,28 +599,28 @@
       }
     }
 
-    if (activeStep?.querySelector('input[name="dancers[]"]')) {
-      const selected = form.querySelectorAll('input[name="dancers[]"]:checked');
-      if (selected.length < 1) {
-        showError('dancers', 'Please select at least one group of guests.');
-        return false;
-      }
-    }
-
-    if (activeStep?.querySelector('input[name="lighting[]"]')) {
+    if (activeStep?.querySelector('input[name="separate_sound[]"]')) {
       const selected = form.querySelectorAll(
-        'input[name="lighting[]"]:checked',
+        'input[name="separate_sound[]"]:checked',
       );
       if (
         selected.length > 1 &&
         form.querySelector(
-          'input[name="lighting[]"][value="not_sure"]:checked, input[name="lighting[]"][value="not_interested"]:checked',
+          'input[name="separate_sound[]"][value="not_sure"]:checked',
         )
       ) {
         showError(
-          'lighting',
-          'Please choose either a lighting service or one of the exclusive options.',
+          'separate_sound',
+          'Please choose either specific spaces or not sure yet.',
         );
+        return false;
+      }
+    }
+
+    if (activeStep?.querySelector('input[name="dancers[]"]')) {
+      const selected = form.querySelectorAll('input[name="dancers[]"]:checked');
+      if (selected.length < 1) {
+        showError('dancers', 'Please select at least one group of guests.');
         return false;
       }
     }
@@ -744,7 +744,7 @@
 
     document
       .querySelectorAll(
-        'input[name="parts_of_day[]"], input[name="separate_sound[]"], input[name="key_moments[]"], input[name="lighting[]"], input[data-exclusive], input[data-other-toggle]',
+        'input[name="parts_of_day[]"], input[name="separate_sound[]"], input[name="key_moments[]"], input[data-exclusive], input[data-other-toggle]',
       )
       .forEach((input) => {
         input.addEventListener('change', () => {
