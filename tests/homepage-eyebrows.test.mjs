@@ -102,13 +102,13 @@ describe('homepage visual eyebrows', () => {
   it('matches the shared eyebrow typography and 4em by 3px accent rule', () => {
     const css = pageCss();
     expect(css).toMatch(
-      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-size:\s*0\.8rem/,
+      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-size:\s*0?\.8rem/,
     );
     expect(css).toMatch(
       /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-weight:\s*500/,
     );
     expect(css).toMatch(
-      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*letter-spacing:\s*0\.18em/,
+      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*letter-spacing:\s*0?\.18em/,
     );
     expect(css).toMatch(
       /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*text-transform:\s*uppercase/,
