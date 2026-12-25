@@ -257,9 +257,11 @@ describe('repositioned pricing guide', () => {
     expect(css).toMatch(
       /#packages(?:\[[^\]]+\])?\s+\.feature-card(?:\[[^\]]+\])?:focus-within[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
     );
-    expect(css).toMatch(/@media screen and \(max-width:\s*736px\)/);
     expect(css).toMatch(
-      /@media screen and \(max-width:\s*736px\)\{[^}]*#packages(?:\[[^\]]+\])?\s+\.feature-grid__items(?:\[[^\]]+\])?[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
+      /@media screen and \((?:max-width:\s*736px|width\s*<=\s*736px)\)/,
+    );
+    expect(css).toMatch(
+      /@media screen and \((?:max-width:\s*736px|width\s*<=\s*736px)\)\{[^}]*#packages(?:\[[^\]]+\])?\s+\.feature-grid__items(?:\[[^\]]+\])?[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/,
     );
   });
 });
