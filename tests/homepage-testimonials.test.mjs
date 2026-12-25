@@ -100,7 +100,7 @@ describe('homepage testimonial row', () => {
     );
     expect(guideRating).toHaveLength(1);
     expect(guideRating.text().replace(/\s+/g, ' ')).toContain(
-      `DJ Misha is rated ${reviewsData.totalRating} out of 5 stars from ${reviewsData.totalReviews} Google reviews`,
+      `DJ Misha is rated ${reviewsData.totalRating} stars from ${reviewsData.totalReviews} Google reviews`,
     );
   });
 
@@ -193,7 +193,7 @@ describe('homepage testimonial row', () => {
 
     const ratingLink = $('.homepage-testimonials__rating a');
     expect(ratingLink.text()).toContain(
-      `DJ Misha is rated ${reviewsData.totalRating} out of 5 stars`,
+      `DJ Misha is rated ${reviewsData.totalRating} stars`,
     );
     expect(ratingLink.text()).toContain(
       `from ${reviewsData.totalReviews} Google reviews`,
