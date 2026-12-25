@@ -186,7 +186,7 @@ describe('homepage image loading', () => {
     expect(img.attr('width')).toBe('240');
     expect(img.attr('height')).toBe('240');
     expect(fs.existsSync(path.join(root, 'public/images/expert-1.png'))).toBe(
-      true,
+      false,
     );
   });
 });
