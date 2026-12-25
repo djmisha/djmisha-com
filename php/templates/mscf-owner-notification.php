@@ -32,7 +32,17 @@ $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
 $isWeddingEvent = mscfIsWeddingEvent($data);
-$weddingPlanningLink = 'https://djmisha.com/wedding-planning/?name=' . str_replace(' ', '%20', trim((string) ($data['name'] ?? '')));
+$weddingPlanningQuery = [];
+$planningName = trim((string) ($data['name'] ?? ''));
+if ($planningName !== '') {
+    $weddingPlanningQuery[] = 'name=' . str_replace(' ', '%20', $planningName);
+}
+$weddingTier = mscfWeddingPackageKey($data);
+if ($isWeddingPackage && $weddingTier !== '') {
+    $weddingPlanningQuery[] = 'tier=' . $weddingTier;
+}
+$weddingPlanningLink = 'https://djmisha.com/wedding-planning/'
+    . ($weddingPlanningQuery !== [] ? '?' . implode('&', $weddingPlanningQuery) : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">

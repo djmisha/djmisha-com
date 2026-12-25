@@ -35,18 +35,12 @@ function textLength(string $value): int
     return $length === false ? strlen($value) : $length;
 }
 
-function integerValue($value): ?int
-{
-    if (!is_scalar($value)) {
-        return null;
-    }
-
-    $parsed = filter_var((string) $value, FILTER_VALIDATE_INT);
-    return $parsed === false ? null : $parsed;
-}
-
 function cleanArrayValues($value, array $allowed, array $ignored = []): ?array
 {
+    if ($value === null || $value === '') {
+        return [];
+    }
+
     if (!is_array($value)) {
         return null;
     }
@@ -96,6 +90,15 @@ function displayLines(array $values, array $labels, string $empty = 'None select
     ));
 }
 
+function cleanCheckboxFlag($value): bool
+{
+    if (is_array($value)) {
+        $value = $value[0] ?? '';
+    }
+
+    return cleanText($value) === 'yes';
+}
+
 // ── 1. Reject non-POST requests ────────────────────────────────────────────
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(false, ['errors' => ['request' => 'Method not allowed.']], 405);
@@ -108,57 +111,29 @@ if ($honeypot !== '') {
 }
 
 // ── 3. Define accepted form values ─────────────────────────────────────────
-$allowedContactMethods = ['text', 'email', 'phone_call'];
-$allowedBestTimes = ['mornings', 'afternoons', 'evenings', 'no_preference'];
-$allowedSongsToSkipCategories = [
-    'overplayed_wedding_classics',
-    'traditional_line_dances',
-    'cheesy_gimmick_songs',
-    'throwback_slow_downs',
-    'explicit_unedited_tracks',
-];
-$allowedMusicInvolvement = [
-    'trust_expert',
-    'vibe_demographic_guide',
-    'curated_playlists',
-    'structured_timeline_flow',
-];
 $allowedParts = ['ceremony', 'cocktail_hour', 'reception', 'afterparty'];
 $allowedSpaces = ['indoor_event_space', 'ballroom', 'outdoors', 'tent_or_marquee', 'inside_a_house', 'backyard', 'other'];
 $allowedSeparateSound = ['ceremony', 'cocktail_hour', 'reception', 'afterparty', 'not_sure'];
 $allowedMoments = ['grand_entrance', 'first_dance', 'parent_dances', 'cake_cutting', 'bouquet_garter', 'last_dance', 'not_sure_yet'];
 $allowedMusicStyles = ['dance', 'pop', 'disco', 'funk', 'edm', 'house', 'tech_house', 'hip_hop', 'rnb', 'sing_alongs', 'rock', 'country', 'latin', 'reggaeton', 'reggae', 'dancehall', 'soul', 'indie', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
-$allowedLighting = ['uplighting', 'basic_dance_floor_lighting', 'advanced_dance_floor_buildout', 'whole_room_lighting', 'not_sure', 'not_interested'];
-$allowedAddons = ['live_saxophone', 'live_guitar', 'live_violin', 'portrait_lounge', 'none'];
+$allowedLighting = ['dance_floor_lighting', 'club_lighting', 'concert_lighting', 'architectural_uplighting', 'not_sure', 'not_interested'];
 $allowedDancers = ['friends_my_age', 'mixed_generations', 'older_relatives', 'kids'];
-$allowedDecisionStages = ['browsing', 'comparing_vendors', 'few_questions', 'only_dj'];
-$allowedSpendingMindsets = ['firm_target', 'balanced_approach', 'vision_driven', 'unrestricted'];
 $allowedCoordinatorValues = ['wedding_planner', 'day_of_coordinator', 'both', 'diy', 'not_sure'];
-$allowedBookingTimelines = [
-    'this_week',
-    'within_2_weeks',
-    'within_1_month',
-    'within_3_months',
-    'not_sure',
-];
 $allowedMeetingOptions = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'skip_for_now'];
 $allowedMcStyles = ['light_professional', 'front_and_center', 'not_sure'];
-$allowedPlanningStyles = [
-    'super_chill',
-    'guided_organized',
-    'detail_oriented_vision_driven',
-    'full_on_event_director',
-];
-$songsToSkipCategoryLabels = [
-    'overplayed_wedding_classics' => 'Overplayed Wedding Classics - The usual suspects you’ve heard at every single reception',
-    'traditional_line_dances' => 'Traditional Line Dances - Cha Cha Slide, Cupid Shuffle...',
-    'cheesy_gimmick_songs' => 'Cheesy / Gimmick Songs - Anything that feels a bit too “carnival”',
-    'throwback_slow_downs' => 'Throwback slow-downs - Classics that take the energy down.',
-    'explicit_unedited_tracks' => 'Explicit / Unedited Tracks - Keep the lyrics clean for mixed-generation crowds',
+$allowedTiers = ['essentials', 'signature', 'luxury'];
+$tierLabels = [
+    'essentials' => 'Essentials',
+    'signature' => 'Signature',
+    'luxury' => 'Luxury',
 ];
 
 // ── 4. Sanitize submitted values ───────────────────────────────────────────
 $name = trim(strip_tags(cleanText($_POST['name'] ?? '')));
+$tier = strtolower(cleanText($_POST['tier'] ?? ''));
+if (!in_array($tier, $allowedTiers, true)) {
+    $tier = '';
+}
 $timelineValues = [
     'ceremony' => [
         'label' => 'Ceremony',
@@ -197,25 +172,9 @@ $anythingElse = cleanMultilineText($_POST['anything_else'] ?? '');
 $keyMomentsOther = cleanMultilineText($_POST['key_moments_other'] ?? '');
 $keyMomentsOtherEnabled = cleanText($_POST['key_moments_other_enabled'] ?? 'no');
 $favoriteSongs = cleanMultilineText($_POST['favorite_songs'] ?? '');
-$competingVendors = cleanText($_POST['competing_vendors'] ?? '');
 $meetingDay = cleanText($_POST['meeting_day'] ?? '');
-$contactMethod = cleanArrayValues($_POST['contact_method'] ?? [], $allowedContactMethods);
-$bestTime = cleanArrayValues($_POST['best_time'] ?? [], $allowedBestTimes);
 $songsToSkip = cleanMultilineText($_POST['songs_to_skip'] ?? '');
-$songsToSkipCategories = cleanArrayValues(
-    $_POST['songs_to_skip_categories'] ?? [],
-    $allowedSongsToSkipCategories,
-    ['grandmas_golden_oldies']
-);
-$spendingMindset = cleanText($_POST['spending_mindset'] ?? '');
-$budgetMin = integerValue($_POST['budget_min'] ?? null);
-$budgetMax = integerValue($_POST['budget_max'] ?? null);
-$musicInvolvement = cleanArrayValues(
-    $_POST['music_involvement'] ?? [],
-    $allowedMusicInvolvement
-);
-$planningStyle = cleanText($_POST['planning_style'] ?? '');
-$budgetTouched = cleanText($_POST['budget_touched'] ?? '');
+$cleanLyrics = cleanCheckboxFlag($_POST['clean_lyrics'] ?? '');
 
 // ── 5. Validate submitted values ───────────────────────────────────────────
 $errors = [];
@@ -337,86 +296,18 @@ if ($coordinator === '' || !in_array($coordinator, $allowedCoordinatorValues, tr
 }
 
 $musicStyles = cleanArrayValues($_POST['music_styles'] ?? [], $allowedMusicStyles);
-if (is_array($musicStyles) && count($musicStyles) < 1) {
-    $errors['music_styles'] = 'Please pick at least one music style.';
-} elseif ($musicStyles === null) {
+if ($musicStyles === null) {
     $errors['music_styles'] = 'Please select valid music styles.';
 }
 
-if (is_array($musicInvolvement) && count($musicInvolvement) < 1) {
-    $errors['music_involvement'] = 'Please choose at least one music planning option.';
-} elseif ($musicInvolvement === null) {
-    $errors['music_involvement'] = 'Please choose valid music planning options.';
-}
-
-if (!in_array($planningStyle, $allowedPlanningStyles, true)) {
-    $errors['planning_style'] = 'Please choose your planning style.';
-}
-
 $lighting = cleanArrayValues($_POST['lighting'] ?? [], $allowedLighting);
-if (is_array($lighting) && count($lighting) < 1) {
-    $errors['lighting'] = 'Please select at least one lighting option.';
-} elseif ($lighting === null) {
+if ($lighting === null) {
     $errors['lighting'] = 'Please choose valid lighting options.';
 } elseif (
     count(array_intersect($lighting, ['not_sure', 'not_interested'])) > 0
     && count($lighting) > 1
 ) {
     $errors['lighting'] = 'Please choose either a lighting service or one of the exclusive options.';
-}
-
-$addons = cleanArrayValues($_POST['addons'] ?? [], $allowedAddons, ['lighting_design']);
-if (is_array($addons) && count($addons) < 1) {
-    $errors['addons'] = 'Please choose at least one add-on or select none.';
-} elseif ($addons === null) {
-    $errors['addons'] = 'Please choose valid add-ons.';
-} elseif (in_array('none', $addons, true) && count($addons) > 1) {
-    $errors['addons'] = 'Please choose either add-ons or none.';
-}
-
-if (
-    $budgetMin === null ||
-    $budgetMax === null ||
-    $budgetMin < 2500 ||
-    $budgetMin > 10000 ||
-    $budgetMax < 2500 ||
-    $budgetMax > 10000 ||
-    $budgetMin + 250 > $budgetMax ||
-    $budgetMin % 250 !== 0 ||
-    $budgetMax % 250 !== 0
-) {
-    $errors['budget'] = 'Please choose a valid budget range.';
-}
-
-$budgetTouched = in_array($budgetTouched, ['true', 'false'], true) ? $budgetTouched : '';
-if ($budgetTouched === '') {
-    $errors['budget'] = 'Please choose a valid budget range.';
-}
-
-$decisionStage = cleanText($_POST['decision_stage'] ?? '');
-if ($decisionStage === '' || !in_array($decisionStage, $allowedDecisionStages, true)) {
-    $errors['decision_stage'] = 'Please pick where you are in your decision.';
-}
-if ($decisionStage === 'comparing_vendors') {
-    if (textLength($competingVendors) > 200) {
-        $errors['competing_vendors'] = 'Please keep the vendor names to 200 characters or fewer.';
-    }
-} else {
-    $competingVendors = '';
-}
-$bookingTimeline = cleanText($_POST['booking_timeline'] ?? '');
-if ($bookingTimeline === '' || !in_array($bookingTimeline, $allowedBookingTimelines, true)) {
-    $errors['booking_timeline'] = 'Please choose when you hope to decide.';
-}
-
-$spendingMindsetLabels = [
-    'firm_target' => 'Firm Target - Staying strictly within our selected price range is a primary priority for us.',
-    'balanced_approach' => 'Balanced Approach - We’d prefer to stay near our target, but can adjust slightly for priority items that make a big difference.',
-    'vision_driven' => 'Vision-Driven - Our budget is flexible, and we are willing to invest more for high-impact details and seamless quality.',
-    'unrestricted' => 'Unrestricted - Money is not a constraining factor; our focus is on curating a fully custom, top-tier experience.',
-];
-if ($spendingMindset === '' || !in_array($spendingMindset, $allowedSpendingMindsets, true)) {
-    $errors['spending_mindset'] = 'Please choose a valid spending approach.';
 }
 
 if (textLength($weddingPriorities) > 1000) {
@@ -435,26 +326,8 @@ if (textLength($favoriteSongs) > 1500) {
     $errors['favorite_songs'] = 'Please keep your favorite songs to 1,500 characters or fewer.';
 }
 
-if ($songsToSkipCategories === null) {
-    $errors['songs_to_skip'] = 'Please choose valid music categories to avoid.';
-}
-
-if (cleanText($_POST['songs_to_skip_write_in_enabled'] ?? '') !== 'yes') {
-    $songsToSkip = '';
-} elseif (textLength($songsToSkip) > 1500) {
+if (textLength($songsToSkip) > 1500) {
     $errors['songs_to_skip'] = 'Please keep your song notes to 1,500 characters or fewer.';
-}
-
-if (is_array($contactMethod) && count($contactMethod) < 1) {
-    $errors['contact_method'] = 'Please pick the best way to reach you.';
-} elseif ($contactMethod === null) {
-    $errors['contact_method'] = 'Please choose valid contact methods.';
-}
-
-if ($bestTime === null) {
-    $errors['best_time'] = 'Please choose valid time preferences.';
-} elseif (in_array('no_preference', $bestTime, true) && count($bestTime) > 1) {
-    $errors['best_time'] = 'Please choose either specific times or no preference.';
 }
 
 if (textLength($anythingElse) > 2000) {
@@ -520,35 +393,15 @@ $choiceLabels = [
     'both' => 'Both',
     'diy' => "I'm DIY coordinating",
     'not_sure' => "I'm not sure yet",
-    'uplighting' => 'Uplighting',
-    'basic_dance_floor_lighting' => 'Basic dance floor lighting',
-    'advanced_dance_floor_buildout' => 'Advanced club style lighting build-out',
-    'whole_room_lighting' => 'Whole-room lighting and décor',
+    'dance_floor_lighting' => 'Dance Floor Lighting',
+    'club_lighting' => 'Club Lighting',
+    'concert_lighting' => 'Concert Lighting',
+    'architectural_uplighting' => 'Architectural Uplighting',
     'not_interested' => "I'm not interested in lighting services",
     'friends_my_age' => 'Friends in my age group',
     'mixed_generations' => 'Mixed generations',
     'older_relatives' => 'Lots of older relatives',
     'kids' => 'Lots of kids',
-    'this_week' => 'This week',
-    'within_2_weeks' => 'Within 2 weeks',
-    'within_1_month' => '1 month',
-    'within_3_months' => '3 months',
-    'live_saxophone' => 'Live saxophone',
-    'live_guitar' => 'Live guitar',
-    'live_violin' => 'Live violin',
-    'portrait_lounge' => 'Portrait lounge (a.k.a. photo booth)',
-    'none' => 'None of these',
-    'browsing' => "I'm just getting started and browsing",
-    'comparing_vendors' => "I'm comparing different vendors",
-    'few_questions' => "I'm very interested and just have a few questions for you",
-    'only_dj' => "You're the only DJ for us",
-    'text' => 'Text',
-    'email' => 'Email',
-    'phone_call' => 'Phone call',
-    'mornings' => 'Mornings',
-    'afternoons' => 'Afternoons',
-    'evenings' => 'Evenings',
-    'no_preference' => 'No preference',
     'monday' => 'Monday',
     'tuesday' => 'Tuesday',
     'wednesday' => 'Wednesday',
@@ -565,31 +418,6 @@ $separateSoundLabels = [
 ];
 $lightingLabels = $choiceLabels;
 $lightingLabels['not_sure'] = "Not sure yet. Show me what's possible.";
-$spendingSnapshotLabels = [
-    'firm_target' => 'Firm Target',
-    'balanced_approach' => 'Balanced Approach',
-    'vision_driven' => 'Vision-Driven',
-    'unrestricted' => 'Unrestricted',
-];
-$bookingTimelineLabels = [
-    'this_week' => 'This week',
-    'within_2_weeks' => 'Within 2 weeks',
-    'within_1_month' => '1 month',
-    'within_3_months' => '3 months',
-    'not_sure' => 'Not sure',
-];
-$musicInvolvementLabels = [
-    'trust_expert' => 'Trust the Expert: Hands-Off - We trust your expertise! We’d love for you to read the crowd, take the wheel, and surprise us with great music throughout the event.',
-    'vibe_demographic_guide' => 'Vibe Guide: High-Level Direction - We’d like to share our favorite genres, overall vibe, and guest demographics, then let you craft the flow around those guidelines.',
-    'curated_playlists' => 'Curated Playlists: Specific Songs & Favorites - We have specific playlists or must-play/do-not-play lists we’d like to provide to ensure our personal favorites are included.',
-    'structured_timeline_flow' => 'Structured Timeline & Flow: Detailed Vision - We have a specific vision for how we want the energy and music to unfold across different parts of the event (e.g., cocktail hour vs. peak dance floor).',
-];
-$planningStyleLabels = [
-    'super_chill' => 'Super Chill & Go-With-the-Flow - I’m relaxed, trust the process completely, and just want everyone to have a good time. Tell me where to stand and what to do!',
-    'guided_organized' => 'Guided & Organized - I have a good sense of what I want and like staying on top of details, but I’m totally open to expert advice and ideas.',
-    'detail_oriented_vision_driven' => 'Detail-Oriented & Vision-Driven - I have a very specific vision for the day. I love clear timelines, prompt communication, and getting every little detail just right.',
-    'full_on_event_director' => 'Full-On Event Director - I know exactly what I want, down to the minute. I’m hands-on, highly detailed, and executing a flawless event is my top priority!',
-];
 // info@ already forwards each lead, so it is the only owner recipient.
 $to = 'info@djmisha.com';
 $fromEmail = 'no-reply@djmisha.com';
@@ -598,21 +426,15 @@ $subject = 'Contact from djmisha.com - ' . $name;
 $timestamp = (new DateTimeImmutable('now', new DateTimeZone('America/Los_Angeles')))
     ->format('M j, Y g:i A T');
 
-$budgetMaxDisplay = $budgetMax === 10000 ? '$10,000+' : '$' . number_format($budgetMax);
-$budgetRange = '$' . number_format($budgetMin) . ' - ' . $budgetMaxDisplay;
-$budgetStatus = $budgetTouched === 'true'
-    ? 'adjusted'
-    : 'default range, not adjusted';
 $meetingSnapshot = $meetingDay === 'skip_for_now'
     ? 'Skipped'
     : $choiceLabels[$meetingDay];
-$leadSnapshot = implode(' · ', [
-    $budgetRange . ' (' . $budgetStatus . ')',
-    $spendingSnapshotLabels[$spendingMindset],
-    $choiceLabels[$decisionStage],
-    'Deciding: ' . $bookingTimelineLabels[$bookingTimeline],
-    'Call: ' . $meetingSnapshot,
-]);
+$leadSnapshotParts = [];
+if ($tier !== '') {
+    $leadSnapshotParts[] = 'Tier: ' . $tierLabels[$tier];
+}
+$leadSnapshotParts[] = 'Call: ' . $meetingSnapshot;
+$leadSnapshot = implode(' · ', $leadSnapshotParts);
 
 // ── 7. Render the HTML notification template ───────────────────────────────
 ob_start();

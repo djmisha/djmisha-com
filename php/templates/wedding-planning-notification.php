@@ -19,9 +19,14 @@ $spaceAnswer = $answerHtml(displayLines($spaceType ?? [], $choiceLabels))
     . ($spaceTypeOther !== ''
         ? '<br>Other space type:<br>' . $answerHtml($spaceTypeOther)
         : '');
+$contactLines = "CONTACT DETAILS\nName: " . $name;
+if (($tier ?? '') !== '') {
+    $contactLines .= "\nWedding Package / Tier: " . ($tierLabels[$tier] ?? $tier);
+}
+$contactLines .= "\nSubmitted: " . $timestamp;
 $bodyBlocks = [
     nl2br($escapeHtml("LEAD SNAPSHOT\n" . $leadSnapshot), false),
-    nl2br($escapeHtml("CONTACT DETAILS\nName: " . $name . "\nSubmitted: " . $timestamp), false),
+    nl2br($escapeHtml($contactLines), false),
     'YOUR DAY',
     $questionHtml(
         'Which parts of your day would you like us involved in?',
@@ -55,62 +60,30 @@ $bodyBlocks = [
     ),
     $questionHtml('Who will be on the dance floor?', displayLines($dancers ?? [], $choiceLabels)),
     $questionHtml(
-        'Is there any music you would NOT like to hear?',
-        displayLines($songsToSkipCategories ?? [], $songsToSkipCategoryLabels)
-    ),
-    $questionHtml(
-        'Specific song/artist exclusions:',
+        'Any songs or artists you\'d rather not hear?',
         $songsToSkip !== '' ? $songsToSkip : 'Not provided'
     ),
     $questionHtml(
-        'How would you like to handle your music planning?',
-        displayLines($musicInvolvement ?? [], $musicInvolvementLabels)
-    ),
-    $questionHtml(
-        'How would you describe your event planning vibe?',
-        $planningStyleLabels[$planningStyle]
+        'Clean / radio-edit lyrics only',
+        !empty($cleanLyrics) ? 'Yes' : 'No'
     ),
     'THE EXTRAS',
     $questionHtml(
         'Which lighting services interest you?',
         displayLines($lighting ?? [], $lightingLabels)
     ),
-    $questionHtml('Interested in any additional services?', displayLines($addons ?? [], $choiceLabels)),
-    'PRIORITIES & BUDGET',
+    'PRIORITIES',
     $questionHtml(
         'Tell us what is most important to you on your wedding day.',
         $weddingPriorities !== '' ? $weddingPriorities : 'Not provided'
     ),
     $questionHtml(
-        'What range feels comfortable for your music and entertainment, including DJ, live musicians, lighting, and extras?',
-        $budgetRange . ($budgetTouched === 'true' ? ' (adjusted)' : ' (default range, not adjusted)')
-    ),
-    $questionHtml(
-        'How would you describe your approach to spending?',
-        $spendingSnapshotLabels[$spendingMindset]
-    ),
-    "WHERE YOU'RE AT",
-    $questionHtml('Where are you in your decision?', $choiceLabels[$decisionStage]),
-    $questionHtml(
-        'Who else are you considering?',
-        $competingVendors !== '' ? $competingVendors : 'Not provided'
-    ),
-    $questionHtml('When are you hoping to decide?', $bookingTimelineLabels[$bookingTimeline]),
-    $questionHtml(
-        "What's the best way to reach you?",
-        displayLines($contactMethod ?? [], $choiceLabels)
-    ),
-    $questionHtml(
-        'Best time to reach you:',
-        displayLines($bestTime ?? [], $choiceLabels, 'No preference')
-    ),
-    $questionHtml(
-        'What are your most burning questions for DJ Misha?',
+        'Any burning questions for DJ Misha?',
         $anythingElse !== '' ? $anythingElse : 'Not provided'
     ),
-    'MEET DJ MISHA',
+    'CREATIVE DIRECTION CALL',
     $questionHtml(
-        'Meeting day',
+        'Creative Direction Call',
         $meetingDay === 'skip_for_now'
             ? 'Skipped'
             : $choiceLabels[$meetingDay] . ' at 2:00 PM Pacific (requested, not confirmed)'

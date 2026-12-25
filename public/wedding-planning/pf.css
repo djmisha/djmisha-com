@@ -387,8 +387,7 @@ h2 {
 
 .pf-choice-group input:focus-visible + span,
 .pf-choice-group input:focus-visible + .pf-card-title,
-.pf-chip input:focus-visible + span,
-.pf-budget-handle:focus-visible {
+.pf-chip input:focus-visible + span {
   outline: 2px solid var(--pf-accent);
   outline-offset: 2px;
 }
@@ -487,31 +486,6 @@ fieldset.pf-chip-row {
   background: none;
 }
 
-.pf-no-go-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-
-.pf-no-go-grid .pf-chip {
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.pf-no-go-grid .pf-chip span {
-  display: block;
-}
-
-.pf-no-go-grid .pf-chip small {
-  display: block;
-  margin-top: 0.25rem;
-  color: var(--pf-text-soft);
-  font-size: 0.75rem;
-  font-weight: 300;
-}
-
 .pf-chip-break {
   flex-basis: 100%;
   height: 0;
@@ -560,91 +534,6 @@ fieldset.pf-chip-row {
   position: relative;
 }
 
-.pf-slider-wrap {
-  margin-top: 1rem;
-}
-
-input[type='range'] {
-  width: 100%;
-  accent-color: var(--pf-accent);
-}
-
-.pf-slider-labels {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.8rem;
-  color: var(--pf-text-soft);
-  margin-top: 0.4rem;
-}
-
-.pf-slider-readout {
-  width: fit-content;
-  max-width: 100%;
-  margin: 1rem auto 0;
-  padding: 0.45rem 1rem;
-  background: var(--pf-accent);
-  color: var(--pf-text-strong);
-  font-weight: 400;
-  text-align: center;
-}
-
-.pf-budget-wrap {
-  margin-top: 1rem;
-}
-
-.pf-budget-value {
-  font-size: 1.1rem;
-  color: var(--pf-text-strong);
-  margin-bottom: 1rem;
-}
-
-.pf-budget-track-wrap {
-  position: relative;
-  padding: 1.2rem 0 0.5rem;
-}
-
-.pf-budget-slider {
-  position: relative;
-  height: 0.5rem;
-  background: rgba(255, 255, 255, 0.12);
-  touch-action: none;
-}
-
-.pf-budget-rail {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 45, 138, 0.2),
-    rgba(255, 45, 138, 0.8)
-  );
-}
-
-.pf-budget-handle {
-  position: absolute;
-  top: 50%;
-  width: 3.6rem;
-  height: 3.6rem;
-  background: var(--pf-accent);
-  border: 2px solid #fff;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.2);
-  cursor: grab;
-  touch-action: none;
-}
-
-.pf-budget-handle:active {
-  cursor: grabbing;
-}
-
-.pf-budget-handle--low {
-  left: 0;
-}
-
-.pf-budget-handle--high {
-  left: 100%;
-}
-
 .pf-subfields {
   margin-top: 1rem;
 }
@@ -662,10 +551,6 @@ input[type='range'] {
   }
 
   .pf-choice-group {
-    grid-template-columns: 1fr;
-  }
-
-  .pf-no-go-grid {
     grid-template-columns: 1fr;
   }
 
