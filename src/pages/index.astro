@@ -614,6 +614,14 @@ const bannerPreload =
     text-align: left;
     background: var(--color-bg-tertiary);
     padding: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0;
+    transition: border-color 0.25s;
+  }
+
+  .service-card:hover,
+  .service-card:focus-within {
+    border-color: var(--color-accent);
   }
 
   .service-card p {
@@ -733,6 +741,7 @@ const bannerPreload =
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .service-card,
     .service-card-link span[aria-hidden='true'] {
       transition: none;
     }

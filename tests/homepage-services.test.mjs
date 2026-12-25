@@ -126,6 +126,28 @@ describe('homepage #services copy and specialty strip', () => {
     expect($('#services a[rel~="nofollow"]')).toHaveLength(0);
   });
 
+  it('matches BlogCard and HomeVideoCard border and hover treatment', () => {
+    const css = pageCss();
+    expect(css).toMatch(
+      /\.service-card(?:\[[^\]]+\])?\{[^}]*border:\s*1px solid (?:rgba\(255,\s*255,\s*255,\s*0\.1\)|#ffffff1a)/,
+    );
+    expect(css).toMatch(
+      /\.service-card(?:\[[^\]]+\])?\{[^}]*border-radius:\s*0/,
+    );
+    expect(css).toMatch(
+      /\.service-card(?:\[[^\]]+\])?\{[^}]*transition:\s*border-color\s+0\.25s/,
+    );
+    expect(css).toMatch(
+      /\.service-card(?:\[[^\]]+\])?:hover[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /\.service-card(?:\[[^\]]+\])?:focus-within[^{]*\{[^}]*border-color:\s*(?:var\(--color-accent\)|#ff2d8a)/,
+    );
+    expect(css).toMatch(
+      /\.service-card-link(?:\[[^\]]+\])?:hover[^{]*span\[aria-hidden=['"]true['"]\][^{]*\{[^}]*transform:\s*translateX\(5px\)/,
+    );
+  });
+
   it('styles the specialty strip as a quiet wrapping inline row', () => {
     const css = pageCss();
     expect(css).toMatch(
