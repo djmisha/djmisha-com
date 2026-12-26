@@ -31,7 +31,7 @@ describe('locally hosted Poppins fonts', () => {
         $(
           'link[rel="preload"][as="font"][href="/fonts/poppins-400-latin.woff2"]',
         ),
-      ).toHaveLength(0);
+      ).toHaveLength(1);
       expect(
         $('link[rel="preload"][as="font"][href^="/fonts/poppins-500"]'),
       ).toHaveLength(0);
@@ -85,14 +85,27 @@ describe('locally hosted Poppins fonts', () => {
       expect(css).toMatch(/ascent-override:\s*98\.43%/);
       expect(css).toMatch(/descent-override:\s*32\.81%/);
       expect(css).toMatch(/line-gap-override:\s*9\.37%/);
+      expect(css).toMatch(/font-weight:\s*400/);
+      expect(css).toMatch(/size-adjust:\s*95\.5%/);
+      expect(css).toMatch(/ascent-override:\s*109\.95%/);
+      expect(css).toMatch(/descent-override:\s*36\.65%/);
+      expect(css).toMatch(/line-gap-override:\s*10\.47%/);
     }
 
     expect(siteCss).toMatch(
       /--font-family:\s*['"]Poppins['"],\s*['"]Poppins Fallback['"],\s*Helvetica,\s*sans-serif/,
     );
+    const pfCss = fs.readFileSync(
+      path.join(distDir, 'wedding-planning/pf.css'),
+      'utf8',
+    );
+    expect(pfCss).toMatch(
+      /--pf-font:\s*['"]Poppins['"],\s*['"]Poppins Fallback['"],\s*Helvetica,\s*sans-serif/,
+    );
     expect(homeHtml).toContain("font-family: 'Poppins'");
     expect(homeHtml).toContain('font-display: swap');
     expect(homeHtml).toContain('/fonts/poppins-200-latin.woff2');
     expect(homeHtml).toContain('/fonts/poppins-300-latin.woff2');
+    expect(homeHtml).toContain('/fonts/poppins-400-latin.woff2');
   });
 });
