@@ -67,9 +67,14 @@ const { heading, icon, alt = false, id } = Astro.props;
   }
 
   @media (max-width: 736px) {
-    .highlight-panel__card {
+    .highlight-panel {
       padding-left: 0;
       padding-right: 0;
+    }
+
+    .highlight-panel__card {
+      padding-left: var(--section-padding-x);
+      padding-right: var(--section-padding-x);
     }
 
     .highlight-panel__header {
