@@ -67,6 +67,11 @@ const { heading, icon, alt = false, id } = Astro.props;
   }
 
   @media (max-width: 736px) {
+    .highlight-panel__card {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
     .highlight-panel__header {
       flex-direction: column;
       align-items: flex-start;

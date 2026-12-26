@@ -105,7 +105,7 @@ describe('homepage visual eyebrows', () => {
       /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-size:\s*0?\.8rem/,
     );
     expect(css).toMatch(
-      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-weight:\s*500/,
+      /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*font-weight:\s*400/,
     );
     expect(css).toMatch(
       /\.section-heading__eyebrow(?:\[[^\]]+\])?\{[^}]*letter-spacing:\s*0?\.18em/,

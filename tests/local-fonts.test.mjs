@@ -33,9 +33,7 @@ describe('locally hosted Poppins fonts', () => {
         ),
       ).toHaveLength(0);
       expect(
-        $(
-          'link[rel="preload"][as="font"][href="/fonts/poppins-500-latin.woff2"]',
-        ),
+        $('link[rel="preload"][as="font"][href^="/fonts/poppins-500"]'),
       ).toHaveLength(0);
       expect($('link[href^="https://fonts."]')).toHaveLength(0);
     });
@@ -47,8 +45,8 @@ describe('locally hosted Poppins fonts', () => {
       (match) => match[1],
     );
 
-    expect(new Set(weights)).toEqual(new Set(['200', '300', '400', '500']));
-    expect(css.match(/font-display:\s*swap/g)).toHaveLength(8);
+    expect(new Set(weights)).toEqual(new Set(['200', '300', '400']));
+    expect(css.match(/font-display:\s*swap/g)).toHaveLength(6);
     const fontUrls = [...css.matchAll(/url\('([^']+\.woff2)'\)/g)].map(
       (match) => match[1],
     );
@@ -58,6 +56,12 @@ describe('locally hosted Poppins fonts', () => {
       expect(fs.existsSync(path.join(distDir, url.slice(1)))).toBe(true);
     });
     expect(fs.existsSync(path.join(distDir, 'fonts/OFL.txt'))).toBe(true);
+    expect(
+      fs.existsSync(path.join(distDir, 'fonts/poppins-500-latin.woff2')),
+    ).toBe(false);
+    expect(
+      fs.existsSync(path.join(distDir, 'fonts/poppins-500-latin-ext.woff2')),
+    ).toBe(false);
   });
 
   it('defines metric-matched Poppins Fallback faces and uses them in the font stack', () => {

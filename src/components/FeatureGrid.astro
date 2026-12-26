@@ -4,6 +4,7 @@
  * Vertical is the default; set `layout="horizontal"` for up to three columns
  * or `layout="grid"` for a two-column card grid.
  * Optional eyebrow/heading via SectionHeading; `alt={true}` adds `.section--alt`.
+ * Optional `intro` and `outro` slots render above and below the cards.
  */
 import SectionHeading from './SectionHeading.astro';
 
@@ -41,6 +42,13 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
     <div class="feature-grid__items">
       <slot />
     </div>
+    {
+      Astro.slots.has('outro') && (
+        <div class="feature-grid__outro">
+          <slot name="outro" />
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -70,6 +78,21 @@ const { eyebrow, heading, alt = false, id, layout = 'vertical' } = Astro.props;
   }
 
   .feature-grid__intro > :global(:last-child) {
+    margin-bottom: 0;
+  }
+
+  .feature-grid__outro {
+    max-width: var(--section-text-measure);
+    margin: var(--section-heading-gap, 2.5rem) auto 0;
+    text-align: center;
+    font-weight: 200;
+  }
+
+  .feature-grid__outro > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .feature-grid__outro > :global(:last-child) {
     margin-bottom: 0;
   }
 
