@@ -295,9 +295,17 @@ describe('music page', () => {
     ).toBe(
       'high-energy festival-style tracks for moments that demand peak intensity',
     );
-    expect(normalizeText($('#the-music-dj-misha-plays').text())).toContain(
-      'The breadth of that repertoire means DJ Misha can serve any room',
+    expect(
+      normalizeText($('#the-music-dj-misha-plays .feature-grid__intro').text()),
+    ).not.toContain('The breadth of that repertoire means DJ Misha can serve any room');
+    expect(
+      normalizeText($('#the-music-dj-misha-plays .feature-grid__outro').text()),
+    ).toBe(
+      'The breadth of that repertoire means DJ Misha can serve any room — from a corporate cocktail hour to a late-night open dance floor — keeping the music fresh, authentic, and right for each unique setting.',
     );
+    expect(
+      $('#the-music-dj-misha-plays .feature-grid__items').next().attr('class'),
+    ).toBe('feature-grid__outro');
   });
 
   it('renders the three listen cards with tracked outbound links', () => {

@@ -147,8 +147,8 @@ Scoped style rules:
 
 ### Never use bold text
 
-- The brand is light/thin: Poppins is loaded only at weights `200;300;400;500`, all headings use `font-weight: 300`, and `<strong>`/`<b>` are styled to `font-weight: 300` (emphasis is via brighter color, not weight).
-- Never set `font-weight: bold`, `600`, or `700` in any style. For emphasis use the existing light weights (`300`/`400`/`500`).
+- The brand is light/thin: Poppins is loaded only at weights `200;300;400`, all headings use `font-weight: 300`, and `<strong>`/`<b>` are styled to `font-weight: 300` (emphasis is via brighter color, not weight).
+- Never set `font-weight: bold`, `500`, `600`, or `700` in any style. For emphasis use the existing light weights (`300`/`400`). Uppercase eyebrows and labels use `400` for crisp legibility.
 - Preserve existing content emphasis tags (`<strong>`, `<em>`) verbatim during 1:1 content migration — they already render un-bold; just never add new bold styling.
 
 ### Buttons: use existing styles only

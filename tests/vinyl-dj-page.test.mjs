@@ -318,7 +318,7 @@ describe('vinyl DJ service page', () => {
     });
     expect($('.homepage-review-rotate')).toHaveLength(1);
     expect($('.homepage-testimonials__rating a').text()).toContain(
-      `from ${reviews.totalReviews} Google reviews`,
+      `from ${reviews.totalReviews} reviews`,
     );
   });
 
