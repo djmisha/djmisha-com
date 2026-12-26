@@ -13,7 +13,7 @@
   --pf-shadow: rgba(0, 0, 0, 0.25);
   --pf-success-bg: rgba(255, 77, 166, 0.15);
   --pf-error: #ff6d9d;
-  --pf-font: 'Poppins', Helvetica, sans-serif;
+  --pf-font: 'Poppins', 'Poppins Fallback', Helvetica, sans-serif;
   --pf-transition: 180ms ease;
 }
 
