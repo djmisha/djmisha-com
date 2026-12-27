@@ -1,18 +1,26 @@
 /** @vitest-environment jsdom */
 
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import quotes from '../src/data/card-tap-quotes.json';
 import { CARD_TAP_QUOTES } from '../src/data/card-tap-quotes.ts';
 import {
+  createShuffleBag,
   detectCategory,
   findBurstCard,
   initCardTapQuotes,
   isInteractiveTarget,
-  pickMotion,
+  pickAngle,
   pickQuote,
   prefersReducedMotion,
   resetConfettiState,
+  resetQuoteBags,
   setConfettiImporter,
 } from '../src/scripts/card-tap-quotes.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function overlayMarkup() {
   return `
@@ -77,7 +85,41 @@ function mockMatchMedia(reduced) {
   });
 }
 
+describe('card-tap quote data', () => {
+  it('stores 42 categorized quotes in card-tap-quotes.json', () => {
+    const fileQuotes = JSON.parse(
+      fs.readFileSync(path.join(root, 'src/data/card-tap-quotes.json'), 'utf8'),
+    );
+    expect(fileQuotes).toHaveLength(42);
+    expect(quotes).toHaveLength(42);
+    expect(CARD_TAP_QUOTES).toHaveLength(42);
+    expect(fileQuotes.filter((quote) => quote.category === 'music')).toHaveLength(
+      12,
+    );
+    expect(fileQuotes.filter((quote) => quote.category === 'vibe')).toHaveLength(
+      16,
+    );
+    expect(fileQuotes.filter((quote) => quote.category === 'sax')).toHaveLength(
+      6,
+    );
+    expect(
+      fileQuotes.filter((quote) => quote.category === 'general'),
+    ).toHaveLength(8);
+    for (const quote of fileQuotes) {
+      expect(quote).toEqual({
+        text: expect.any(String),
+        author: expect.any(String),
+        category: expect.stringMatching(/^(music|vibe|sax|general)$/),
+      });
+    }
+  });
+});
+
 describe('card-tap quote burst helpers', () => {
+  beforeEach(() => {
+    resetQuoteBags();
+  });
+
   it('treats links, buttons, and form controls as interactive', () => {
     mountFixture();
     expect(isInteractiveTarget(document.getElementById('inline-link'))).toBe(
@@ -86,9 +128,9 @@ describe('card-tap quote burst helpers', () => {
     expect(isInteractiveTarget(document.getElementById('card-button'))).toBe(
       true,
     );
-    expect(
-      isInteractiveTarget(document.querySelector('.feature-card p')),
-    ).toBe(false);
+    expect(isInteractiveTarget(document.querySelector('.feature-card p'))).toBe(
+      false,
+    );
   });
 
   it('finds non-linked cards and ignores linked cards', () => {
@@ -115,27 +157,39 @@ describe('card-tap quote burst helpers', () => {
     expect(detectCategory(document.getElementById('general-card'))).toBeNull();
   });
 
-  it('never repeats the previous quote or motion preset', () => {
-    const first = pickQuote('music', null, () => 0);
-    const second = pickQuote('music', first.id, () => 0);
-    expect(second.id).not.toBe(first.id);
-    expect(second.category).toBe('music');
+  it('shows every quote in a shuffle-bag once before any repeat', () => {
+    const musicQuotes = CARD_TAP_QUOTES.filter(
+      (quote) => quote.category === 'music',
+    );
+    const bag = createShuffleBag(musicQuotes, () => 0.37);
+    const firstCycle = Array.from({ length: musicQuotes.length }, () =>
+      bag.next(),
+    );
+    expect(new Set(firstCycle.map((quote) => quote.id)).size).toBe(
+      musicQuotes.length,
+    );
 
-    const motionA = pickMotion(null, () => 0);
-    const motionB = pickMotion(motionA, () => 0);
-    expect(motionB).not.toBe(motionA);
+    const secondCycle = Array.from({ length: musicQuotes.length }, () =>
+      bag.next(),
+    );
+    expect(secondCycle[0].id).not.toBe(firstCycle[firstCycle.length - 1].id);
+    expect(new Set(secondCycle.map((quote) => quote.id)).size).toBe(
+      musicQuotes.length,
+    );
   });
 
-  it('draws category pools and the full pool when unmatched', () => {
-    const sax = pickQuote('sax', null, () => 0);
-    const vibe = pickQuote('vibe', null, () => 0);
-    const general = pickQuote('general', null, () => 0);
-    const any = pickQuote(null, null, () => 0);
-    expect(sax.category).toBe('sax');
-    expect(vibe.category).toBe('vibe');
-    expect(general.category).toBe('general');
-    expect(CARD_TAP_QUOTES.some((quote) => quote.id === any.id)).toBe(true);
-    expect(CARD_TAP_QUOTES).toHaveLength(25);
+  it('never repeats the previous angle and draws category pools', () => {
+    const angleA = pickAngle(null, () => 0);
+    const angleB = pickAngle(angleA.id, () => 0);
+    expect(angleB.id).not.toBe(angleA.id);
+
+    expect(pickQuote('sax', () => 0).category).toBe('sax');
+    expect(pickQuote('vibe', () => 0).category).toBe('vibe');
+    expect(pickQuote('general', () => 0).category).toBe('general');
+    expect(pickQuote('music', () => 0).category).toBe('music');
+    expect(
+      CARD_TAP_QUOTES.some((quote) => quote.id === pickQuote(null, () => 0).id),
+    ).toBe(true);
   });
 });
 
@@ -149,6 +203,7 @@ describe('card-tap quote burst interaction', () => {
     vi.useFakeTimers();
     mockMatchMedia(false);
     resetConfettiState();
+    resetQuoteBags();
     confettiLoads = 0;
     confettiInstances = 0;
     addConfetti = vi.fn(() => Promise.resolve());
@@ -172,6 +227,7 @@ describe('card-tap quote burst interaction', () => {
   afterEach(() => {
     controller?.destroy();
     resetConfettiState();
+    resetQuoteBags();
     vi.useRealTimers();
     document.body.innerHTML = '';
   });
@@ -183,30 +239,30 @@ describe('card-tap quote burst interaction', () => {
 
   it('pulses a non-linked card and shows a quote after tap', async () => {
     const card = document.querySelector('.feature-card');
-    card.querySelector('p').dispatchEvent(
-      new MouseEvent('click', { bubbles: true }),
-    );
+    card
+      .querySelector('p')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
     expect(card.classList.contains('is-tapped')).toBe(true);
 
     await vi.advanceTimersByTimeAsync(40);
     const quote = document.querySelector('[data-quote-bubble]');
     expect(quote.classList.contains('is-active')).toBe(true);
+    expect(quote.classList.contains('is-flying')).toBe(true);
     expect(document.querySelector('[data-quote-text]').textContent).toMatch(
       /^“.+”$/,
     );
-    expect(document.querySelector('[data-quote-by]').textContent).toMatch(
-      /^— /,
-    );
+    expect(document.querySelector('[data-quote-by]').textContent).toMatch(/^— /);
     expect(document.querySelector('[data-quote-svg] path')).not.toBeNull();
-    expect(
-      [...quote.classList].some((name) => name.startsWith('motion-')),
-    ).toBe(true);
+    expect(quote.dataset.quoteAngle).toBeTruthy();
 
     await Promise.resolve();
     expect(confettiLoads).toBe(1);
     expect(confettiInstances).toBe(1);
     expect(addConfetti).toHaveBeenCalledTimes(1);
+    expect(addConfetti.mock.calls[0]).toHaveLength(1);
+    expect(Object.keys(addConfetti.mock.calls[0][0])).toEqual(['emojis']);
+    expect(addConfetti.mock.calls[0][0].emojis).toEqual(expect.any(Array));
 
     await vi.advanceTimersByTimeAsync(600);
     expect(card.classList.contains('is-tapped')).toBe(false);
@@ -224,6 +280,9 @@ describe('card-tap quote burst interaction', () => {
     expect(confettiLoads).toBe(1);
     expect(confettiInstances).toBe(1);
     expect(addConfetti).toHaveBeenCalledTimes(2);
+    for (const [config] of addConfetti.mock.calls) {
+      expect(Object.keys(config)).toEqual(['emojis']);
+    }
   });
 
   it('does not trigger a burst when an inline link or linked card is clicked', async () => {
@@ -236,7 +295,9 @@ describe('card-tap quote burst interaction', () => {
       document.querySelector('.feature-card').classList.contains('is-tapped'),
     ).toBe(false);
     expect(
-      document.querySelector('[data-quote-bubble]').classList.contains('is-active'),
+      document
+        .querySelector('[data-quote-bubble]')
+        .classList.contains('is-active'),
     ).toBe(false);
 
     document
@@ -251,7 +312,9 @@ describe('card-tap quote burst interaction', () => {
 
     await vi.advanceTimersByTimeAsync(40);
     expect(
-      document.querySelector('[data-quote-bubble]').classList.contains('is-active'),
+      document
+        .querySelector('[data-quote-bubble]')
+        .classList.contains('is-active'),
     ).toBe(false);
     expect(confettiLoads).toBe(0);
   });
@@ -261,8 +324,8 @@ describe('card-tap quote burst interaction', () => {
     card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await vi.advanceTimersByTimeAsync(40);
     const firstText = document.querySelector('[data-quote-text]').textContent;
-    const firstMotion = [...document.querySelector('[data-quote-bubble]').classList]
-      .find((name) => name.startsWith('motion-'));
+    const firstAngle = document.querySelector('[data-quote-bubble]').dataset
+      .quoteAngle;
 
     card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await vi.advanceTimersByTimeAsync(40);
@@ -271,10 +334,9 @@ describe('card-tap quote burst interaction', () => {
     expect(document.querySelector('[data-quote-text]').textContent).not.toBe(
       firstText,
     );
-    const secondMotion = [
-      ...document.querySelector('[data-quote-bubble]').classList,
-    ].find((name) => name.startsWith('motion-'));
-    expect(secondMotion).not.toBe(firstMotion);
+    expect(
+      document.querySelector('[data-quote-bubble]').dataset.quoteAngle,
+    ).not.toBe(firstAngle);
   });
 
   it('picks a category quote that matches the tapped card', async () => {
@@ -299,6 +361,7 @@ describe('card-tap quote burst reduced motion', () => {
     vi.useFakeTimers();
     mockMatchMedia(true);
     resetConfettiState();
+    resetQuoteBags();
     confettiLoads = 0;
     setConfettiImporter(async () => {
       confettiLoads += 1;
@@ -315,6 +378,7 @@ describe('card-tap quote burst reduced motion', () => {
   afterEach(() => {
     controller?.destroy();
     resetConfettiState();
+    resetQuoteBags();
     vi.useRealTimers();
     document.body.innerHTML = '';
   });
@@ -330,9 +394,7 @@ describe('card-tap quote burst reduced motion', () => {
 
     const quote = document.querySelector('[data-quote-bubble]');
     expect(quote.classList.contains('is-reduced')).toBe(true);
-    expect(
-      [...quote.classList].some((name) => name.startsWith('motion-')),
-    ).toBe(false);
+    expect(quote.classList.contains('is-flying')).toBe(false);
     expect(confettiLoads).toBe(0);
     expect(controller.getState().confettiLoaded).toBe(false);
 

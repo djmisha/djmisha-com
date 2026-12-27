@@ -1,7 +1,7 @@
 import {
+  ANGLE_PRESETS,
   CARD_TAP_QUOTES,
   EMOJI_POOLS,
-  MOTION_PRESETS,
 } from '../data/card-tap-quotes.ts';
 
 const INTERACTIVE_SELECTOR =
@@ -12,6 +12,7 @@ const LINKED_CARD_SELECTOR =
   '.svc-card--linked, .blog-card, .service-card, .review-card, .mscf-service-card';
 const TAP_PULSE_MS = 600;
 const QUOTE_DELAY_MS = 40;
+const QUOTE_FLIGHT_MS = 2500;
 const VIEWPORT_PAD = 12;
 const TAIL_HEIGHT = 19;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -58,6 +59,7 @@ let confettiInstance = null;
 let confettiLoader = null;
 let importConfetti = () => import('js-confetti');
 let activeController = null;
+const quoteBags = new Map();
 
 export function setConfettiImporter(importer) {
   importConfetti = importer;
@@ -69,6 +71,10 @@ export function resetConfettiState() {
   confettiInstance = null;
   confettiLoader = null;
   importConfetti = () => import('js-confetti');
+}
+
+export function resetQuoteBags() {
+  quoteBags.clear();
 }
 
 export function getConfettiInstance() {
@@ -125,6 +131,70 @@ export function detectCategory(card, pathname = '') {
   return null;
 }
 
+function quoteKey(quote) {
+  return quote?.id || `${quote?.text}::${quote?.author}`;
+}
+
+export function fisherYatesShuffle(items, random = Math.random) {
+  const next = [...items];
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [next[i], next[j]] = [next[j], next[i]];
+  }
+  return next;
+}
+
+export function createShuffleBag(items, random = Math.random) {
+  let bag = [];
+  let last = null;
+
+  function refill() {
+    bag = fisherYatesShuffle(items, random);
+    if (
+      last &&
+      bag.length > 1 &&
+      quoteKey(bag[bag.length - 1]) === quoteKey(last)
+    ) {
+      const swapIndex = bag.findIndex(
+        (item, index) =>
+          index < bag.length - 1 && quoteKey(item) !== quoteKey(last),
+      );
+      if (swapIndex >= 0) {
+        const swapped = bag[bag.length - 1];
+        bag[bag.length - 1] = bag[swapIndex];
+        bag[swapIndex] = swapped;
+      }
+    }
+  }
+
+  return {
+    next() {
+      if (bag.length === 0) refill();
+      const item = bag.pop();
+      last = item;
+      return item;
+    },
+  };
+}
+
+function poolFor(category) {
+  if (!category) return CARD_TAP_QUOTES;
+  const pool = CARD_TAP_QUOTES.filter((quote) => quote.category === category);
+  return pool.length ? pool : CARD_TAP_QUOTES;
+}
+
+function bagFor(category, random) {
+  const key = category || 'all';
+  if (!quoteBags.has(key)) {
+    quoteBags.set(key, createShuffleBag(poolFor(category), random));
+  }
+  return quoteBags.get(key);
+}
+
+export function pickQuote(category, random = Math.random) {
+  return bagFor(category, random).next();
+}
+
 function itemId(item) {
   return typeof item === 'string' ? item : item.id;
 }
@@ -138,15 +208,8 @@ function pickFrom(list, previousId, random) {
   return pool[Math.min(index, pool.length - 1)];
 }
 
-export function pickQuote(category, previousId, random = Math.random) {
-  const pool = category
-    ? CARD_TAP_QUOTES.filter((quote) => quote.category === category)
-    : CARD_TAP_QUOTES;
-  return pickFrom(pool.length ? pool : CARD_TAP_QUOTES, previousId, random);
-}
-
-export function pickMotion(previousId, random = Math.random) {
-  return pickFrom([...MOTION_PRESETS], previousId, random);
+export function pickAngle(previousId, random = Math.random) {
+  return pickFrom([...ANGLE_PRESETS], previousId, random);
 }
 
 export function emojiPoolFor(category) {
@@ -220,14 +283,6 @@ async function loadConfetti() {
   return confettiLoader;
 }
 
-function confettiSettings(win = window) {
-  const mobile = win.innerWidth <= 736;
-  return {
-    emojiSize: mobile ? 22 : 28,
-    confettiNumber: mobile ? 16 : 24,
-  };
-}
-
 export function initCardTapQuotes(options = {}) {
   const doc = options.document || document;
   const win = options.window || window;
@@ -244,7 +299,7 @@ export function initCardTapQuotes(options = {}) {
   if (!quoteEl || !svgEl || !textEl || !byEl) return null;
 
   let lastQuoteId = null;
-  let lastMotionId = null;
+  let lastAngleId = null;
   let pulseTimer = 0;
   let showTimer = 0;
   let hideTimer = 0;
@@ -263,12 +318,9 @@ export function initCardTapQuotes(options = {}) {
   }
 
   function hideQuote() {
-    quoteEl.classList.remove(
-      'is-active',
-      'is-reduced',
-      ...MOTION_PRESETS.map((preset) => `motion-${preset}`),
-    );
+    quoteEl.classList.remove('is-active', 'is-reduced', 'is-flying');
     quoteEl.style.opacity = '';
+    delete quoteEl.dataset.quoteAngle;
   }
 
   async function fireConfetti(category) {
@@ -276,25 +328,22 @@ export function initCardTapQuotes(options = {}) {
     const instance = await loadConfetti();
     if (!instance || prefersReducedMotion(win)) return;
     confettiCalls += 1;
-    const settings = confettiSettings(win);
     instance.addConfetti({
       emojis: emojiPoolFor(category || 'general'),
-      emojiSize: settings.emojiSize,
-      confettiNumber: settings.confettiNumber,
     });
   }
 
   function showQuote(card) {
     const reduced = prefersReducedMotion(win);
     const category = detectCategory(card, win.location?.pathname || '');
-    const quote = pickQuote(category, lastQuoteId, random);
-    const motion = reduced ? 'reduced' : pickMotion(lastMotionId, random);
+    const quote = pickQuote(category, random);
+    const angle = reduced ? null : pickAngle(lastAngleId, random);
 
     lastQuoteId = quote.id;
-    if (!reduced) lastMotionId = motion;
+    if (angle) lastAngleId = angle.id;
 
     textEl.textContent = `“${quote.text}”`;
-    byEl.textContent = `— ${quote.attribution}`;
+    byEl.textContent = `— ${quote.author}`;
     hideQuote();
     quoteEl.classList.add('is-active');
     positionQuote(card, quoteEl, win);
@@ -306,8 +355,13 @@ export function initCardTapQuotes(options = {}) {
       return;
     }
 
-    quoteEl.classList.add(`motion-${motion}`);
-    hideTimer = win.setTimeout(() => hideQuote(), 2600);
+    quoteEl.dataset.quoteAngle = angle.id;
+    quoteEl.style.setProperty('--quote-rest-rot', `${angle.angle}deg`);
+    quoteEl.style.setProperty('--quote-enter-x', `${angle.enterX}px`);
+    quoteEl.style.setProperty('--quote-enter-y', `${angle.enterY}px`);
+    quoteEl.style.setProperty('--quote-enter-rot', `${angle.enterAngle}deg`);
+    quoteEl.classList.add('is-flying');
+    hideTimer = win.setTimeout(() => hideQuote(), QUOTE_FLIGHT_MS);
   }
 
   function onCardActivate(card) {
@@ -347,7 +401,7 @@ export function initCardTapQuotes(options = {}) {
     getState() {
       return {
         lastQuoteId,
-        lastMotionId,
+        lastAngleId,
         confettiCalls,
         confettiLoaded: Boolean(confettiInstance),
       };

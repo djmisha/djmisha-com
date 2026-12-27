@@ -94,131 +94,38 @@
     border-radius: 0;
   }
 
-  .card-tap-quote.motion-arc-up-left {
-    animation: card-tap-arc-up-left 2.56s both;
-  }
-
-  .card-tap-quote.motion-arc-up-right {
-    animation: card-tap-arc-up-right 2.56s both;
-  }
-
-  .card-tap-quote.motion-drop-in-left {
-    animation: card-tap-drop-in-left 2.56s both;
-  }
-
-  .card-tap-quote.motion-swoop-up {
-    animation: card-tap-swoop-up 2.56s both;
+  .card-tap-quote.is-flying {
+    animation: card-tap-quote-flight 2.5s both;
   }
 
   .card-tap-quote.is-reduced {
     animation: card-tap-reduced 2.1s both;
   }
 
-  @keyframes card-tap-arc-up-left {
+  @keyframes card-tap-quote-flight {
     0% {
       opacity: 0;
-      transform: translate(-36px, 42px) rotate(-20deg) scale(0.88);
+      transform: translate(
+          var(--quote-enter-x, -28px),
+          var(--quote-enter-y, 34px)
+        )
+        rotate(var(--quote-enter-rot, -18deg)) scale(0.94);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    9% {
+    20% {
       opacity: 1;
-      transform: translate(-6px, 8px) rotate(-14deg) scale(0.98);
+      transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
+      animation-timing-function: linear;
     }
-    14% {
+    72% {
       opacity: 1;
-      transform: translate(0, 0) rotate(-12deg) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translate(6px, -8px) rotate(-12deg) scale(1);
-    }
-    82% {
-      opacity: 1;
-      transform: translate(10px, -12px) rotate(-10deg) scale(1);
+      transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
+      animation-timing-function: ease-in-out;
     }
     100% {
       opacity: 0;
-      transform: translate(44px, -38px) rotate(-4deg) scale(0.94);
-    }
-  }
-
-  @keyframes card-tap-arc-up-right {
-    0% {
-      opacity: 0;
-      transform: translate(36px, 42px) rotate(18deg) scale(0.88);
-    }
-    9% {
-      opacity: 1;
-      transform: translate(8px, 8px) rotate(12deg) scale(0.98);
-    }
-    14% {
-      opacity: 1;
-      transform: translate(0, 0) rotate(10deg) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translate(-6px, -8px) rotate(10deg) scale(1);
-    }
-    82% {
-      opacity: 1;
-      transform: translate(-10px, -12px) rotate(8deg) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate(-44px, -38px) rotate(3deg) scale(0.94);
-    }
-  }
-
-  @keyframes card-tap-drop-in-left {
-    0% {
-      opacity: 0;
-      transform: translate(-32px, -36px) rotate(-16deg) scale(0.9);
-    }
-    9% {
-      opacity: 1;
-      transform: translate(-6px, -8px) rotate(-12deg) scale(0.98);
-    }
-    14% {
-      opacity: 1;
-      transform: translate(0, 0) rotate(-10deg) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translate(8px, 6px) rotate(-12deg) scale(1);
-    }
-    82% {
-      opacity: 1;
-      transform: translate(12px, 10px) rotate(-14deg) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate(40px, 34px) rotate(-18deg) scale(0.92);
-    }
-  }
-
-  @keyframes card-tap-swoop-up {
-    0% {
-      opacity: 0;
-      transform: translate(14px, 48px) rotate(-6deg) scale(0.86);
-    }
-    9% {
-      opacity: 1;
-      transform: translate(4px, 10px) rotate(-12deg) scale(0.98);
-    }
-    14% {
-      opacity: 1;
-      transform: translate(0, 0) rotate(-14deg) scale(1);
-    }
-    50% {
-      opacity: 1;
-      transform: translate(-8px, -8px) rotate(-14deg) scale(1);
-    }
-    82% {
-      opacity: 1;
-      transform: translate(-14px, -12px) rotate(-16deg) scale(1);
-    }
-    100% {
-      opacity: 0;
-      transform: translate(-48px, -28px) rotate(-22deg) scale(0.93);
+      transform: translate(0, -6px) rotate(var(--quote-rest-rot, -12deg))
+        scale(1);
     }
   }
 
@@ -248,10 +155,7 @@
       transition: none;
     }
 
-    .card-tap-quote.motion-arc-up-left,
-    .card-tap-quote.motion-arc-up-right,
-    .card-tap-quote.motion-drop-in-left,
-    .card-tap-quote.motion-swoop-up {
+    .card-tap-quote.is-flying {
       animation: card-tap-reduced 2.1s both;
     }
   }
