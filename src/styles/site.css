@@ -4625,7 +4625,7 @@ header.major .blog-card .blog-card__title {
     border-radius: 0;
     background: transparent;
     color: var(--color-text-strong);
-    font-weight: 400;
+    font-weight: 300;
     font-size: 0.9375rem;
     letter-spacing: 0.04em;
     line-height: 1;
