@@ -1,0 +1,162 @@
+---
+/**
+ * CardTapQuotes — decorative pull-quote burst for non-linked cards.
+ * Overlay is pointer-events none so taps never block links or scrolling.
+ */
+---
+
+<div class="card-tap-quotes" data-card-tap-quotes aria-hidden="true">
+  <div class="card-tap-quote" data-quote-bubble>
+    <svg class="card-tap-quote__bubble" data-quote-svg aria-hidden="true"></svg>
+    <p class="card-tap-quote__text" data-quote-text></p>
+    <div class="card-tap-quote__by" data-quote-by></div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/card-tap-quotes.js';
+</script>
+
+<style is:global>
+  .card-tap-quotes {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    pointer-events: none;
+  }
+
+  .card-tap-quote {
+    position: fixed;
+    width: min(318px, calc(100vw - 24px));
+    padding: 20px 24px 18px;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    border-radius: 0;
+  }
+
+  .card-tap-quote__bubble {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.6))
+      drop-shadow(0 0 16px rgba(255, 45, 138, 0.22));
+  }
+
+  .card-tap-quote__text {
+    margin: 0;
+    color: #ffffff;
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-weight: 300;
+    font-size: 23px;
+    line-height: 1.25;
+    letter-spacing: 0.002em;
+    text-align: left;
+  }
+
+  .card-tap-quote__by {
+    margin-top: 10px;
+    color: rgba(255, 255, 255, 0.62);
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-weight: 300;
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  @media screen and (min-width: 737px) {
+    .card-tap-quote {
+      width: min(420px, calc(100vw - 48px));
+      padding: 22px 26px 20px;
+    }
+
+    .card-tap-quote__text {
+      font-size: clamp(24px, 1.6vw, 26px);
+    }
+  }
+
+  .feature-card,
+  .package-card,
+  .svc-card:not(.svc-card--linked) {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .feature-card.is-tapped,
+  .package-card.is-tapped,
+  .svc-card.is-tapped {
+    border-color: #ff2d8a;
+    box-shadow: 0 0 24px rgba(255, 45, 138, 0.22);
+    border-radius: 0;
+  }
+
+  .card-tap-quote.is-flying {
+    animation: card-tap-quote-flight 2.5s both;
+  }
+
+  .card-tap-quote.is-reduced {
+    animation: card-tap-reduced 2.1s both;
+  }
+
+  @keyframes card-tap-quote-flight {
+    0% {
+      opacity: 0;
+      transform: translate(
+          var(--quote-enter-x, -28px),
+          var(--quote-enter-y, 34px)
+        )
+        rotate(var(--quote-enter-rot, -18deg)) scale(0.94);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
+      animation-timing-function: linear;
+    }
+    72% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(0, -6px) rotate(var(--quote-rest-rot, -12deg))
+        scale(1);
+    }
+  }
+
+  @keyframes card-tap-reduced {
+    0% {
+      opacity: 0;
+      transform: rotate(0deg);
+    }
+    9.52% {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+    85.71% {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card,
+    .package-card,
+    .svc-card:not(.svc-card--linked) {
+      transition: none;
+    }
+
+    .card-tap-quote.is-flying {
+      animation: card-tap-reduced 2.1s both;
+    }
+  }
+</style>
