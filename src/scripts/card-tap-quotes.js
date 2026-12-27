@@ -8,7 +8,7 @@ const LINKED_CARD_SELECTOR =
   '.svc-card--linked, .blog-card, .service-card, .review-card, .mscf-service-card';
 const TAP_PULSE_MS = 600;
 const QUOTE_DELAY_MS = 40;
-const QUOTE_FLIGHT_MS = 2500;
+const QUOTE_FLIGHT_MS = 3000;
 const CONFETTI_Z_INDEX = 1000;
 const VIEWPORT_PAD = 12;
 const TAIL_HEIGHT = 19;
@@ -127,7 +127,7 @@ export function detectCategory(card, pathname = '') {
     return 'sax';
   }
   if (includesKeyword(text, SOUND_KEYWORDS)) {
-    return 'sound';
+    return 'music';
   }
   if (includesKeyword(text, MUSIC_KEYWORDS)) {
     return 'music';
@@ -223,27 +223,47 @@ export function pickAngle(previousId, random = Math.random) {
   return pickFrom([...ANGLE_PRESETS], previousId, random);
 }
 
-export function fireRealisticLook(confetti) {
-  const count = 200;
-  const defaults = {
-    origin: { y: 0.7 },
-    disableForReducedMotion: true,
-    zIndex: CONFETTI_Z_INDEX,
-  };
+export function confettiOrigin(event, card, win = window) {
+  const width = win.innerWidth;
+  const height = win.innerHeight;
+  const clientX = event?.clientX;
+  const clientY = event?.clientY;
+  const usePointer =
+    Number.isFinite(clientX) &&
+    Number.isFinite(clientY) &&
+    !(clientX === 0 && clientY === 0);
 
-  function fire(particleRatio, opts) {
-    confetti({
-      ...defaults,
-      ...opts,
-      particleCount: Math.floor(count * particleRatio),
-    });
+  let x;
+  let y;
+  if (usePointer) {
+    x = clientX / width;
+    y = clientY / height;
+  } else {
+    const rect = card.getBoundingClientRect();
+    x = (rect.left + rect.width / 2) / width;
+    y = (rect.top + rect.height / 2) / height;
   }
 
-  fire(0.25, { spread: 26, startVelocity: 55 });
-  fire(0.2, { spread: 60 });
-  fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
-  fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
-  fire(0.1, { spread: 120, startVelocity: 45 });
+  return {
+    x: clamp(x, 0, 1),
+    y: clamp(y, 0, 1),
+  };
+}
+
+export function fireTapBurst(confetti, origin) {
+  confetti({
+    origin,
+    colors: ['#ff2d8a', '#ffffff', '#ff7ab8', '#d4d6e2'],
+    particleCount: 22,
+    spread: 65,
+    startVelocity: 20,
+    gravity: 0.45,
+    decay: 0.94,
+    ticks: 140,
+    scalar: 0.7,
+    disableForReducedMotion: true,
+    zIndex: CONFETTI_Z_INDEX,
+  });
 }
 
 export function drawBubble(quoteEl, svgEl) {
@@ -353,7 +373,7 @@ export function initCardTapQuotes(options = {}) {
     delete quoteEl.dataset.quoteAngle;
   }
 
-  async function fireConfetti() {
+  async function fireConfetti(origin) {
     if (prefersReducedMotion(win)) return;
     const currentBurst = burstId;
     const confetti = await loadConfetti();
@@ -361,7 +381,7 @@ export function initCardTapQuotes(options = {}) {
       return;
     }
     confettiCalls += 1;
-    fireRealisticLook(confetti);
+    fireTapBurst(confetti, origin);
   }
 
   function showQuote(card) {
@@ -395,7 +415,7 @@ export function initCardTapQuotes(options = {}) {
     hideTimer = win.setTimeout(() => hideQuote(), QUOTE_FLIGHT_MS);
   }
 
-  function onCardActivate(card) {
+  function onCardActivate(card, event) {
     burstId += 1;
     clearTimers();
     hideQuote();
@@ -408,7 +428,7 @@ export function initCardTapQuotes(options = {}) {
       if (tappedCard === card) tappedCard = null;
     }, TAP_PULSE_MS);
 
-    fireConfetti();
+    fireConfetti(confettiOrigin(event, card, win));
 
     showTimer = win.setTimeout(() => showQuote(card), QUOTE_DELAY_MS);
   }
@@ -416,7 +436,7 @@ export function initCardTapQuotes(options = {}) {
   function onClick(event) {
     const card = findBurstCard(event.target);
     if (!card) return;
-    onCardActivate(card);
+    onCardActivate(card, event);
   }
 
   doc.addEventListener('click', onClick);

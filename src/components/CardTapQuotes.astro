@@ -95,7 +95,7 @@
   }
 
   .card-tap-quote.is-flying {
-    animation: card-tap-quote-flight 2.5s both;
+    animation: card-tap-quote-flight 3s both;
   }
 
   .card-tap-quote.is-reduced {
@@ -112,12 +112,12 @@
         rotate(var(--quote-enter-rot, -18deg)) scale(0.94);
       animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    20% {
+    16.67% {
       opacity: 1;
       transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
       animation-timing-function: linear;
     }
-    72% {
+    76.67% {
       opacity: 1;
       transform: translate(0, 0) rotate(var(--quote-rest-rot, -12deg)) scale(1);
       animation-timing-function: ease-in-out;

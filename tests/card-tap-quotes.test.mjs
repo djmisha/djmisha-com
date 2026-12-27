@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import quotes from '../src/data/card-tap-quotes.json';
 import { CARD_TAP_QUOTES } from '../src/data/card-tap-quotes.ts';
 import {
+  confettiOrigin,
   createShuffleBag,
   detectCategory,
   findBurstCard,
@@ -56,6 +57,14 @@ function mountFixture() {
       <h3>Professional Sound System</h3>
       <p>A professional sound system is included for the room.</p>
     </article>
+    <article class="feature-card" data-quote-burst id="lighting-card">
+      <h3>Dance Floor Lighting</h3>
+      <p>Lighting and production scale with the room.</p>
+    </article>
+    <article class="feature-card" data-quote-burst id="equipment-card">
+      <h3>Event Equipment</h3>
+      <p>Speakers and audio equipment are set for the venue.</p>
+    </article>
     <article class="svc-card svc-card--linked" id="linked-svc">
       <h3><a class="svc-card__link" href="/music/" id="svc-link">Custom DJ Set</a></h3>
     </article>
@@ -96,7 +105,7 @@ const EXPECTED_QUOTES = [
     'music',
   ],
   ['Curated our dance playlist perfectly', 'Nyssa S.', 'music'],
-  ['Killed it with the song choices', 'Encinitas Bride', 'music'],
+  ['Killed it with the song choices', 'Sydne R.', 'music'],
   ['The music selection was perfect', 'Mobile Beauty Team', 'music'],
   ['The music was on point', 'Gaby P.', 'music'],
   ['Playlist, vibe, energy were fire', 'George C.', 'music'],
@@ -116,11 +125,7 @@ const EXPECTED_QUOTES = [
   ['Kept the dance floor alive all night', 'Nealon W.', 'vibe'],
   ['Dance floor was packed the entire evening', 'George C.', 'vibe'],
   ['Kept us all dancing for over 4 hours', 'Jimmy D.', 'vibe'],
-  [
-    'Keeping people dancing hard from golden hour to dark',
-    'Amanda M.',
-    'vibe',
-  ],
+  ['Keeping people dancing hard from golden hour to dark', 'Amanda M.', 'vibe'],
   ['Every time he brings an incredible vibe', 'Marc M.', 'vibe'],
   ['Truly knows how to read a crowd', 'Marc M.', 'vibe'],
   ['Keeping the energy high from start to finish', 'Scott M.', 'vibe'],
@@ -146,9 +151,6 @@ const EXPECTED_QUOTES = [
   ['Combo DJ and sax is incredible', 'Brittany D.', 'sax'],
   ['Played perfectly with a saxophonist', 'Sarah H.', 'sax'],
   ['The set was dope AF', 'Heather B.', 'sax'],
-  ['Sound was good, great equipment', 'Eric S.', 'sound'],
-  ['Great setup and lighting too', 'Karissa S.', 'sound'],
-  ['Set up perfectly right by the dance floor', 'Encinitas Bride', 'sound'],
   ['Misha absolutely crushed it', 'Patricia M.', 'general'],
   ['RUN DO NOT WALK!', 'Patricia M.', 'general'],
   ['Completely understood the assignment', 'Robert G.', 'general'],
@@ -176,7 +178,6 @@ function normalizeQuoteText(value) {
 
 function reviewMatchesAuthor(quoteAuthor, reviewAuthor) {
   if (quoteAuthor === reviewAuthor) return true;
-  if (quoteAuthor === 'Encinitas Bride') return reviewAuthor === 'Sydne Rennie';
   if (quoteAuthor === 'Mahon Group') return reviewAuthor === 'themahongroup';
   const match = quoteAuthor.match(/^(.+) ([A-Z])\.$/);
   if (!match) return false;
@@ -188,35 +189,54 @@ function reviewMatchesAuthor(quoteAuthor, reviewAuthor) {
 }
 
 describe('card-tap quote data', () => {
-  it('stores the exact 65 categorized quotes in card-tap-quotes.json', () => {
+  it('stores the exact 62 categorized quotes in card-tap-quotes.json', () => {
     const fileQuotes = JSON.parse(
       fs.readFileSync(path.join(root, 'src/data/card-tap-quotes.json'), 'utf8'),
     );
     const reviews = JSON.parse(
       fs.readFileSync(path.join(root, 'src/data/reviews.json'), 'utf8'),
     ).reviews;
+    const quoteSource = fs.readFileSync(
+      path.join(root, 'src/data/card-tap-quotes.json'),
+      'utf8',
+    );
 
-    expect(EXPECTED_QUOTES).toHaveLength(65);
-    expect(fileQuotes).toHaveLength(65);
-    expect(quotes).toHaveLength(65);
-    expect(CARD_TAP_QUOTES).toHaveLength(65);
-    expect(fileQuotes.filter((quote) => quote.category === 'music')).toHaveLength(
-      14,
-    );
-    expect(fileQuotes.filter((quote) => quote.category === 'vibe')).toHaveLength(
-      24,
-    );
+    expect(EXPECTED_QUOTES).toHaveLength(62);
+    expect(fileQuotes).toHaveLength(62);
+    expect(quotes).toHaveLength(62);
+    expect(CARD_TAP_QUOTES).toHaveLength(62);
+    expect(
+      fileQuotes.filter((quote) => quote.category === 'music'),
+    ).toHaveLength(14);
+    expect(
+      fileQuotes.filter((quote) => quote.category === 'vibe'),
+    ).toHaveLength(24);
     expect(fileQuotes.filter((quote) => quote.category === 'sax')).toHaveLength(
       8,
     );
-    expect(fileQuotes.filter((quote) => quote.category === 'sound')).toHaveLength(
-      3,
-    );
+    expect(
+      fileQuotes.filter((quote) => quote.category === 'sound'),
+    ).toHaveLength(0);
     expect(
       fileQuotes.filter((quote) => quote.category === 'general'),
     ).toHaveLength(16);
-    expect(new Set(fileQuotes.map((quote) => quote.text.toLowerCase())).size).toBe(
-      65,
+    expect(
+      new Set(fileQuotes.map((quote) => quote.text.toLowerCase())).size,
+    ).toBe(62);
+    expect(quoteSource).not.toContain('Encinitas Bride');
+    expect(
+      fileQuotes.some(
+        (quote) =>
+          quote.text === 'Killed it with the song choices' &&
+          quote.author === 'Sydne R.',
+      ),
+    ).toBe(true);
+    expect(fileQuotes.map((quote) => quote.text)).not.toEqual(
+      expect.arrayContaining([
+        'Sound was good, great equipment',
+        'Great setup and lighting too',
+        'Set up perfectly right by the dance floor',
+      ]),
     );
 
     EXPECTED_QUOTES.forEach(([text, author, category], index) => {
@@ -300,8 +320,53 @@ describe('card-tap quote burst helpers', () => {
     expect(detectCategory(document.getElementById('sax-card'))).toBe('sax');
     expect(detectCategory(document.getElementById('vibe-card'))).toBe('vibe');
     expect(detectCategory(document.getElementById('general-card'))).toBe(
-      'sound',
+      'music',
     );
+    expect(detectCategory(document.getElementById('lighting-card'))).toBe(
+      'music',
+    );
+    expect(detectCategory(document.getElementById('equipment-card'))).toBe(
+      'music',
+    );
+    expect(detectCategory(document.getElementById('open-svc'))).toBe('music');
+  });
+
+  it('falls back to the tapped card center when pointer coordinates are 0', () => {
+    mountFixture();
+    const card = document.getElementById('general-card');
+    card.getBoundingClientRect = () => ({
+      left: 100,
+      top: 200,
+      width: 80,
+      height: 40,
+      right: 180,
+      bottom: 240,
+    });
+
+    expect(
+      confettiOrigin({ clientX: 0, clientY: 0 }, card, {
+        innerWidth: 1000,
+        innerHeight: 800,
+      }),
+    ).toEqual({ x: 0.14, y: 0.275 });
+    expect(
+      confettiOrigin({ clientX: 250, clientY: 400 }, card, {
+        innerWidth: 1000,
+        innerHeight: 800,
+      }),
+    ).toEqual({ x: 0.25, y: 0.5 });
+    expect(
+      confettiOrigin({ clientX: Number.NaN, clientY: 10 }, card, {
+        innerWidth: 1000,
+        innerHeight: 800,
+      }),
+    ).toEqual({ x: 0.14, y: 0.275 });
+    expect(
+      confettiOrigin({ clientX: -40, clientY: 2000 }, card, {
+        innerWidth: 1000,
+        innerHeight: 800,
+      }),
+    ).toEqual({ x: 0, y: 1 });
   });
 
   it('shows every quote in a shuffle-bag once before any repeat', () => {
@@ -333,7 +398,6 @@ describe('card-tap quote burst helpers', () => {
     expect(pickQuote('sax', () => 0).category).toBe('sax');
     expect(pickQuote('vibe', () => 0).category).toBe('vibe');
     expect(pickQuote('general', () => 0).category).toBe('general');
-    expect(pickQuote('sound', () => 0).category).toBe('sound');
     expect(pickQuote('music', () => 0).category).toBe('music');
     expect(
       CARD_TAP_QUOTES.some((quote) => quote.id === pickQuote(null, () => 0).id),
@@ -389,57 +453,28 @@ describe('card-tap quote burst interaction', () => {
     expect(document.querySelector('[data-quote-text]').textContent).toMatch(
       /^“.+”$/,
     );
-    expect(document.querySelector('[data-quote-by]').textContent).toMatch(/^— /);
+    expect(document.querySelector('[data-quote-by]').textContent).toMatch(
+      /^— /,
+    );
     expect(document.querySelector('[data-quote-svg] path')).not.toBeNull();
     expect(quote.dataset.quoteAngle).toBeTruthy();
 
     await Promise.resolve();
     expect(confettiLoads).toBe(1);
-    expect(confetti).toHaveBeenCalledTimes(5);
-    expect(confetti.mock.calls.map(([opts]) => opts)).toEqual([
-      {
-        origin: { y: 0.7 },
-        disableForReducedMotion: true,
-        zIndex: 1000,
-        spread: 26,
-        startVelocity: 55,
-        particleCount: 50,
-      },
-      {
-        origin: { y: 0.7 },
-        disableForReducedMotion: true,
-        zIndex: 1000,
-        spread: 60,
-        particleCount: 40,
-      },
-      {
-        origin: { y: 0.7 },
-        disableForReducedMotion: true,
-        zIndex: 1000,
-        spread: 100,
-        decay: 0.91,
-        scalar: 0.8,
-        particleCount: 70,
-      },
-      {
-        origin: { y: 0.7 },
-        disableForReducedMotion: true,
-        zIndex: 1000,
-        spread: 120,
-        startVelocity: 25,
-        decay: 0.92,
-        scalar: 1.2,
-        particleCount: 20,
-      },
-      {
-        origin: { y: 0.7 },
-        disableForReducedMotion: true,
-        zIndex: 1000,
-        spread: 120,
-        startVelocity: 45,
-        particleCount: 20,
-      },
-    ]);
+    expect(confetti).toHaveBeenCalledTimes(1);
+    expect(confetti.mock.calls[0][0]).toEqual({
+      origin: confettiOrigin({ clientX: 0, clientY: 0 }, card, window),
+      colors: ['#ff2d8a', '#ffffff', '#ff7ab8', '#d4d6e2'],
+      particleCount: 22,
+      spread: 65,
+      startVelocity: 20,
+      gravity: 0.45,
+      decay: 0.94,
+      ticks: 140,
+      scalar: 0.7,
+      disableForReducedMotion: true,
+      zIndex: 1000,
+    });
 
     await vi.advanceTimersByTimeAsync(600);
     expect(card.classList.contains('is-tapped')).toBe(false);
@@ -457,7 +492,56 @@ describe('card-tap quote burst interaction', () => {
     await Promise.resolve();
 
     expect(confettiLoads).toBe(1);
-    expect(confetti).toHaveBeenCalledTimes(10);
+    expect(confetti).toHaveBeenCalledTimes(2);
+  });
+
+  it('fires one on-brand confetti burst from the tap coordinates', async () => {
+    const card = document.querySelector('.feature-card');
+    card.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        clientX: 320,
+        clientY: 180,
+      }),
+    );
+
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(confetti).toHaveBeenCalledTimes(1);
+    expect(confetti.mock.calls[0][0].origin).toEqual({
+      x: 320 / window.innerWidth,
+      y: 180 / window.innerHeight,
+    });
+    expect(confetti.mock.calls[0][0].colors).toEqual([
+      '#ff2d8a',
+      '#ffffff',
+      '#ff7ab8',
+      '#d4d6e2',
+    ]);
+  });
+
+  it('holds the pull-quote for about 1.8s across a 3000ms flight', async () => {
+    const source = fs.readFileSync(
+      path.join(root, 'src/components/CardTapQuotes.astro'),
+      'utf8',
+    );
+    expect(source).toContain('animation: card-tap-quote-flight 3s both');
+    expect(source).toContain('16.67%');
+    expect(source).toContain('76.67%');
+
+    const card = document.querySelector('.feature-card');
+    card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(40);
+    const quote = document.querySelector('[data-quote-bubble]');
+    expect(quote.classList.contains('is-flying')).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(quote.classList.contains('is-active')).toBe(true);
+
+    await vi.advanceTimersByTimeAsync(1);
+    expect(quote.classList.contains('is-active')).toBe(false);
   });
 
   it('does not trigger a burst when an inline link or linked card is clicked', async () => {
@@ -526,6 +610,17 @@ describe('card-tap quote burst interaction', () => {
         .textContent.includes(quote.text),
     );
     expect(saxQuote?.category).toBe('sax');
+
+    document
+      .getElementById('lighting-card')
+      .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(40);
+    const lightingQuote = CARD_TAP_QUOTES.find((quote) =>
+      document
+        .querySelector('[data-quote-text]')
+        .textContent.includes(quote.text),
+    );
+    expect(['music', 'vibe']).toContain(lightingQuote?.category);
   });
 });
 
