@@ -4539,36 +4539,60 @@ header.major .blog-card .blog-card__title {
     top: 0;
     width: 275px;
     z-index: 10002;
-    background: var(--color-bg-nav-panel);
-    padding: 0.75em 1.25em;
+    background: var(--color-bg-primary);
+    border-right: 2px solid var(--color-accent);
+    border-radius: 0;
+    box-shadow: none;
+    padding: 1.75rem 1.5rem 1.75rem 1.75rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #navPanel nav {
+    display: flex;
+    flex-direction: column;
   }
 
   #navPanel .link {
     border: 0;
-    border-top: solid 1px var(--color-border-faint);
+    border-radius: 0;
     color: var(--color-text);
     display: block;
-    height: 3em;
-    line-height: 3em;
+    height: auto;
     text-decoration: none;
+    outline: 0;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  #navPanel .link:hover {
+  #navPanel .link:hover,
+  #navPanel .link:active {
     color: inherit !important;
-  }
-
-  #navPanel .link:first-child {
-    border-top: 0;
+    background: transparent;
   }
 
   #navPanel .link.depth-0 {
-    color: var(--color-text-strong);
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 200;
+    font-size: 1.3125rem;
+    line-height: 1.3;
+    padding: 0.5625rem 0;
+  }
+
+  #navPanel .link.depth-1 {
+    border-left: 1px solid rgba(255, 45, 138, 0.38);
+    color: rgba(255, 255, 255, 0.76);
     font-weight: 300;
+    font-size: 1.03125rem;
+    line-height: 1.35;
+    margin-left: 2px;
+    padding: 0.4375rem 0 0.4375rem 1.25rem;
+  }
+
+  #navPanel .link.depth-1 + .link.depth-0 {
+    margin-top: 0.5rem;
   }
 
   #navPanel .link .indent-1 {
-    display: inline-block;
-    width: 1.25em;
+    display: none;
   }
 
   #navPanel .link .indent-2 {
@@ -4591,6 +4615,31 @@ header.major .blog-card .blog-card__title {
     width: 6.25em;
   }
 
+  #navPanel .link.depth-0:nth-last-child(2) {
+    margin-bottom: 1.5rem;
+  }
+
+  #navPanel .link[href='/contact/'] {
+    margin-top: auto;
+    border: 1px solid var(--color-accent);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-text-strong);
+    font-weight: 300;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    padding: 0.9375rem 1rem;
+    text-align: center;
+    text-transform: none;
+  }
+
+  #navPanel .link[href='/contact/']:hover,
+  #navPanel .link[href='/contact/']:active {
+    color: var(--color-text-strong) !important;
+    background: transparent;
+  }
+
   body.navPanel-visible #page-wrapper {
     -moz-transform: translateX(275px);
     -webkit-transform: translateX(275px);
@@ -4610,6 +4659,9 @@ header.major .blog-card .blog-card__title {
     -webkit-transform: translateX(0);
     -ms-transform: translateX(0);
     transform: translateX(0);
+    box-shadow:
+      20px 0 60px rgba(0, 0, 0, 0.65),
+      inset -1px 0 0 rgba(255, 45, 138, 0.22);
   }
 
   /* Footer */
