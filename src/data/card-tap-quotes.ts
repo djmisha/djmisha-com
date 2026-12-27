@@ -1,6 +1,6 @@
 import quotes from './card-tap-quotes.json';
 
-export type QuoteCategory = 'music' | 'sax' | 'vibe' | 'general';
+export type QuoteCategory = 'music' | 'sax' | 'vibe' | 'sound' | 'general';
 
 export interface PullQuote {
   id: string;
@@ -20,6 +20,7 @@ export const EMOJI_POOLS: Record<QuoteCategory, string[]> = {
   music: ['🎵', '🎶', '🪩', '🔥', '✨'],
   sax: ['🎷', '🎵', '🔥', '✨', '💖'],
   vibe: ['🎵', '🎶', '💖', '🩷', '✨', '🎉', '💃', '😘', '🎷'],
+  sound: ['🔊', '✨', '🔥', '🎶', '💡'],
   general: ['🎵', '🎶', '💖', '🩷', '✨', '🎉', '💃', '😘', '🎷'],
 };
 

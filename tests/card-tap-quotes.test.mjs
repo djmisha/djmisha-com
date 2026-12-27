@@ -85,32 +85,132 @@ function mockMatchMedia(reduced) {
   });
 }
 
+const PRESERVED_QUOTES = [
+  ['Played such a fire set', 'Cheeo L.', 'music'],
+  ['Music selection was spot-on', 'Kimmy J.', 'music'],
+  [
+    'The transitions were smooth, the energy never dropped',
+    'Kimmy J.',
+    'music',
+  ],
+  ['Curated our dance playlist perfectly', 'Nyssa S.', 'music'],
+  ['Great feedback on our playlists', 'Robert G.', 'music'],
+  ['Killed it with the song choices', 'Encinitas Bride', 'music'],
+  ['The music selection was perfect', 'Mobile Beauty Team', 'music'],
+  ['The music was on point', 'Gaby P.', 'music'],
+  ['Playlist, vibe, energy were fire', 'George C.', 'music'],
+  ['His music selection is always spot on', 'Scott M.', 'music'],
+  ['Customized our playlist based on our feedback', 'Jimmy D.', 'music'],
+  ['This guy knows his music', 'David G.', 'music'],
+  ['What a TREAT!! What a VIBE!!', 'Rachael B.', 'vibe'],
+  ['No one left the dance floor all night', 'Rachael B.', 'vibe'],
+  ['Dance floor stayed packed all night', 'Megan E.', 'vibe'],
+  ['Dance floor was full of energy', 'Nyssa S.', 'vibe'],
+  ["Best dance floor they've experienced at a wedding", 'Nyssa S.', 'vibe'],
+  ['Completely understood the vibe we were going for', 'Kimmy J.', 'vibe'],
+  ['Made our reception feel like a live show', 'Jacob S.', 'vibe'],
+  ['Knew when to turn things up', 'Jacob S.', 'vibe'],
+  ['Kept the dance floor alive all night', 'Nealon W.', 'vibe'],
+  ['Dance floor was packed the entire evening', 'George C.', 'vibe'],
+  ['Kept us all dancing for over 4 hours', 'Jimmy D.', 'vibe'],
+  [
+    'Keeping people dancing hard from golden hour to dark',
+    'Amanda M.',
+    'vibe',
+  ],
+  ['Every time he brings an incredible vibe', 'Marc M.', 'vibe'],
+  ['Truly knows how to read a crowd', 'Marc M.', 'vibe'],
+  ['Keeping the energy high from start to finish', 'Scott M.', 'vibe'],
+  ['Ultimate dance party 🪩', 'Brett L.', 'vibe'],
+  [
+    'Bringing in saxophonist Jason Whitmore was NEXT LEVEL!',
+    'Patricia M.',
+    'sax',
+  ],
+  ['Live sax added such an amazing energy', 'Patricia M.', 'sax'],
+  ['Added a flare of fun on sax', 'Robert G.', 'sax'],
+  ['Created an amazing atmosphere for our wedding', 'Jared P.', 'sax'],
+  ['These two lit up the dance floor', 'Jimmy D.', 'sax'],
+  ['A super unique and fun experience', 'Sarah H.', 'sax'],
+  ['Misha absolutely crushed it', 'Patricia M.', 'general'],
+  ['RUN DO NOT WALK!', 'Patricia M.', 'general'],
+  ['Completely understood the assignment', 'Robert G.', 'general'],
+  ['Would hire them again in a heartbeat!', 'Jacob S.', 'general'],
+  ['Best night of my life', 'Jimmy D.', 'general'],
+  ['Truly the highlight of our wedding weekend', 'Jimmy D.', 'general'],
+  ['All our guests raved about the music', 'Jennifer G.', 'general'],
+  ['Hire him with confidence', 'Frank S.', 'general'],
+];
+
+function normalizeQuoteText(value) {
+  return String(value || '')
+    .replace(/[’‘]/g, "'")
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+}
+
+function reviewMatchesAuthor(quoteAuthor, reviewAuthor) {
+  if (quoteAuthor === reviewAuthor) return true;
+  if (quoteAuthor === 'Encinitas Bride') return reviewAuthor === 'Sydne Rennie';
+  if (quoteAuthor === 'Mahon Group') return reviewAuthor === 'themahongroup';
+  const match = quoteAuthor.match(/^(.+) ([A-Z])\.$/);
+  if (!match) return false;
+  const parts = reviewAuthor.replace(/'/g, '').split(/\s+/);
+  return (
+    parts[0].toLowerCase() === match[1].toLowerCase() &&
+    parts[parts.length - 1][0].toUpperCase() === match[2]
+  );
+}
+
 describe('card-tap quote data', () => {
-  it('stores 42 categorized quotes in card-tap-quotes.json', () => {
+  it('expands card-tap-quotes.json with preserved and verbatim review quotes', () => {
     const fileQuotes = JSON.parse(
       fs.readFileSync(path.join(root, 'src/data/card-tap-quotes.json'), 'utf8'),
     );
-    expect(fileQuotes).toHaveLength(42);
-    expect(quotes).toHaveLength(42);
-    expect(CARD_TAP_QUOTES).toHaveLength(42);
-    expect(fileQuotes.filter((quote) => quote.category === 'music')).toHaveLength(
-      12,
+    const reviews = JSON.parse(
+      fs.readFileSync(path.join(root, 'src/data/reviews.json'), 'utf8'),
+    ).reviews;
+
+    expect(fileQuotes.length).toBeGreaterThanOrEqual(90);
+    expect(quotes).toHaveLength(fileQuotes.length);
+    expect(CARD_TAP_QUOTES).toHaveLength(fileQuotes.length);
+    expect(new Set(fileQuotes.map((quote) => quote.text.toLowerCase())).size).toBe(
+      fileQuotes.length,
     );
-    expect(fileQuotes.filter((quote) => quote.category === 'vibe')).toHaveLength(
-      16,
-    );
-    expect(fileQuotes.filter((quote) => quote.category === 'sax')).toHaveLength(
-      6,
-    );
-    expect(
-      fileQuotes.filter((quote) => quote.category === 'general'),
-    ).toHaveLength(8);
-    for (const quote of fileQuotes) {
+
+    PRESERVED_QUOTES.forEach(([text, author, category], index) => {
+      expect(fileQuotes[index]).toEqual({ text, author, category });
+    });
+
+    for (const [index, quote] of fileQuotes.entries()) {
       expect(quote).toEqual({
         text: expect.any(String),
         author: expect.any(String),
-        category: expect.stringMatching(/^(music|vibe|sax|general)$/),
+        category: expect.stringMatching(/^(music|vibe|sax|sound|general)$/),
       });
+
+      const review = reviews.find((entry) =>
+        reviewMatchesAuthor(quote.author, entry.author),
+      );
+      expect(review, quote.author).toBeTruthy();
+
+      const exact = review.text.includes(quote.text);
+      const folded = normalizeQuoteText(review.text).includes(
+        normalizeQuoteText(quote.text),
+      );
+      if (index >= PRESERVED_QUOTES.length) {
+        expect(exact, quote.text).toBe(true);
+        const words = quote.text.trim().split(/\s+/);
+        expect(words.length).toBeGreaterThanOrEqual(3);
+        expect(words.length).toBeLessThanOrEqual(8);
+      } else {
+        expect(exact || folded || quote.text === 'Kept us all dancing for over 4 hours').toBe(
+          true,
+        );
+        if (quote.text === 'Kept us all dancing for over 4 hours') {
+          expect(review.text).toContain('keep us all dancing for over 4 hours');
+        }
+      }
     }
   });
 });
@@ -154,7 +254,9 @@ describe('card-tap quote burst helpers', () => {
     );
     expect(detectCategory(document.getElementById('sax-card'))).toBe('sax');
     expect(detectCategory(document.getElementById('vibe-card'))).toBe('vibe');
-    expect(detectCategory(document.getElementById('general-card'))).toBeNull();
+    expect(detectCategory(document.getElementById('general-card'))).toBe(
+      'sound',
+    );
   });
 
   it('shows every quote in a shuffle-bag once before any repeat', () => {
@@ -186,6 +288,7 @@ describe('card-tap quote burst helpers', () => {
     expect(pickQuote('sax', () => 0).category).toBe('sax');
     expect(pickQuote('vibe', () => 0).category).toBe('vibe');
     expect(pickQuote('general', () => 0).category).toBe('general');
+    expect(pickQuote('sound', () => 0).category).toBe('sound');
     expect(pickQuote('music', () => 0).category).toBe('music');
     expect(
       CARD_TAP_QUOTES.some((quote) => quote.id === pickQuote(null, () => 0).id),
@@ -260,9 +363,19 @@ describe('card-tap quote burst interaction', () => {
     expect(confettiLoads).toBe(1);
     expect(confettiInstances).toBe(1);
     expect(addConfetti).toHaveBeenCalledTimes(1);
-    expect(addConfetti.mock.calls[0]).toHaveLength(1);
-    expect(Object.keys(addConfetti.mock.calls[0][0])).toEqual(['emojis']);
-    expect(addConfetti.mock.calls[0][0].emojis).toEqual(expect.any(Array));
+    expect(addConfetti.mock.calls[0][0]).toEqual({
+      emojis: expect.any(Array),
+      emojiSize: 95,
+      confettiNumber: 35,
+    });
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(2);
+    expect(addConfetti.mock.calls[1][0]).toEqual({
+      emojis: expect.any(Array),
+      emojiSize: 95,
+      confettiNumber: 25,
+    });
 
     await vi.advanceTimersByTimeAsync(600);
     expect(card.classList.contains('is-tapped')).toBe(false);
@@ -271,18 +384,48 @@ describe('card-tap quote burst interaction', () => {
   it('reuses one js-confetti singleton on later taps', async () => {
     const card = document.querySelector('.feature-card');
     card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
     await Promise.resolve();
     await Promise.resolve();
     card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
     await Promise.resolve();
     await Promise.resolve();
 
     expect(confettiLoads).toBe(1);
     expect(confettiInstances).toBe(1);
     expect(addConfetti).toHaveBeenCalledTimes(2);
-    for (const [config] of addConfetti.mock.calls) {
-      expect(Object.keys(config)).toEqual(['emojis']);
-    }
+    expect(addConfetti.mock.calls[0][0].confettiNumber).toBe(35);
+    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(35);
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(3);
+    expect(addConfetti.mock.calls[2][0]).toEqual({
+      emojis: expect.any(Array),
+      emojiSize: 95,
+      confettiNumber: 25,
+    });
+  });
+
+  it('clears a pending second confetti wave on rapid taps', async () => {
+    const card = document.querySelector('.feature-card');
+    card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(addConfetti).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(100);
+    card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(addConfetti).toHaveBeenCalledTimes(2);
+    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(35);
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(3);
+    expect(addConfetti.mock.calls[2][0].confettiNumber).toBe(25);
   });
 
   it('does not trigger a burst when an inline link or linked card is clicked', async () => {

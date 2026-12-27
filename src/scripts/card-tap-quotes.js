@@ -13,6 +13,10 @@ const LINKED_CARD_SELECTOR =
 const TAP_PULSE_MS = 600;
 const QUOTE_DELAY_MS = 40;
 const QUOTE_FLIGHT_MS = 2500;
+const CONFETTI_WAVE2_MS = 220;
+const CONFETTI_EMOJI_SIZE = 95;
+const CONFETTI_WAVE1_COUNT = 35;
+const CONFETTI_WAVE2_COUNT = 25;
 const VIEWPORT_PAD = 12;
 const TAIL_HEIGHT = 19;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -53,6 +57,17 @@ const VIBE_KEYWORDS = [
   'party',
   'celebration',
   'dance',
+];
+const SOUND_KEYWORDS = [
+  'sound system',
+  'sound',
+  'lighting',
+  'acoustics',
+  'equipment',
+  'speaker',
+  'audio',
+  'production',
+  'fog machine',
 ];
 
 let confettiInstance = null;
@@ -117,6 +132,9 @@ export function detectCategory(card, pathname = '') {
   const text = normalizeText(card?.textContent || '');
   if (includesKeyword(text, SAX_KEYWORDS) || /\bsax\b/.test(text)) {
     return 'sax';
+  }
+  if (includesKeyword(text, SOUND_KEYWORDS)) {
+    return 'sound';
   }
   if (includesKeyword(text, MUSIC_KEYWORDS)) {
     return 'music';
@@ -303,6 +321,8 @@ export function initCardTapQuotes(options = {}) {
   let pulseTimer = 0;
   let showTimer = 0;
   let hideTimer = 0;
+  let wave2Timer = 0;
+  let burstId = 0;
   let tappedCard = null;
   let confettiCalls = 0;
 
@@ -310,6 +330,8 @@ export function initCardTapQuotes(options = {}) {
     win.clearTimeout(pulseTimer);
     win.clearTimeout(showTimer);
     win.clearTimeout(hideTimer);
+    win.clearTimeout(wave2Timer);
+    wave2Timer = 0;
   }
 
   function clearPulse() {
@@ -325,12 +347,29 @@ export function initCardTapQuotes(options = {}) {
 
   async function fireConfetti(category) {
     if (prefersReducedMotion(win)) return;
+    const currentBurst = burstId;
     const instance = await loadConfetti();
-    if (!instance || prefersReducedMotion(win)) return;
+    if (!instance || prefersReducedMotion(win) || currentBurst !== burstId) {
+      return;
+    }
+    const emojis = emojiPoolFor(category || 'general');
     confettiCalls += 1;
     instance.addConfetti({
-      emojis: emojiPoolFor(category || 'general'),
+      emojis,
+      emojiSize: CONFETTI_EMOJI_SIZE,
+      confettiNumber: CONFETTI_WAVE1_COUNT,
     });
+    win.clearTimeout(wave2Timer);
+    wave2Timer = win.setTimeout(() => {
+      wave2Timer = 0;
+      if (prefersReducedMotion(win) || currentBurst !== burstId) return;
+      confettiCalls += 1;
+      instance.addConfetti({
+        emojis,
+        emojiSize: CONFETTI_EMOJI_SIZE,
+        confettiNumber: CONFETTI_WAVE2_COUNT,
+      });
+    }, CONFETTI_WAVE2_MS);
   }
 
   function showQuote(card) {
@@ -365,6 +404,7 @@ export function initCardTapQuotes(options = {}) {
   }
 
   function onCardActivate(card) {
+    burstId += 1;
     clearTimers();
     hideQuote();
     clearPulse();
