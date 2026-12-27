@@ -70,9 +70,11 @@ function mountFixture() {
   `;
 }
 
-function mockMatchMedia(reduced) {
+function mockMatchMedia(reduced, mobile = false) {
   window.matchMedia = (query) => ({
-    matches: reduced && query.includes('prefers-reduced-motion'),
+    matches:
+      (reduced && query.includes('prefers-reduced-motion')) ||
+      (mobile && query.includes('max-width: 767px')),
     media: query,
     addEventListener() {},
     removeEventListener() {},
@@ -366,7 +368,7 @@ describe('card-tap quote burst interaction', () => {
     expect(addConfetti.mock.calls[0][0]).toEqual({
       emojis: expect.any(Array),
       emojiSize: 95,
-      confettiNumber: 35,
+      confettiNumber: 30,
     });
 
     await vi.advanceTimersByTimeAsync(220);
@@ -375,6 +377,14 @@ describe('card-tap quote burst interaction', () => {
       emojis: expect.any(Array),
       emojiSize: 95,
       confettiNumber: 25,
+    });
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(3);
+    expect(addConfetti.mock.calls[2][0]).toEqual({
+      emojis: expect.any(Array),
+      emojiSize: 95,
+      confettiNumber: 20,
     });
 
     await vi.advanceTimersByTimeAsync(600);
@@ -395,8 +405,8 @@ describe('card-tap quote burst interaction', () => {
     expect(confettiLoads).toBe(1);
     expect(confettiInstances).toBe(1);
     expect(addConfetti).toHaveBeenCalledTimes(2);
-    expect(addConfetti.mock.calls[0][0].confettiNumber).toBe(35);
-    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(35);
+    expect(addConfetti.mock.calls[0][0].confettiNumber).toBe(30);
+    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(30);
 
     await vi.advanceTimersByTimeAsync(220);
     expect(addConfetti).toHaveBeenCalledTimes(3);
@@ -405,9 +415,28 @@ describe('card-tap quote burst interaction', () => {
       emojiSize: 95,
       confettiNumber: 25,
     });
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(4);
+    expect(addConfetti.mock.calls[3][0].confettiNumber).toBe(20);
   });
 
-  it('clears a pending second confetti wave on rapid taps', async () => {
+  it('uses a 190px emoji size on mobile viewports', async () => {
+    mockMatchMedia(false, true);
+    const card = document.querySelector('.feature-card');
+    card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(addConfetti.mock.calls[0][0]).toEqual({
+      emojis: expect.any(Array),
+      emojiSize: 190,
+      confettiNumber: 30,
+    });
+  });
+
+  it('clears pending confetti wave timers on rapid taps', async () => {
     const card = document.querySelector('.feature-card');
     card.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     await vi.advanceTimersByTimeAsync(0);
@@ -421,11 +450,15 @@ describe('card-tap quote burst interaction', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(addConfetti).toHaveBeenCalledTimes(2);
-    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(35);
+    expect(addConfetti.mock.calls[1][0].confettiNumber).toBe(30);
 
     await vi.advanceTimersByTimeAsync(220);
     expect(addConfetti).toHaveBeenCalledTimes(3);
     expect(addConfetti.mock.calls[2][0].confettiNumber).toBe(25);
+
+    await vi.advanceTimersByTimeAsync(220);
+    expect(addConfetti).toHaveBeenCalledTimes(4);
+    expect(addConfetti.mock.calls[3][0].confettiNumber).toBe(20);
   });
 
   it('does not trigger a burst when an inline link or linked card is clicked', async () => {
