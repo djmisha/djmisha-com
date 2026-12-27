@@ -1,8 +1,4 @@
-import {
-  ANGLE_PRESETS,
-  CARD_TAP_QUOTES,
-  EMOJI_POOLS,
-} from '../data/card-tap-quotes.ts';
+import { ANGLE_PRESETS, CARD_TAP_QUOTES } from '../data/card-tap-quotes.ts';
 
 const INTERACTIVE_SELECTOR =
   'a, button, input, select, textarea, label, summary, [role="button"], [role="link"]';
@@ -13,13 +9,7 @@ const LINKED_CARD_SELECTOR =
 const TAP_PULSE_MS = 600;
 const QUOTE_DELAY_MS = 40;
 const QUOTE_FLIGHT_MS = 2500;
-const CONFETTI_DESKTOP_EMOJI_SIZE = 95;
-const CONFETTI_MOBILE_EMOJI_SIZE = 190;
-const CONFETTI_WAVES = [
-  { delay: 0, count: 30 },
-  { delay: 220, count: 25 },
-  { delay: 440, count: 20 },
-];
+const CONFETTI_Z_INDEX = 1000;
 const VIEWPORT_PAD = 12;
 const TAIL_HEIGHT = 19;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -75,7 +65,7 @@ const SOUND_KEYWORDS = [
 
 let confettiInstance = null;
 let confettiLoader = null;
-let importConfetti = () => import('js-confetti');
+let importConfetti = () => import('canvas-confetti');
 let activeController = null;
 const quoteBags = new Map();
 
@@ -88,7 +78,7 @@ export function setConfettiImporter(importer) {
 export function resetConfettiState() {
   confettiInstance = null;
   confettiLoader = null;
-  importConfetti = () => import('js-confetti');
+  importConfetti = () => import('canvas-confetti');
 }
 
 export function resetQuoteBags() {
@@ -102,15 +92,6 @@ export function getConfettiInstance() {
 export function prefersReducedMotion(win = window) {
   if (typeof win.matchMedia !== 'function') return false;
   return win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-export function confettiEmojiSize(win = window) {
-  if (typeof win.matchMedia !== 'function') {
-    return CONFETTI_DESKTOP_EMOJI_SIZE;
-  }
-  return win.matchMedia('(max-width: 767px)').matches
-    ? CONFETTI_MOBILE_EMOJI_SIZE
-    : CONFETTI_DESKTOP_EMOJI_SIZE;
 }
 
 export function isInteractiveTarget(target) {
@@ -242,8 +223,27 @@ export function pickAngle(previousId, random = Math.random) {
   return pickFrom([...ANGLE_PRESETS], previousId, random);
 }
 
-export function emojiPoolFor(category) {
-  return EMOJI_POOLS[category] || EMOJI_POOLS.general;
+export function fireRealisticLook(confetti) {
+  const count = 200;
+  const defaults = {
+    origin: { y: 0.7 },
+    disableForReducedMotion: true,
+    zIndex: CONFETTI_Z_INDEX,
+  };
+
+  function fire(particleRatio, opts) {
+    confetti({
+      ...defaults,
+      ...opts,
+      particleCount: Math.floor(count * particleRatio),
+    });
+  }
+
+  fire(0.25, { spread: 26, startVelocity: 55 });
+  fire(0.2, { spread: 60 });
+  fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+  fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+  fire(0.1, { spread: 120, startVelocity: 45 });
 }
 
 export function drawBubble(quoteEl, svgEl) {
@@ -305,8 +305,7 @@ async function loadConfetti() {
   if (confettiInstance) return confettiInstance;
   if (!confettiLoader) {
     confettiLoader = Promise.resolve(importConfetti()).then((mod) => {
-      const JSConfetti = mod.default || mod;
-      confettiInstance = new JSConfetti();
+      confettiInstance = mod.default || mod;
       return confettiInstance;
     });
   }
@@ -333,23 +332,14 @@ export function initCardTapQuotes(options = {}) {
   let pulseTimer = 0;
   let showTimer = 0;
   let hideTimer = 0;
-  let waveTimers = [];
   let burstId = 0;
   let tappedCard = null;
   let confettiCalls = 0;
-
-  function clearWaveTimers() {
-    for (const timerId of waveTimers) {
-      win.clearTimeout(timerId);
-    }
-    waveTimers = [];
-  }
 
   function clearTimers() {
     win.clearTimeout(pulseTimer);
     win.clearTimeout(showTimer);
     win.clearTimeout(hideTimer);
-    clearWaveTimers();
   }
 
   function clearPulse() {
@@ -363,34 +353,15 @@ export function initCardTapQuotes(options = {}) {
     delete quoteEl.dataset.quoteAngle;
   }
 
-  async function fireConfetti(category) {
+  async function fireConfetti() {
     if (prefersReducedMotion(win)) return;
     const currentBurst = burstId;
-    const instance = await loadConfetti();
-    if (!instance || prefersReducedMotion(win) || currentBurst !== burstId) {
+    const confetti = await loadConfetti();
+    if (!confetti || prefersReducedMotion(win) || currentBurst !== burstId) {
       return;
     }
-    const emojis = emojiPoolFor(category || 'general');
-    const emojiSize = confettiEmojiSize(win);
-    const fireWave = (count) => {
-      if (prefersReducedMotion(win) || currentBurst !== burstId) return;
-      confettiCalls += 1;
-      instance.addConfetti({
-        emojis,
-        emojiSize,
-        confettiNumber: count,
-      });
-    };
-
-    clearWaveTimers();
-    fireWave(CONFETTI_WAVES[0].count);
-    for (const wave of CONFETTI_WAVES.slice(1)) {
-      waveTimers.push(
-        win.setTimeout(() => {
-          fireWave(wave.count);
-        }, wave.delay),
-      );
-    }
+    confettiCalls += 1;
+    fireRealisticLook(confetti);
   }
 
   function showQuote(card) {
@@ -437,8 +408,7 @@ export function initCardTapQuotes(options = {}) {
       if (tappedCard === card) tappedCard = null;
     }, TAP_PULSE_MS);
 
-    const category = detectCategory(card, win.location?.pathname || '');
-    fireConfetti(category);
+    fireConfetti();
 
     showTimer = win.setTimeout(() => showQuote(card), QUOTE_DELAY_MS);
   }

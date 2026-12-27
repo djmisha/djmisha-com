@@ -16,14 +16,6 @@ export const CARD_TAP_QUOTES: PullQuote[] = quotes.map((quote, index) => ({
   category: quote.category as QuoteCategory,
 }));
 
-export const EMOJI_POOLS: Record<QuoteCategory, string[]> = {
-  music: ['🎵', '🎶', '🪩', '🔥', '✨'],
-  sax: ['🎷', '🎵', '🔥', '✨', '💖'],
-  vibe: ['🎵', '🎶', '💖', '🩷', '✨', '🎉', '💃', '😘', '🎷'],
-  sound: ['🔊', '✨', '🔥', '🎶', '💡'],
-  general: ['🎵', '🎶', '💖', '🩷', '✨', '🎉', '💃', '😘', '🎷'],
-};
-
 export const ANGLE_PRESETS = [
   { id: 'n12', angle: -12, enterX: -28, enterY: 34, enterAngle: -18 },
   { id: 'n16', angle: -16, enterX: -34, enterY: 30, enterAngle: -22 },
