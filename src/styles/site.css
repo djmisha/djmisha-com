@@ -4550,7 +4550,6 @@ header.major .blog-card .blog-card__title {
   #navPanel nav {
     display: flex;
     flex-direction: column;
-    min-height: 100%;
   }
 
   #navPanel .link {
