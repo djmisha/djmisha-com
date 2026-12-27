@@ -1,6 +1,6 @@
 import quotes from './card-tap-quotes.json';
 
-export type QuoteCategory = 'music' | 'sax' | 'vibe' | 'sound' | 'general';
+export type QuoteCategory = 'music' | 'sax' | 'vibe' | 'general';
 
 export interface PullQuote {
   id: string;
