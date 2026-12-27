@@ -1,0 +1,258 @@
+---
+/**
+ * CardTapQuotes — decorative pull-quote burst for non-linked cards.
+ * Overlay is pointer-events none so taps never block links or scrolling.
+ */
+---
+
+<div class="card-tap-quotes" data-card-tap-quotes aria-hidden="true">
+  <div class="card-tap-quote" data-quote-bubble>
+    <svg class="card-tap-quote__bubble" data-quote-svg aria-hidden="true"></svg>
+    <p class="card-tap-quote__text" data-quote-text></p>
+    <div class="card-tap-quote__by" data-quote-by></div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/card-tap-quotes.js';
+</script>
+
+<style is:global>
+  .card-tap-quotes {
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    pointer-events: none;
+  }
+
+  .card-tap-quote {
+    position: fixed;
+    width: min(318px, calc(100vw - 24px));
+    padding: 20px 24px 18px;
+    opacity: 0;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    border-radius: 0;
+  }
+
+  .card-tap-quote__bubble {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    z-index: -1;
+    pointer-events: none;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.6))
+      drop-shadow(0 0 16px rgba(255, 45, 138, 0.22));
+  }
+
+  .card-tap-quote__text {
+    margin: 0;
+    color: #ffffff;
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-weight: 300;
+    font-size: 23px;
+    line-height: 1.25;
+    letter-spacing: 0.002em;
+    text-align: left;
+  }
+
+  .card-tap-quote__by {
+    margin-top: 10px;
+    color: rgba(255, 255, 255, 0.62);
+    font-family: 'Poppins', 'Poppins Fallback', sans-serif;
+    font-weight: 300;
+    font-size: 13.5px;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  @media screen and (min-width: 737px) {
+    .card-tap-quote {
+      width: min(420px, calc(100vw - 48px));
+      padding: 22px 26px 20px;
+    }
+
+    .card-tap-quote__text {
+      font-size: clamp(24px, 1.6vw, 26px);
+    }
+  }
+
+  .feature-card,
+  .package-card,
+  .svc-card:not(.svc-card--linked) {
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .feature-card.is-tapped,
+  .package-card.is-tapped,
+  .svc-card.is-tapped {
+    border-color: #ff2d8a;
+    box-shadow: 0 0 24px rgba(255, 45, 138, 0.22);
+    border-radius: 0;
+  }
+
+  .card-tap-quote.motion-arc-up-left {
+    animation: card-tap-arc-up-left 2.56s both;
+  }
+
+  .card-tap-quote.motion-arc-up-right {
+    animation: card-tap-arc-up-right 2.56s both;
+  }
+
+  .card-tap-quote.motion-drop-in-left {
+    animation: card-tap-drop-in-left 2.56s both;
+  }
+
+  .card-tap-quote.motion-swoop-up {
+    animation: card-tap-swoop-up 2.56s both;
+  }
+
+  .card-tap-quote.is-reduced {
+    animation: card-tap-reduced 2.1s both;
+  }
+
+  @keyframes card-tap-arc-up-left {
+    0% {
+      opacity: 0;
+      transform: translate(-36px, 42px) rotate(-20deg) scale(0.88);
+    }
+    9% {
+      opacity: 1;
+      transform: translate(-6px, 8px) rotate(-14deg) scale(0.98);
+    }
+    14% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-12deg) scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(6px, -8px) rotate(-12deg) scale(1);
+    }
+    82% {
+      opacity: 1;
+      transform: translate(10px, -12px) rotate(-10deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(44px, -38px) rotate(-4deg) scale(0.94);
+    }
+  }
+
+  @keyframes card-tap-arc-up-right {
+    0% {
+      opacity: 0;
+      transform: translate(36px, 42px) rotate(18deg) scale(0.88);
+    }
+    9% {
+      opacity: 1;
+      transform: translate(8px, 8px) rotate(12deg) scale(0.98);
+    }
+    14% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(10deg) scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(-6px, -8px) rotate(10deg) scale(1);
+    }
+    82% {
+      opacity: 1;
+      transform: translate(-10px, -12px) rotate(8deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-44px, -38px) rotate(3deg) scale(0.94);
+    }
+  }
+
+  @keyframes card-tap-drop-in-left {
+    0% {
+      opacity: 0;
+      transform: translate(-32px, -36px) rotate(-16deg) scale(0.9);
+    }
+    9% {
+      opacity: 1;
+      transform: translate(-6px, -8px) rotate(-12deg) scale(0.98);
+    }
+    14% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-10deg) scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(8px, 6px) rotate(-12deg) scale(1);
+    }
+    82% {
+      opacity: 1;
+      transform: translate(12px, 10px) rotate(-14deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(40px, 34px) rotate(-18deg) scale(0.92);
+    }
+  }
+
+  @keyframes card-tap-swoop-up {
+    0% {
+      opacity: 0;
+      transform: translate(14px, 48px) rotate(-6deg) scale(0.86);
+    }
+    9% {
+      opacity: 1;
+      transform: translate(4px, 10px) rotate(-12deg) scale(0.98);
+    }
+    14% {
+      opacity: 1;
+      transform: translate(0, 0) rotate(-14deg) scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: translate(-8px, -8px) rotate(-14deg) scale(1);
+    }
+    82% {
+      opacity: 1;
+      transform: translate(-14px, -12px) rotate(-16deg) scale(1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(-48px, -28px) rotate(-22deg) scale(0.93);
+    }
+  }
+
+  @keyframes card-tap-reduced {
+    0% {
+      opacity: 0;
+      transform: rotate(0deg);
+    }
+    9.52% {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+    85.71% {
+      opacity: 1;
+      transform: rotate(0deg);
+    }
+    100% {
+      opacity: 0;
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card,
+    .package-card,
+    .svc-card:not(.svc-card--linked) {
+      transition: none;
+    }
+
+    .card-tap-quote.motion-arc-up-left,
+    .card-tap-quote.motion-arc-up-right,
+    .card-tap-quote.motion-drop-in-left,
+    .card-tap-quote.motion-swoop-up {
+      animation: card-tap-reduced 2.1s both;
+    }
+  }
+</style>

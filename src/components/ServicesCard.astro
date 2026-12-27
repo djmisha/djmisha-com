@@ -32,6 +32,7 @@ const isLinked = Boolean(href);
 
 <article
   class:list={['svc-card', 'svc-card--media', isLinked && 'svc-card--linked']}
+  data-quote-burst={isLinked ? undefined : ''}
 >
   {
     productionIcon && (
