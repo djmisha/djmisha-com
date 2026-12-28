@@ -452,10 +452,55 @@ function ceRateLimitAllow(string $bucket, string $ipHash, int $max = 8, int $win
     return $allowed;
 }
 
+function ceHeaderFromGetAllHeaders(string $name): string
+{
+    if (!function_exists('getallheaders')) {
+        return '';
+    }
+    $headers = getallheaders();
+    if (!is_array($headers)) {
+        return '';
+    }
+    foreach ($headers as $headerName => $value) {
+        if (is_string($headerName) && strcasecmp($headerName, $name) === 0 && is_string($value)) {
+            return $value;
+        }
+    }
+    return '';
+}
+
+function ceFirstNonEmptyHeader(array $candidates): string
+{
+    foreach ($candidates as $value) {
+        if (is_string($value) && $value !== '') {
+            return $value;
+        }
+    }
+    return '';
+}
+
+function ceAuthorizationHeader(): string
+{
+    return ceFirstNonEmptyHeader([
+        $_SERVER['HTTP_AUTHORIZATION'] ?? '',
+        $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '',
+        ceHeaderFromGetAllHeaders('Authorization'),
+    ]);
+}
+
+function ceAdminTokenHeader(): string
+{
+    return ceFirstNonEmptyHeader([
+        $_SERVER['HTTP_X_ADMIN_TOKEN'] ?? '',
+        $_SERVER['REDIRECT_HTTP_X_ADMIN_TOKEN'] ?? '',
+        ceHeaderFromGetAllHeaders('X-Admin-Token'),
+    ]);
+}
+
 function ceBearerToken(): string
 {
-    $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
-    if (is_string($header) && preg_match('/^Bearer\s+(\S+)$/i', $header, $matches)) {
+    $header = ceAuthorizationHeader();
+    if ($header !== '' && preg_match('/^Bearer\s+(\S+)$/i', $header, $matches)) {
         return $matches[1];
     }
     return '';
@@ -464,8 +509,11 @@ function ceBearerToken(): string
 function ceAdminAuthorized(array $config): bool
 {
     $provided = ceBearerToken();
+    if ($provided === '') {
+        $provided = ceAdminTokenHeader();
+    }
     $expected = $config['admin_api_token'];
-    if ($provided === '' || $expected === '') {
+    if ($provided === '' || !is_string($expected) || $expected === '') {
         return false;
     }
     return hash_equals($expected, $provided);

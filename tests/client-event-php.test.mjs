@@ -110,6 +110,83 @@ echo json_encode(['mail' => $mail, 'fallback' => $fallback]);
     );
   });
 
+  it('authorizes admin upserts from CGI Authorization sources and X-Admin-Token', () => {
+    const output = runPhp(`<?php
+require ${JSON.stringify(path.join(root, 'php/client-event-lib.php'))};
+
+function resetAuthHeaders(): void
+{
+    unset(
+        $_SERVER['HTTP_AUTHORIZATION'],
+        $_SERVER['REDIRECT_HTTP_AUTHORIZATION'],
+        $_SERVER['HTTP_X_ADMIN_TOKEN'],
+        $_SERVER['REDIRECT_HTTP_X_ADMIN_TOKEN']
+    );
+}
+
+$config = ['admin_api_token' => 'expected-admin-token'];
+$results = [];
+
+resetAuthHeaders();
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer expected-admin-token';
+$results['http_authorization'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$_SERVER['REDIRECT_HTTP_AUTHORIZATION'] = 'Bearer expected-admin-token';
+$results['redirect_http_authorization'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$_SERVER['REDIRECT_HTTP_AUTHORIZATION'] = 'Bearer expected-admin-tokeN';
+$results['redirect_http_authorization_invalid'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$_SERVER['HTTP_X_ADMIN_TOKEN'] = 'expected-admin-token';
+$results['x_admin_token_valid'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$_SERVER['HTTP_X_ADMIN_TOKEN'] = 'expected-admin-tokeN';
+$results['x_admin_token_invalid'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer expected-admin-tokeN';
+$_SERVER['HTTP_X_ADMIN_TOKEN'] = 'expected-admin-token';
+$results['bearer_wins_over_fallback'] = ceAdminAuthorized($config);
+
+resetAuthHeaders();
+$results['missing'] = ceAdminAuthorized($config);
+
+echo json_encode($results);
+`);
+    const result = JSON.parse(output);
+    expect(result.http_authorization).toBe(true);
+    expect(result.redirect_http_authorization).toBe(true);
+    expect(result.redirect_http_authorization_invalid).toBe(false);
+    expect(result.x_admin_token_valid).toBe(true);
+    expect(result.x_admin_token_invalid).toBe(false);
+    expect(result.bearer_wins_over_fallback).toBe(false);
+    expect(result.missing).toBe(false);
+  });
+
+  it('reads Authorization from getallheaders when CGI omits HTTP_AUTHORIZATION', () => {
+    const output = runPhp(`<?php
+if (!function_exists('getallheaders')) {
+    function getallheaders(): array
+    {
+        return ['Authorization' => 'Bearer expected-admin-token'];
+    }
+}
+require ${JSON.stringify(path.join(root, 'php/client-event-lib.php'))};
+unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REDIRECT_HTTP_AUTHORIZATION'], $_SERVER['HTTP_X_ADMIN_TOKEN']);
+echo json_encode([
+    'authorized' => ceAdminAuthorized(['admin_api_token' => 'expected-admin-token']),
+    'token' => ceBearerToken(),
+]);
+`);
+    const result = JSON.parse(output);
+    expect(result.authorized).toBe(true);
+    expect(result.token).toBe('expected-admin-token');
+  });
+
   it('does not modify the existing contact or wedding-planning processors', () => {
     const admin = fs.readFileSync(
       path.join(root, 'php/admin-client-event.php'),
@@ -117,9 +194,16 @@ echo json_encode(['mail' => $mail, 'fallback' => $fallback]);
     );
     expect(admin).toContain('hash_equals');
     expect(admin).toContain('ceLoadConfig');
-    expect(
-      fs.readFileSync(path.join(root, 'php/client-event-lib.php'), 'utf8'),
-    ).toContain('/home/djmisha/.client-events-config.php');
+    const lib = fs.readFileSync(
+      path.join(root, 'php/client-event-lib.php'),
+      'utf8',
+    );
+    expect(lib).toContain('/home/djmisha/.client-events-config.php');
+    expect(lib).toContain('HTTP_AUTHORIZATION');
+    expect(lib).toContain('REDIRECT_HTTP_AUTHORIZATION');
+    expect(lib).toContain("ceHeaderFromGetAllHeaders('Authorization')");
+    expect(lib).toContain('HTTP_X_ADMIN_TOKEN');
+    expect(lib).toContain('hash_equals($expected, $provided)');
     expect(
       fs.readFileSync(path.join(root, 'php/get-client-event.php'), 'utf8'),
     ).toContain('preview');
