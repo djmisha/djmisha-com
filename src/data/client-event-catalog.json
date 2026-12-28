@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "locked_date": "2026-12-28",
+  "performance_format": {
+    "heading": "Performance Format",
+    "formats": {
+      "custom_dj": "Custom DJ Set",
+      "vinyl_dj": "All-Vinyl DJ Set"
+    },
+    "addons": {
+      "include_sax": "Live Saxophone",
+      "include_mc": "Polished, natural MC announcements"
+    }
+  },
+  "sound": {
+    "heading": "Sound",
+    "tiers": {
+      "essential": "Essential Sound — dual high-output pro speakers",
+      "club": "Club Sound — dual full-range speakers & dual 18\" subs",
+      "concert": "Concert Sound — custom audio system scaled to the room",
+      "venue_provided": "Venue-provided sound system with DJ integration & soundcheck"
+    },
+    "wireless_mics": {
+      "ceremony_and_toasts": "Wireless mics for ceremony & toasts",
+      "speeches_and_toasts": "Wireless mics for speeches & announcements"
+    },
+    "audio_zones": {
+      "ceremony_and_cocktail": "Dedicated ceremony & cocktail hour audio",
+      "ceremony_only": "Dedicated ceremony audio",
+      "cocktail_only": "Dedicated cocktail hour audio"
+    }
+  },
+  "lighting_and_dj_booth": {
+    "headings": {
+      "both": "Lighting & DJ Booth",
+      "lighting_only": "Lighting",
+      "booth_only": "DJ Booth"
+    },
+    "lighting_tiers": {
+      "dance_floor": "Dance Floor Lighting with ambient wash & moving accents",
+      "club": "Club Lighting with truss towers, washes & moving beams",
+      "concert": "Concert Lighting with custom beam show & on-site lighting tech"
+    },
+    "uplighting": "Architectural Uplighting",
+    "booth_tiers": {
+      "clean": "Clean low-profile DJ booth setup",
+      "custom_facade": "Custom DJ facade",
+      "illuminated_facade": "Illuminated DJ facade"
+    }
+  },
+  "planning_and_logistics": {
+    "heading": "Planning & Logistics",
+    "items": {
+      "include_planning_coordination": "Direct planning & vendor coordination",
+      "include_coi": "Certificate of Insurance (COI) sent to venue",
+      "include_early_arrival_backup": "Early arrival with soundcheck & full backup gear"
+    }
+  },
+  "drawer": {
+    "trigger_closed": "Full planning & production details ↓",
+    "trigger_open": "Hide details ↑",
+    "groups": {
+      "planning_coordination": {
+        "heading": "PLANNING & COORDINATION",
+        "items": [
+          "Kickoff call & music alignment",
+          "Pre-event timeline review & detailed sync",
+          "Collaborative venue & planner coordination",
+          "Direct text & email access to Misha"
+        ]
+      },
+      "ceremony_dinner": {
+        "heading_full": "CEREMONY & DINNER EXECUTION",
+        "heading_reception_only": "DINNER & TOASTS EXECUTION",
+        "ceremony_items": [
+          "Live DJ execution of all ceremony music cues",
+          "Wireless mic on stand & officiant mic coaching"
+        ],
+        "toast_item": "Toast-giver microphone coaching"
+      },
+      "venue_readiness": {
+        "heading": "VENUE & PRODUCTION READINESS",
+        "speaker_placement": "Acoustic speaker placement for the room",
+        "venue_av_integration": "Direct AV integration & soundcheck with venue tech",
+        "lighting_design": "Venue-coordinated lighting design",
+        "coi": "Certificate of Insurance (COI) sent directly to venue",
+        "early_arrival_backup": "Early arrival with soundcheck & full backup gear on site"
+      }
+    }
+  },
+  "status_labels": {
+    "proposal": {
+      "eyebrow": "PROPOSAL · DJ MISHA",
+      "spec_heading": "WHAT'S INCLUDED",
+      "secondary_cta": "Have a question or want a change?",
+      "note_placeholder": "Tell Misha what you'd like to ask or adjust..."
+    },
+    "confirmed": {
+      "eyebrow": "CONFIRMED · DJ MISHA",
+      "spec_heading": "WHAT'S INCLUDED",
+      "secondary_cta": "Have a question?",
+      "note_placeholder": "What can we help with?"
+    },
+    "booked": {
+      "eyebrow": "RESERVED · DJ MISHA",
+      "spec_heading": "YOUR EVENT DETAILS",
+      "secondary_cta": "Have a question?",
+      "note_placeholder": "What can we help with?"
+    },
+    "completed": {
+      "eyebrow": "THANK YOU · DJ MISHA",
+      "spec_heading": "YOUR EVENT RECAP",
+      "secondary_cta": null,
+      "note_placeholder": null
+    }
+  },
+  "ui": {
+    "investment_eyebrow": "TOTAL INVESTMENT",
+    "retainer_line_1": "50% retainer at signing reserves your date.",
+    "retainer_line_2": "Dates are booked first come, first served.",
+    "primary_cta": "Sounds good — let's move forward",
+    "confirmed_banner": "Confirmed — Misha will follow up shortly with your contract to lock in {event_date_display}.",
+    "reserved_banner": "Date reserved — {event_date_display} is officially locked in.",
+    "note_submit": "Send note to Misha",
+    "note_sent": "Note sent — Misha will get back to you shortly.",
+    "footer_name": "DJ Misha",
+    "footer_phone": "(619) 786-2664",
+    "footer_phone_href": "sms:+16197862664",
+    "footer_sublabel": "Tap to text me",
+    "share_button": "Share this",
+    "share_copied": "Link copied",
+    "preview_bar": "Preview Mode · {views} views · {unique} unique · Last viewed {relative_time}",
+    "gmail_subject": "Contact from djmisha.com - {contact_name}"
+  },
+  "confirm_confetti": {
+    "colors": ["#ff2d8a", "#ffffff", "#ff7ab8", "#d4d6e2"],
+    "note": "Same tap-origin canvas-confetti effect as site cards, scaled up with lots more confetti for a real celebratory moment; skipped under prefers-reduced-motion: reduce."
+  }
+}

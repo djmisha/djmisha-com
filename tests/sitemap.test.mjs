@@ -12,6 +12,7 @@ describe('sitemap output', () => {
 
     expect((xml.match(/<url>/g) ?? []).length).toBe(19);
     expect(xml).not.toContain('https://djmisha.com/sitemap/');
+    expect(xml).not.toContain('/client/');
     expect(xml).not.toContain('<changefreq>');
     expect(xml).not.toContain('<priority>');
 

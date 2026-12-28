@@ -37,7 +37,8 @@ describe('site stylesheet build output', () => {
   it('emits one fingerprinted, minified stylesheet for every shared-layout page', () => {
     const pages = htmlFiles(distDir).filter(
       (filePath) =>
-        !filePath.includes(`${path.sep}wedding-planning${path.sep}`),
+        !filePath.includes(`${path.sep}wedding-planning${path.sep}`) &&
+        !filePath.includes(`${path.sep}client${path.sep}event${path.sep}`),
     );
 
     expect(pages.length).toBeGreaterThan(0);

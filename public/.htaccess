@@ -45,6 +45,15 @@
 # ── Redirects ─────────────────────────────────────────────────────────────────
 RewriteEngine On
 
+# Client event proposal pages: /client/event/<slug> → static Astro shell
+RewriteCond %{REQUEST_URI} !^/client/event/?$
+RewriteCond %{REQUEST_URI} !^/client/event/index\.html$
+RewriteRule ^client/event/[a-z0-9-]+/?$ /client/event/index.html [L,E=CE_NOINDEX:1]
+RewriteRule ^client/event/?$ - [E=CE_NOINDEX:1]
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow" env=CE_NOINDEX
+</IfModule>
+
 # Blog posts (moved under /blog/)
 RedirectMatch 301 ^/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/?$ https://djmisha.com/blog/your-wedding-your-music-how-i-spin-a-dj-set-tailored-to-your-vision/
 RedirectMatch 301 ^/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/?$ https://djmisha.com/blog/crafting-the-perfect-toast-dj-tips-for-a-memorable-wedding-speech/

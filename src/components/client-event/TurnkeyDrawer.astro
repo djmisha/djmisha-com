@@ -1,0 +1,146 @@
+---
+import catalog from '../../data/client-event-catalog.json';
+
+export interface Props {}
+---
+
+<div class="ce-drawer-toggle">
+  <button
+    class="ce-drawer-toggle-btn"
+    type="button"
+    data-ce-drawer-toggle
+    aria-expanded="false"
+    aria-controls="ce-turnkey-drawer"
+  >
+    <span data-ce-drawer-toggle-label>{catalog.drawer.trigger_closed}</span>
+  </button>
+</div>
+<div class="ce-drawer" id="ce-turnkey-drawer" data-ce-drawer hidden>
+  <div data-ce-drawer-groups></div>
+</div>
+<template data-ce-drawer-group-template>
+  <div class="ce-grp">
+    <h4 data-ce-group-heading></h4>
+    <ul data-ce-group-list></ul>
+  </div>
+</template>
+<template data-ce-drawer-item-template>
+  <li></li>
+</template>
+
+<style>
+  .ce-drawer-toggle {
+    display: flex;
+    justify-content: center;
+    padding: 13px 26px 15px;
+  }
+
+  .ce-drawer-toggle-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    text-transform: none;
+    border-radius: 0;
+  }
+
+  .ce-drawer-toggle-btn span {
+    font-size: 13px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.7);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    padding-bottom: 2px;
+  }
+
+  .ce-drawer-toggle-btn.is-open,
+  :global(.ce-drawer-toggle-btn.is-open) {
+    padding-bottom: 0;
+  }
+
+  .ce-drawer-toggle:has(.is-open) {
+    padding-bottom: 14px;
+  }
+
+  .ce-drawer-toggle-btn.is-open span {
+    color: #ff2d8a;
+    border-bottom-color: rgba(255, 45, 138, 0.5);
+  }
+
+  .ce-drawer {
+    margin: 0 26px 22px;
+    padding: 0 18px 16px;
+    background: rgba(0, 0, 0, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-left: 2px solid rgba(255, 45, 138, 0.6);
+    border-radius: 0;
+  }
+
+  .ce-drawer :global(.ce-grp) {
+    padding-top: 14px;
+  }
+
+  .ce-drawer :global(.ce-grp + .ce-grp) {
+    padding-top: 12px;
+  }
+
+  .ce-drawer :global(.ce-grp h4) {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #ff2d8a;
+    margin-bottom: 7px;
+  }
+
+  .ce-drawer :global(.ce-grp ul) {
+    list-style: none;
+  }
+
+  .ce-drawer :global(.ce-grp li) {
+    position: relative;
+    padding-left: 14px;
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .ce-drawer :global(.ce-grp li + li) {
+    margin-top: 5px;
+  }
+
+  .ce-drawer :global(.ce-grp li::before) {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 5px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 0;
+  }
+
+  @media (max-width: 420px) {
+    .ce-drawer {
+      margin-left: 20px;
+      margin-right: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ce-drawer-toggle-btn span {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .ce-drawer-toggle {
+      display: none;
+    }
+
+    .ce-drawer {
+      display: block;
+      margin-bottom: 10px;
+    }
+  }
+</style>
