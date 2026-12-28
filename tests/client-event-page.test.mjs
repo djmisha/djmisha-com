@@ -88,6 +88,17 @@ describe('client event proposal page', () => {
     expect(htaccess).toContain(
       'RewriteRule ^client/event/[a-z0-9-]+/?$ /client/event/index.html [L,E=CE_NOINDEX:1]',
     );
+    expect(htaccess).toContain('CGIPassAuth On');
+    expect(htaccess).toContain('RewriteCond %{HTTP:Authorization} ^(.*)');
+    expect(htaccess).toContain(
+      'RewriteRule ^php/admin-client-event\\.php$ - [E=HTTP_AUTHORIZATION:%1]',
+    );
+    expect(htaccess).toContain(
+      'Header set X-Robots-Tag "noindex, nofollow" env=CE_NOINDEX',
+    );
+    expect(htaccess).toContain(
+      'Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_CE_NOINDEX',
+    );
     expect(read('public/_redirects')).toContain(
       '/client/event/*  /client/event/index.html  200',
     );

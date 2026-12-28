@@ -1,7 +1,7 @@
 <?php
 /**
  * Private admin upsert endpoint for client event rows.
- * Authorization: Bearer token compared with hash_equals.
+ * Authorization: Bearer token, with X-Admin-Token fallback, compared via hash_equals.
  */
 
 declare(strict_types=1);

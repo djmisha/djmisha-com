@@ -45,6 +45,13 @@
 # ── Redirects ─────────────────────────────────────────────────────────────────
 RewriteEngine On
 
+# suPHP/CGI drops Authorization; pass it through for the admin upsert endpoint
+<IfModule mod_authz_core.c>
+  CGIPassAuth On
+</IfModule>
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule ^php/admin-client-event\.php$ - [E=HTTP_AUTHORIZATION:%1]
+
 # Client event proposal pages: /client/event/<slug> → static Astro shell
 RewriteCond %{REQUEST_URI} !^/client/event/?$
 RewriteCond %{REQUEST_URI} !^/client/event/index\.html$
@@ -52,6 +59,7 @@ RewriteRule ^client/event/[a-z0-9-]+/?$ /client/event/index.html [L,E=CE_NOINDEX
 RewriteRule ^client/event/?$ - [E=CE_NOINDEX:1]
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow" env=CE_NOINDEX
+  Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_CE_NOINDEX
 </IfModule>
 
 # Blog posts (moved under /blog/)
