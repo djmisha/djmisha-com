@@ -42,6 +42,16 @@ describe('client event proposal page', () => {
       ?.slice(1);
     const css = fs.readFileSync(path.join(root, 'dist', cssHref), 'utf8');
     expect(css).toMatch(/\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/);
+    expect($('meta[name="viewport"]').attr('content')).toBe(
+      'width=device-width, initial-scale=1',
+    );
+    expect($('meta[name="viewport"]').attr('content')).not.toMatch(
+      /maximum-scale|user-scalable\s*=\s*(no|0)/i,
+    );
+    expect(css).toMatch(
+      /\.ce-note(?:\[[^\]]+\])? textarea(?:\[[^\]]+\])?\{[^}]*font-size:16px/,
+    );
+    expect(css).toContain('.ce-page textarea,.ce-page input,.ce-page select{font-size:16px}');
   });
 
   it('keeps feature scripts free of innerHTML and live PHP calls in demo mode', () => {
