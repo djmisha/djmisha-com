@@ -34,6 +34,89 @@ const navLinks = [
   description="Design guide page demonstrating reusable page components"
   noindex={true}
 >
+  <section
+    class="confetti-sandbox"
+    id="confetti-sandbox"
+    aria-labelledby="confetti-sandbox-heading"
+  >
+    <p class="confetti-sandbox__eyebrow">Throwaway / Do not merge</p>
+    <h2 id="confetti-sandbox-heading">Confetti Physics Sandbox</h2>
+    <p class="confetti-sandbox__intro">
+      Tap a card to compare three low-height bursts. Each card fires only its
+      own physics.
+    </p>
+    <div class="confetti-sandbox__grid">
+      <button
+        type="button"
+        class="confetti-sandbox-card"
+        data-particle-count="26"
+        data-angle="90"
+        data-spread="60"
+        data-start-velocity="16"
+        data-decay="0.87"
+        data-gravity="0.5"
+        data-scalar="0.68"
+        data-ticks="130"
+      >
+        <span class="confetti-sandbox-card__title"
+          >1 · Slow Pop — Lower Height</span
+        >
+        <span class="confetti-sandbox-card__feel"
+          >Gentle pace that peaks low right above the tap point.</span
+        >
+        <span class="confetti-sandbox-card__physics"
+          >26 / 16 / 60 / 0.87 / 0.5 / 0.68 / 130</span
+        >
+      </button>
+      <button
+        type="button"
+        class="confetti-sandbox-card"
+        data-particle-count="36"
+        data-angle="90"
+        data-spread="55"
+        data-start-velocity="24"
+        data-decay="0.84"
+        data-gravity="0.65"
+        data-scalar="0.65"
+        data-ticks="110"
+      >
+        <span class="confetti-sandbox-card__title"
+          >2 · Medium Pop — Tight Champagne Fan</span
+        >
+        <span class="confetti-sandbox-card__feel"
+          >Tight upward fan that brakes just above the card edge and settles
+          smoothly.</span
+        >
+        <span class="confetti-sandbox-card__physics"
+          >36 / 24 / 55 / 0.84 / 0.65 / 0.65 / 110</span
+        >
+      </button>
+      <button
+        type="button"
+        class="confetti-sandbox-card"
+        data-particle-count="50"
+        data-angle="90"
+        data-spread="68"
+        data-start-velocity="32"
+        data-decay="0.79"
+        data-gravity="0.82"
+        data-scalar="0.66"
+        data-ticks="95"
+      >
+        <span class="confetti-sandbox-card__title"
+          >3 · Fast Pop — Bottle / Firecracker Crack</span
+        >
+        <span class="confetti-sandbox-card__feel"
+          >Snappy crack from the thumb that stops short at low height and
+          settles.</span
+        >
+        <span class="confetti-sandbox-card__physics"
+          >50 / 32 / 68 / 0.79 / 0.82 / 0.66 / 95</span
+        >
+      </button>
+    </div>
+  </section>
+
   <HeroSection
     backgroundImage="/images/banner.webp"
     alt="Wedding DJ in San Diego"
@@ -360,3 +443,195 @@ const navLinks = [
 
   <MultiStepContactForm showTrigger={false} />
 </LandingLayout>
+
+<script>
+  const CONFETTI_COLORS = ['#ff2d8a', '#ffffff', '#ff7ab8', '#d4d6e2'];
+  const CONFETTI_Z_INDEX = 1000;
+  const TAP_PULSE_MS = 600;
+
+  let confettiLoader: Promise<typeof import('canvas-confetti').default> | null =
+    null;
+
+  function loadConfetti() {
+    if (!confettiLoader) {
+      confettiLoader = import('canvas-confetti').then(
+        (mod) => mod.default || mod,
+      );
+    }
+    return confettiLoader;
+  }
+
+  function sandboxOrigin(event: MouseEvent, card: HTMLElement) {
+    const clientX = event.clientX;
+    const clientY = event.clientY;
+    const usePointer =
+      Number.isFinite(clientX) &&
+      Number.isFinite(clientY) &&
+      !(clientX === 0 && clientY === 0);
+
+    if (usePointer) {
+      return {
+        x: clientX / window.innerWidth,
+        y: clientY / window.innerHeight,
+      };
+    }
+
+    const rect = card.getBoundingClientRect();
+    return {
+      x: (rect.left + rect.width / 2) / window.innerWidth,
+      y: (rect.top + rect.height / 2) / window.innerHeight,
+    };
+  }
+
+  function readNumber(card: HTMLElement, key: string) {
+    return Number(card.dataset[key]);
+  }
+
+  const pulseTimers = new WeakMap<HTMLElement, number>();
+
+  function pulseCard(card: HTMLElement) {
+    const previous = pulseTimers.get(card);
+    if (previous) window.clearTimeout(previous);
+    card.classList.add('is-tapped');
+    const timer = window.setTimeout(() => {
+      card.classList.remove('is-tapped');
+      pulseTimers.delete(card);
+    }, TAP_PULSE_MS);
+    pulseTimers.set(card, timer);
+  }
+
+  async function fireSandboxBurst(card: HTMLElement, event: MouseEvent) {
+    pulseCard(card);
+    const confetti = await loadConfetti();
+    if (!confetti) return;
+
+    confetti({
+      origin: sandboxOrigin(event, card),
+      colors: CONFETTI_COLORS,
+      particleCount: readNumber(card, 'particleCount'),
+      angle: readNumber(card, 'angle'),
+      spread: readNumber(card, 'spread'),
+      startVelocity: readNumber(card, 'startVelocity'),
+      decay: readNumber(card, 'decay'),
+      gravity: readNumber(card, 'gravity'),
+      scalar: readNumber(card, 'scalar'),
+      ticks: readNumber(card, 'ticks'),
+      disableForReducedMotion: true,
+      zIndex: CONFETTI_Z_INDEX,
+    });
+  }
+
+  document.querySelectorAll('.confetti-sandbox-card').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      fireSandboxBurst(card as HTMLElement, event as MouseEvent);
+    });
+  });
+</script>
+
+<style>
+  .confetti-sandbox {
+    padding: 2.5rem 1.25rem 2rem;
+    background: var(--color-bg-primary);
+  }
+
+  .confetti-sandbox__eyebrow {
+    margin: 0 0 0.5rem;
+    color: var(--color-accent);
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .confetti-sandbox h2 {
+    margin: 0 0 0.75rem;
+    color: var(--color-text-strong);
+    font-weight: 300;
+    text-align: center;
+  }
+
+  .confetti-sandbox__intro {
+    max-width: 40rem;
+    margin: 0 auto 1.75rem;
+    color: var(--color-text);
+    font-weight: 300;
+    text-align: center;
+  }
+
+  .confetti-sandbox__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    max-width: 78em;
+    margin: 0 auto;
+  }
+
+  .confetti-sandbox-card {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    width: 100%;
+    min-height: 11.5rem;
+    margin: 0;
+    padding: clamp(1.5rem, 3vw, 2rem);
+    background: #272833;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .confetti-sandbox-card.is-tapped {
+    border-color: #ff2d8a;
+    box-shadow: 0 0 24px rgba(255, 45, 138, 0.22);
+  }
+
+  .confetti-sandbox-card__title {
+    color: var(--color-text-strong);
+    font-size: 1.15rem;
+    font-weight: 300;
+    line-height: 1.4;
+  }
+
+  .confetti-sandbox-card__feel {
+    color: var(--color-text);
+    font-size: 0.95rem;
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .confetti-sandbox-card__physics {
+    margin-top: auto;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+  }
+
+  @media screen and (min-width: 737px) {
+    .confetti-sandbox {
+      padding: 3rem 2rem 2.5rem;
+    }
+
+    .confetti-sandbox__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .confetti-sandbox-card {
+      transition: none;
+    }
+  }
+</style>
