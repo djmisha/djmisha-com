@@ -127,6 +127,7 @@ export function renderEvent(root, payload) {
 
   const confirmed = ['confirmed', 'booked', 'completed'].includes(event.status);
   const booked = event.status === 'booked' || event.status === 'completed';
+  setHidden(retainer, booked);
   setHidden(root.querySelector('[data-ce-primary]'), confirmed);
   setText(root.querySelector('[data-ce-primary]'), catalog.ui.primary_cta);
 

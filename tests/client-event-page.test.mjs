@@ -36,6 +36,12 @@ describe('client event proposal page', () => {
     );
     expect(html).toContain("font-family: 'Poppins Fallback'");
     expect(html).not.toMatch(/font-weight:\s*(500|600|700|bold)/);
+
+    const cssHref = $('link[rel="stylesheet"][href^="/_astro/"]')
+      .attr('href')
+      ?.slice(1);
+    const css = fs.readFileSync(path.join(root, 'dist', cssHref), 'utf8');
+    expect(css).toMatch(/\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/);
   });
 
   it('keeps feature scripts free of innerHTML and live PHP calls in demo mode', () => {

@@ -147,6 +147,11 @@ import EventPass from '../../../components/client-event/EventPass.astro';
     text-transform: none;
   }
 
+  /* Author display rules such as .ce-btn { display: flex } otherwise override [hidden]. */
+  .ce-page [hidden] {
+    display: none !important;
+  }
+
   .ce-skip {
     position: absolute;
     left: -9999px;
@@ -239,6 +244,10 @@ import EventPass from '../../../components/client-event/EventPass.astro';
 
     .ce-skip {
       display: none;
+    }
+
+    .ce-page .ce-drawer[hidden] {
+      display: block !important;
     }
 
     .ce-head,

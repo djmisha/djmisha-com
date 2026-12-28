@@ -1,5 +1,5 @@
 /** @vitest-environment jsdom */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoPayload, parseDemoMode } from '../src/scripts/client-event/demo.js';
 import { renderEvent } from '../src/scripts/client-event/render.js';
 
@@ -62,6 +62,8 @@ describe('client event demo rendering', () => {
     const rootEl = mountFixture();
     renderEvent(rootEl, demoPayload(parseDemoMode('?demo=proposal')));
 
+    expect(rootEl.querySelector('[data-ce-primary]').hidden).toBe(false);
+    expect(rootEl.querySelector('[data-ce-retainer]').hidden).toBe(false);
     expect(rootEl.querySelector('[data-ce-event-name]').textContent).toContain(
       'Maya',
     );
@@ -80,6 +82,7 @@ describe('client event demo rendering', () => {
 
     renderEvent(rootEl, demoPayload(parseDemoMode('?demo=confirmed')));
     expect(rootEl.querySelector('[data-ce-primary]').hidden).toBe(true);
+    expect(rootEl.querySelector('[data-ce-retainer]').hidden).toBe(false);
     expect(rootEl.querySelector('[data-ce-confirmed]').hidden).toBe(false);
     expect(rootEl.querySelector('[data-ce-secondary]').textContent).toBe(
       'Have a question?',
@@ -92,12 +95,38 @@ describe('client event demo rendering', () => {
     expect(rootEl.querySelector('[data-ce-eyebrow]').textContent).toBe(
       'RESERVED · DJ MISHA',
     );
+    expect(rootEl.querySelector('[data-ce-primary]').hidden).toBe(true);
+    expect(rootEl.querySelector('[data-ce-retainer]').hidden).toBe(true);
     expect(rootEl.querySelector('[data-ce-phase2]').hidden).toBe(false);
+
+    renderEvent(rootEl, demoPayload(parseDemoMode('?demo=completed')));
+    expect(rootEl.querySelector('[data-ce-primary]').hidden).toBe(true);
+    expect(rootEl.querySelector('[data-ce-retainer]').hidden).toBe(true);
+    expect(rootEl.querySelector('[data-ce-secondary]').hidden).toBe(true);
 
     renderEvent(rootEl, demoPayload(parseDemoMode('?demo=proposal&preview=1')));
     expect(rootEl.querySelector('[data-ce-preview]').hidden).toBe(false);
     expect(rootEl.querySelector('[data-ce-preview]').textContent).toContain(
       'Preview Mode',
     );
+  });
+
+  it('hides the Confirm button immediately after clicking it in proposal demo mode', async () => {
+    const rootEl = mountFixture();
+    window.history.replaceState({}, '', '/client/event/?demo=proposal');
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+
+    const { bootClientEvent } = await import(
+      '../src/scripts/client-event/app.js'
+    );
+    await bootClientEvent(document);
+
+    const primary = rootEl.querySelector('[data-ce-primary]');
+    expect(primary.hidden).toBe(false);
+    primary.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await vi.waitFor(() => {
+      expect(primary.hidden).toBe(true);
+      expect(rootEl.querySelector('[data-ce-confirmed]').hidden).toBe(false);
+    });
   });
 });
