@@ -1,0 +1,240 @@
+---
+import catalog from '../../data/client-event-catalog.json';
+
+export interface Props {}
+---
+
+<section class="ce-sec ce-invest">
+  <span class="ce-lbl">{catalog.ui.investment_eyebrow}</span>
+  <div class="ce-amount" data-ce-investment></div>
+  <p class="ce-boundary" data-ce-retainer></p>
+</section>
+<div
+  id="ce-phase2-slot"
+  class="ce-phase2"
+  data-phase2-slot
+  data-ce-phase2
+  hidden
+>
+</div>
+<section class="ce-sec ce-actions">
+  <button class="ce-btn ce-btn-primary" type="button" data-ce-primary>
+    {catalog.ui.primary_cta}
+  </button>
+  <div class="ce-confirmed" data-ce-confirmed hidden>
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+      <path
+        d="M2 7.5 5.5 11 12 3.5"
+        fill="none"
+        stroke="#ff2d8a"
+        stroke-width="1.5"></path>
+    </svg>
+    <p data-ce-confirmed-copy></p>
+  </div>
+  <button class="ce-btn ce-btn-ghost" type="button" data-ce-secondary>
+    {catalog.status_labels.proposal.secondary_cta}
+  </button>
+  <form class="ce-note" data-ce-note data-ce-note-form hidden>
+    <label class="ce-sr-only" for="ce-note-input">Note to DJ Misha</label>
+    <textarea
+      id="ce-note-input"
+      data-ce-note-input
+      maxlength="2000"
+      placeholder={catalog.status_labels.proposal.note_placeholder}></textarea>
+    <input
+      class="ce-honeypot"
+      type="text"
+      name="website"
+      tabindex="-1"
+      autocomplete="off"
+      data-ce-honeypot
+    />
+    <button class="ce-btn ce-btn-send" type="submit" data-ce-note-submit>
+      {catalog.ui.note_submit}
+    </button>
+  </form>
+  <p class="ce-note-sent" data-ce-note-sent hidden></p>
+</section>
+
+<style>
+  .ce-sec {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+
+  .ce-lbl {
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.55);
+  }
+
+  .ce-invest {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    text-align: center;
+    border-top: 1px solid rgba(255, 45, 138, 0.32);
+  }
+
+  .ce-amount {
+    margin-top: 2px;
+    font-size: 48px;
+    font-weight: 200;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+
+  .ce-boundary {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .ce-phase2 {
+    padding: 0 26px 8px;
+  }
+
+  .ce-actions {
+    padding-top: 16px;
+    padding-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ce-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 50px;
+    border: 0;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    text-transform: none;
+    border-radius: 0;
+    transition: all 0.2s ease-in-out;
+  }
+
+  .ce-btn-primary {
+    background: #ff2d8a;
+    color: #fff;
+  }
+
+  .ce-btn-ghost {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  }
+
+  .ce-confirmed {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 18px;
+    background: rgba(255, 45, 138, 0.07);
+    border: 1px solid rgba(255, 45, 138, 0.55);
+    border-left: 2px solid #ff2d8a;
+    border-radius: 0;
+  }
+
+  .ce-confirmed svg {
+    flex: none;
+    margin-top: 5px;
+  }
+
+  .ce-confirmed p {
+    font-size: 14.5px;
+    font-weight: 300;
+    line-height: 1.55;
+    color: #fff;
+  }
+
+  .ce-note {
+    padding: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.16);
+    border-radius: 0;
+  }
+
+  .ce-note textarea {
+    display: block;
+    width: 100%;
+    height: 76px;
+    resize: none;
+    background: transparent;
+    border: 0;
+    outline: 0;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.6;
+    text-transform: none;
+    border-radius: 0;
+  }
+
+  .ce-note textarea::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+  }
+
+  .ce-btn-send {
+    margin-top: 10px;
+    height: 44px;
+    font-size: 14px;
+    background: transparent;
+    color: #fff;
+    box-shadow: inset 0 0 0 1px #ff2d8a;
+  }
+
+  .ce-note-sent {
+    font-size: 13.5px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .ce-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    font-size: 16px;
+  }
+
+  .ce-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 420px) {
+    .ce-sec {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ce-btn {
+      transition: none;
+    }
+  }
+
+  @media print {
+    .ce-actions {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+export interface Props {
+  hidden?: boolean;
+}
+
+const { hidden = true } = Astro.props;
+---
+
+<article class="ce-pass" data-ce-pass hidden={hidden}>
+  <i class="ce-tick ce-tick-tl" aria-hidden="true"></i>
+  <i class="ce-tick ce-tick-tr" aria-hidden="true"></i>
+  <i class="ce-tick ce-tick-bl" aria-hidden="true"></i>
+  <i class="ce-tick ce-tick-br" aria-hidden="true"></i>
+  <slot />
+</article>
+
+<style>
+  .ce-pass {
+    position: relative;
+    width: 100%;
+    background: #23242f;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.45);
+    border-radius: 0;
+  }
+
+  .ce-pass::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    right: -1px;
+    top: -1px;
+    height: 2px;
+    background: #ff2d8a;
+  }
+
+  .ce-tick {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    pointer-events: none;
+    border-radius: 0;
+  }
+
+  .ce-tick-tl {
+    left: 8px;
+    top: 10px;
+    border-left: 1px solid rgba(255, 45, 138, 0.55);
+    border-top: 1px solid rgba(255, 45, 138, 0.55);
+  }
+
+  .ce-tick-tr {
+    right: 8px;
+    top: 10px;
+    border-right: 1px solid rgba(255, 45, 138, 0.55);
+    border-top: 1px solid rgba(255, 45, 138, 0.55);
+  }
+
+  .ce-tick-bl {
+    left: 8px;
+    bottom: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .ce-tick-br {
+    right: 8px;
+    bottom: 8px;
+    border-right: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  }
+</style>

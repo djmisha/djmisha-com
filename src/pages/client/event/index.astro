@@ -1,0 +1,269 @@
+---
+import EventHeader from '../../../components/client-event/EventHeader.astro';
+import EventVision from '../../../components/client-event/EventVision.astro';
+import EventSpec from '../../../components/client-event/EventSpec.astro';
+import TurnkeyDrawer from '../../../components/client-event/TurnkeyDrawer.astro';
+import InvestmentActions from '../../../components/client-event/InvestmentActions.astro';
+import EventFooter from '../../../components/client-event/EventFooter.astro';
+import PreviewStatsBar from '../../../components/client-event/PreviewStatsBar.astro';
+import EventPass from '../../../components/client-event/EventPass.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Proposal · DJ Misha</title>
+    <link
+      rel="preload"
+      href="/fonts/poppins-200-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/poppins-300-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link
+      rel="preload"
+      href="/fonts/poppins-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline>
+      @font-face {
+        font-family: 'Poppins Fallback';
+        font-style: normal;
+        font-weight: 200;
+        src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+        size-adjust: 107.64%;
+        ascent-override: 97.55%;
+        descent-override: 32.52%;
+        line-gap-override: 9.29%;
+      }
+      @font-face {
+        font-family: 'Poppins Fallback';
+        font-style: normal;
+        font-weight: 300;
+        src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+        size-adjust: 106.67%;
+        ascent-override: 98.43%;
+        descent-override: 32.81%;
+        line-gap-override: 9.37%;
+      }
+      @font-face {
+        font-family: 'Poppins Fallback';
+        font-style: normal;
+        font-weight: 400;
+        src: local('Helvetica Neue'), local('Helvetica'), local('Arial');
+        size-adjust: 95.5%;
+        ascent-override: 109.95%;
+        descent-override: 36.65%;
+        line-gap-override: 10.47%;
+      }
+      @font-face {
+        font-family: 'Poppins';
+        font-style: normal;
+        font-weight: 200;
+        font-display: swap;
+        src: url('/fonts/poppins-200-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Poppins';
+        font-style: normal;
+        font-weight: 300;
+        font-display: swap;
+        src: url('/fonts/poppins-300-latin.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Poppins';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url('/fonts/poppins-400-latin.woff2') format('woff2');
+      }
+    </style>
+    <link rel="stylesheet" href="/css/fonts.css" />
+  </head>
+  <body class="ce-page" data-ce-page>
+    <a class="ce-skip" href="#ce-main">Skip to content</a>
+    <main class="ce-stage" id="ce-main">
+      <div class="ce-wrapcol">
+        <EventPass>
+          <EventHeader />
+          <EventVision />
+          <EventSpec />
+          <TurnkeyDrawer />
+          <InvestmentActions />
+          <EventFooter />
+        </EventPass>
+        <PreviewStatsBar />
+        <p class="ce-missing" data-ce-missing hidden></p>
+      </div>
+    </main>
+    <script>
+      import '../../../scripts/client-event/app.js';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .ce-page,
+  .ce-page * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+
+  .ce-page img {
+    border-radius: 50%;
+  }
+
+  html:has(.ce-page),
+  .ce-page {
+    background: #1c1d26;
+  }
+
+  .ce-page {
+    font-family: 'Poppins', 'Poppins Fallback', Helvetica, sans-serif;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.75);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ce-page button,
+  .ce-page textarea,
+  .ce-page input,
+  .ce-page select {
+    font-family: inherit;
+    text-transform: none;
+  }
+
+  .ce-page textarea,
+  .ce-page input,
+  .ce-page select {
+    font-size: 16px;
+  }
+
+  /* Author display rules such as .ce-btn { display: flex } otherwise override [hidden]. */
+  .ce-page [hidden] {
+    display: none !important;
+  }
+
+  .ce-skip {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .ce-skip:focus {
+    left: 16px;
+    top: 16px;
+    z-index: 10;
+    background: #23242f;
+    color: #fff;
+    padding: 8px 12px;
+  }
+
+  .ce-stage {
+    display: flex;
+    justify-content: center;
+    padding: 16px 16px 20px;
+  }
+
+  .ce-wrapcol {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .ce-missing {
+    min-height: 40vh;
+  }
+
+  @media (max-width: 420px) {
+    .ce-stage {
+      padding: 12px 16px 16px;
+    }
+  }
+
+  @media print {
+    html:has(.ce-page),
+    .ce-page {
+      background: #fff;
+      color: #1c1d26;
+    }
+
+    .ce-page {
+      font-size: 11px;
+    }
+
+    .ce-stage {
+      padding: 0;
+    }
+
+    .ce-wrapcol {
+      max-width: none;
+    }
+
+    .ce-pass {
+      background: #fff;
+      border: 0;
+      box-shadow: none;
+    }
+
+    .ce-pass::before {
+      background: #ff2d8a;
+    }
+
+    .ce-names,
+    .ce-amount,
+    .ce-footer-name,
+    .ce-incl .ce-grp h3,
+    .ce-confirmed p {
+      color: #1c1d26;
+    }
+
+    .ce-kind,
+    .ce-updated,
+    .ce-meta dt,
+    .ce-lbl,
+    .ce-boundary,
+    .ce-tap,
+    .ce-preview {
+      color: #5c5f6e;
+    }
+
+    .ce-meta dd,
+    .ce-vision p,
+    .ce-incl .ce-grp li,
+    .ce-drawer .ce-grp li,
+    .ce-phone {
+      color: #2a2c38;
+    }
+
+    .ce-skip {
+      display: none;
+    }
+
+    .ce-page .ce-drawer[hidden] {
+      display: block !important;
+    }
+
+    .ce-head,
+    .ce-vision,
+    .ce-incl,
+    .ce-invest,
+    .ce-foot {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+  }
+</style>

@@ -1,0 +1,154 @@
+---
+export interface Props {}
+---
+
+<header class="ce-sec ce-head">
+  <div class="ce-micro">
+    <span class="ce-eyebrow" data-ce-eyebrow></span>
+    <span class="ce-updated" data-ce-updated hidden></span>
+  </div>
+  <h1 class="ce-names" data-ce-event-name></h1>
+  <p class="ce-kind" data-ce-subtitle hidden></p>
+</header>
+<dl class="ce-meta ce-sec">
+  <div>
+    <dt>Date</dt>
+    <dd data-ce-date></dd>
+  </div>
+  <div>
+    <dt>Venue</dt>
+    <dd data-ce-venue></dd>
+  </div>
+  <div>
+    <dt>Guests</dt>
+    <dd data-ce-guests></dd>
+  </div>
+  <div>
+    <dt>Coverage</dt>
+    <dd data-ce-coverage></dd>
+  </div>
+</dl>
+
+<style>
+  .ce-sec {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+
+  .ce-head {
+    padding-top: 22px;
+    padding-bottom: 12px;
+  }
+
+  .ce-micro {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+
+  .ce-eyebrow {
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #ff2d8a;
+  }
+
+  .ce-updated {
+    font-size: 10.5px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.38);
+    white-space: nowrap;
+  }
+
+  .ce-names {
+    margin-top: 12px;
+    font-size: 34px;
+    font-weight: 200;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+
+  .ce-names :global(.ce-amp) {
+    color: #ff2d8a;
+    font-weight: 200;
+    padding: 0 0.04em;
+  }
+
+  .ce-kind {
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 300;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .ce-meta {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ce-meta div {
+    padding: 9px 0 10px;
+  }
+
+  .ce-meta div:nth-child(odd) {
+    padding-right: 14px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ce-meta div:nth-child(even) {
+    padding-left: 16px;
+  }
+
+  .ce-meta div:nth-child(-n + 2) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ce-meta dt {
+    font-size: 9.5px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+    margin-bottom: 3px;
+  }
+
+  .ce-meta dd {
+    font-size: 13px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.92);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 420px) {
+    .ce-sec {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .ce-names {
+      font-size: 32px;
+    }
+
+    .ce-meta {
+      grid-template-columns: 1fr 1.32fr;
+    }
+
+    .ce-meta dd {
+      font-size: 12.5px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .ce-meta dd {
+      font-size: 12px;
+    }
+  }
+</style>

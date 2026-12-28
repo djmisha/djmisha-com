@@ -59,7 +59,8 @@ describe('shared footer scripts', () => {
   it('defers the shared script stack without changing its dependency order', () => {
     const pages = htmlFiles(distDir).filter(
       (filePath) =>
-        !filePath.includes(`${path.sep}wedding-planning${path.sep}`),
+        !filePath.includes(`${path.sep}wedding-planning${path.sep}`) &&
+        !filePath.includes(`${path.sep}client${path.sep}event${path.sep}`),
     );
 
     expect(pages.length).toBeGreaterThan(0);

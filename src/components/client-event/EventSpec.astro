@@ -1,0 +1,114 @@
+---
+export interface Props {}
+---
+
+<section class="ce-sec ce-incl">
+  <span class="ce-lbl" data-ce-spec-heading></span>
+  <div data-ce-spec-groups></div>
+  <p class="ce-custom-note" data-ce-custom-note hidden></p>
+</section>
+<template data-ce-spec-group-template>
+  <div class="ce-grp">
+    <h3 data-ce-group-heading></h3>
+    <ul data-ce-group-list></ul>
+  </div>
+</template>
+<template data-ce-spec-item-template>
+  <li></li>
+</template>
+
+<style>
+  .ce-sec {
+    padding-left: 26px;
+    padding-right: 26px;
+  }
+
+  .ce-lbl {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.42);
+  }
+
+  .ce-incl {
+    padding-top: 14px;
+    padding-bottom: 0;
+  }
+
+  .ce-incl :global(.ce-grp) {
+    padding: 10px 0 0;
+  }
+
+  .ce-incl :global(.ce-grp + .ce-grp) {
+    padding-top: 12px;
+  }
+
+  .ce-incl :global(.ce-grp h3) {
+    font-size: 13.5px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #fff;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .ce-incl :global(.ce-grp h3::before) {
+    content: '';
+    width: 5px;
+    height: 5px;
+    background: #ff2d8a;
+    flex: none;
+    border-radius: 0;
+  }
+
+  .ce-incl :global(.ce-grp ul) {
+    list-style: none;
+  }
+
+  .ce-incl :global(.ce-grp li) {
+    position: relative;
+    padding-left: 22px;
+    font-size: 13.5px;
+    font-weight: 300;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  .ce-incl :global(.ce-grp li + li) {
+    margin-top: 5px;
+  }
+
+  .ce-incl :global(.ce-grp li::before) {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.42em;
+    width: 8px;
+    height: 4.5px;
+    border-left: 1.25px solid #ff2d8a;
+    border-bottom: 1.25px solid #ff2d8a;
+    transform: rotate(-45deg);
+    opacity: 0.9;
+    border-radius: 0;
+  }
+
+  .ce-custom-note {
+    margin-top: 12px;
+    font-size: 13.5px;
+    font-weight: 300;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.76);
+  }
+
+  @media (max-width: 420px) {
+    .ce-sec {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+  }
+</style>
