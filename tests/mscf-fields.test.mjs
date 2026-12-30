@@ -42,6 +42,14 @@ describe('mscf PHP field helpers', () => {
       'php/templates/mscf-owner-notification.php',
       'php/templates/mscf-user-confirmation.php',
       'php/templates/mscf-verizon-notification.php',
+      'php/templates/confirmation/layout.php',
+      'php/templates/confirmation/signature.php',
+      'php/templates/confirmation/recap.php',
+      'php/templates/confirmation/wedding.php',
+      'php/templates/confirmation/corporate.php',
+      'php/templates/confirmation/private.php',
+      'php/templates/confirmation/destination.php',
+      'php/templates/confirmation/fallback.php',
     ]) {
       const output = execFileSync('php', ['-l', path.join(root, file)], {
         encoding: 'utf8',
@@ -255,7 +263,9 @@ echo json_encode([
       expect(parsed.verizon).not.toContain('Message:');
       expect(parsed.text).not.toContain('Message:');
       expect(parsed.owner).toContain('Jane Doe');
-      expect(parsed.confirm).toContain('Below is a copy of your inquiry:');
+      expect(parsed.confirm).toContain(
+        'Here&#039;s what I have for your event so far:',
+      );
     },
   );
 
