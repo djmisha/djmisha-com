@@ -90,6 +90,7 @@ describe('wedding planning questionnaire page', () => {
     expect(collapsed).toContain(
       "A 20-minute Creative Direction Call over video, at 2:00 PM Pacific. Which day works best? I'll confirm the date with you.",
     );
+    expect(source).toContain("Anything else you'd like me to know?");
     expect(source).toContain(
       "Anything you'd like me to know before we talk?",
     );

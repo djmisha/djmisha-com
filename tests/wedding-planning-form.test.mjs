@@ -149,7 +149,7 @@ describe('wedding planning 10-step form', () => {
     expect($('[data-call-picker]').hidden).toBe(true);
     expect($('#pf-essentials-heading').hidden).toBe(false);
     expect($('#pf-essentials-heading').textContent.replace(/\s+/g, ' ').trim()).toBe(
-      "Anything you'd like me to know before we talk?",
+      "Anything else you'd like me to know?",
     );
   });
 
