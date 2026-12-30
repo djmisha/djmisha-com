@@ -3,13 +3,11 @@
  * Multi-step contact form mail helpers — php/mscf-mail.php
  *
  * Included by process-multistep-form.php. No side effects on include.
- * HTML and plain-text confirmations share the copy files in
- * php/templates/confirmation/.
+ * HTML and plain-text confirmations are rendered by the allowlisted
+ * templates in php/templates/confirmation/.
  */
 
 require_once __DIR__ . '/mscf-fields.php';
-require_once __DIR__ . '/templates/confirmation/signature.php';
-require_once __DIR__ . '/templates/confirmation/recap.php';
 
 /**
  * First name for the confirmation greeting.
@@ -72,11 +70,9 @@ function mscfGreetingName(string $name): string
 }
 
 /**
- * Load the allowlisted confirmation copy for one inquiry.
- *
- * @return array{greeting: string, paragraphs: string[], ps: string}
+ * Run the allowlisted confirmation template in HTML or plain-text mode.
  */
-function mscfConfirmationCopy(array $data): array
+function mscfRunConfirmationTemplate(array $data, string $format): string
 {
     $files = [
         'wedding' => __DIR__ . '/templates/confirmation/wedding.php',
@@ -86,40 +82,11 @@ function mscfConfirmationCopy(array $data): array
         'fallback' => __DIR__ . '/templates/confirmation/fallback.php',
     ];
 
-    $key = mscfConfirmationTemplateKey($data);
-    if (!isset($files[$key])) {
-        $key = 'fallback';
-    }
+    $GLOBALS['mscfConfirmationFormat'] = $format;
+    ob_start();
+    include $files[mscfConfirmationTemplateKey($data)];
 
-    $copy = include $files[$key];
-    if (!is_array($copy)) {
-        $copy = include $files['fallback'];
-    }
-
-    $paragraphs = [];
-    if (isset($copy['paragraphs']) && is_array($copy['paragraphs'])) {
-        foreach ($copy['paragraphs'] as $paragraph) {
-            $paragraphs[] = (string) $paragraph;
-        }
-    }
-
-    return [
-        'greeting' => (string) ($copy['greeting'] ?? 'Hey'),
-        'paragraphs' => $paragraphs,
-        'ps' => (string) ($copy['ps'] ?? ''),
-    ];
-}
-
-/**
- * Escape confirmation copy and turn the business number into an sms: link.
- */
-function mscfConfirmationHtmlParagraph(string $text): string
-{
-    $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
-    $phone = '(619) 786-2664';
-    $link = '<a href="sms:+16197862664" style="color:#e44c65;">' . $phone . '</a>';
-
-    return str_replace($phone, $link, $escaped);
+    return (string) ob_get_clean();
 }
 
 /**
@@ -127,11 +94,7 @@ function mscfConfirmationHtmlParagraph(string $text): string
  */
 function mscfRenderConfirmationHtml(array $data): string
 {
-    $copy = mscfConfirmationCopy($data);
-    ob_start();
-    include __DIR__ . '/templates/confirmation/layout.php';
-
-    return (string) ob_get_clean();
+    return mscfRunConfirmationTemplate($data, 'html');
 }
 
 /**
@@ -142,29 +105,7 @@ function mscfRenderConfirmationHtml(array $data): string
  */
 function mscfBuildConfirmationText(array $data): string
 {
-    $copy = mscfConfirmationCopy($data);
-    $name = (string) ($data['name'] ?? '');
-
-    $lines = [];
-    $lines[] = $copy['greeting'] . ' ' . mscfGreetingName($name) . ',';
-    $lines[] = '';
-    foreach ($copy['paragraphs'] as $paragraph) {
-        $lines[] = $paragraph;
-        $lines[] = '';
-    }
-    foreach (mscfConfirmationSignatureTextLines() as $line) {
-        $lines[] = $line;
-    }
-    $lines[] = '';
-    if ($copy['ps'] !== '') {
-        $lines[] = $copy['ps'];
-        $lines[] = '';
-    }
-    foreach (mscfConfirmationRecapTextLines($data) as $line) {
-        $lines[] = $line;
-    }
-
-    return implode("\n", $lines) . "\n";
+    return mscfRunConfirmationTemplate($data, 'text');
 }
 
 /**

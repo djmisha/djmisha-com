@@ -104,8 +104,27 @@ describe('event-type confirmation auto-replies', () => {
     expect(processor).not.toMatch(/sleep\s*\(/);
     expect(processor).not.toMatch(/cron/i);
     expect(mailer).toContain("'wedding' => __DIR__ . '/templates/confirmation/wedding.php'");
+    expect(mailer).toContain('include $files[mscfConfirmationTemplateKey($data)]');
     expect(mailer).not.toContain('$data[\'event_type\'] .');
     expect(mailer).not.toMatch(/confirmation\/'\s*\.\s*\$/);
+    for (const file of [
+      'wedding.php',
+      'corporate.php',
+      'private.php',
+      'destination.php',
+      'fallback.php',
+    ]) {
+      const source = fs.readFileSync(
+        path.join(root, 'php/templates/confirmation', file),
+        'utf8',
+      );
+      expect(source).toContain("require_once __DIR__ . '/layout.php'");
+      expect(source).toContain("require_once __DIR__ . '/signature.php'");
+      expect(source).toContain("require_once __DIR__ . '/recap.php'");
+      expect(source).toContain('mscfConfirmationOpen(');
+      expect(source).toContain('mscfConfirmationSignature()');
+      expect(source).toContain('mscfConfirmationRecap($data)');
+    }
   });
 
   it.skipIf(!hasPhp())('renders the wedding essentials and signature/luxury lines', () => {

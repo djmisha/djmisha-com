@@ -1,18 +1,16 @@
 <?php
 /**
- * Private-event client-confirmation copy.
- * Shared by the HTML and plain-text confirmations.
+ * Private-event client confirmation.
+ * HTML and plain text share this copy.
  */
 
-if (!isset($data) || !is_array($data)) {
-    return [];
-}
+require_once __DIR__ . '/layout.php';
+require_once __DIR__ . '/signature.php';
+require_once __DIR__ . '/recap.php';
 
-return [
-    'greeting' => 'Hey',
-    'paragraphs' => [
-        'Thanks for thinking of me for your party. I build every DJ set around your vision and your crowd.',
-        'What kind of music would you like to hear? Text me at (619) 786-2664.',
-    ],
-    'ps' => '',
-];
+mscfConfirmationOpen($data, 'Hey');
+mscfConfirmationParagraph('Thanks for thinking of me for your party. I build every DJ set around your vision and your crowd.');
+mscfConfirmationParagraph('What kind of music would you like to hear? Text me at (619) 786-2664.');
+mscfConfirmationSignature();
+mscfConfirmationRecap($data);
+mscfConfirmationClose();
