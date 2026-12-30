@@ -116,6 +116,18 @@ describe('wedding planning 14-step form', () => {
     expect(dom.window.location.search).toBe('');
   });
 
+  it('reads and stores a thread reference from the personalized link', () => {
+    setup('?name=Jane%20Doe&tier=Signature&ref=abcDEF1234567890_-xyz');
+    expect($('input[name="ref"]').value).toBe('abcDEF1234567890_-xyz');
+    expect(dom.window.location.search).toBe('');
+  });
+
+  it('ignores a malformed thread reference and still opens the form', () => {
+    setup('?name=Jane%20Doe&ref=not%20valid');
+    expect($('input[name="ref"]').value).toBe('');
+    expect($('#pf-form').hidden).toBe(false);
+  });
+
   it('ignores unknown tier values and still opens with a name-only link', () => {
     setup('?name=Jane%20Doe&tier=gold');
     expect($('input[name="tier"]').value).toBe('');
@@ -138,6 +150,25 @@ describe('wedding planning 14-step form', () => {
     );
     expect(visibleStep().dataset.step).toBe('2');
     expect($('#pf-step-label').textContent).toBe('Step 2 of 14');
+  });
+
+  it('restores the saved thread reference after the query string is cleared', () => {
+    setup('?name=Jane%20Doe&ref=abcDEF1234567890_-xyz');
+    continueIfValid();
+    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v4'));
+    expect(saved.ref).toBe('abcDEF1234567890_-xyz');
+    setup('', saved);
+    expect($('input[name="ref"]').value).toBe('abcDEF1234567890_-xyz');
+  });
+
+  it('does not attach a stale saved reference to a different personalized link', () => {
+    setup('?name=Jane%20Doe&ref=abcDEF1234567890_-xyz');
+    continueIfValid();
+    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v4'));
+    setup('?name=Jane%20Doe', saved);
+    expect($('input[name="ref"]').value).toBe('');
+    setup('?name=Jane%20Doe&ref=zzzzYYYY1234567890abcd', saved);
+    expect($('input[name="ref"]').value).toBe('zzzzYYYY1234567890abcd');
   });
 
   it('requires answers on mandatory screens and lets optional screens skip blank', () => {
@@ -184,7 +215,7 @@ describe('wedding planning 14-step form', () => {
   });
 
   it('submits optional blanks, skip-for-now, and the hidden tier', async () => {
-    setup('?name=Jane%20Doe&tier=luxury');
+    setup('?name=Jane%20Doe&tier=luxury&ref=abcDEF1234567890_-xyz');
     fillRequiredThroughCall();
     continueIfValid(); // skip genres
     continueIfValid(); // skip favorites
@@ -200,6 +231,7 @@ describe('wedding planning 14-step form', () => {
       const payload = options.body;
       expect(payload.get('name')).toBe('Jane Doe');
       expect(payload.get('tier')).toBe('luxury');
+      expect(payload.get('ref')).toBe('abcDEF1234567890_-xyz');
       expect(payload.getAll('music_styles[]')).toEqual([]);
       expect(payload.get('lighting[]')).toBeNull();
       expect(payload.get('songs_to_skip')).toBe('');

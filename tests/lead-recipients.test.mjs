@@ -89,7 +89,8 @@ describe('lead notification recipients', () => {
     expect(wedding).toMatch(/\$to = 'info@djmisha\.com';/);
     expect(wedding).toMatch(/\$fromEmail = 'no-reply@djmisha\.com';/);
     expect(wedding).toContain("'From: ' . $fromName . ' <' . $fromEmail . '>'");
-    expect(wedding).toContain("'Reply-To: info@djmisha.com'");
+    expect(wedding).toContain("$replyTo = 'info@djmisha.com'");
+    expect(wedding).toContain("'Reply-To: ' . $replyTo");
     expect(wedding).toContain("'MIME-Version: 1.0'");
     expect(wedding).toContain("'Content-Type: text/html; charset=UTF-8'");
     expect(wedding).toContain(

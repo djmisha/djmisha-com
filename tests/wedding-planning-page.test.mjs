@@ -36,6 +36,7 @@ describe('wedding planning questionnaire page', () => {
     ]);
     expect($('#pf-step-label').text()).toBe('Step 1 of 14');
     expect(source).toContain('name="tier"');
+    expect(source).toContain('name="ref"');
     expect($('meta[name="description"]').attr('content')).not.toMatch(
       /lighting/i,
     );
@@ -97,6 +98,7 @@ describe('wedding planning questionnaire page', () => {
       'name',
       'website',
       'tier',
+      'ref',
       'parts_of_day',
       'timeline_ceremony_start',
       'timeline_ceremony_end',
@@ -168,6 +170,7 @@ describe('wedding planning questionnaire page', () => {
   it('keeps the standalone script and stylesheet free of removed-screen logic', () => {
     expect(script).toContain("const STORAGE_KEY = 'pf-state-v4'");
     expect(script).toContain("params.get('tier')");
+    expect(script).toContain("params.get('ref')");
     expect(script).not.toContain('budget_min');
     expect(script).not.toContain('addons[]');
     expect(script).not.toContain('lighting[]');

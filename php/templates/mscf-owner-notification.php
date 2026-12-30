@@ -41,6 +41,10 @@ $weddingTier = mscfWeddingPackageKey($data);
 if ($isWeddingPackage && in_array($weddingTier, ['essentials', 'signature', 'luxury'], true)) {
     $weddingPlanningQuery[] = 'tier=' . rawurlencode($weddingTier);
 }
+$weddingThreadRef = trim((string) ($data['wedding_thread_ref'] ?? ''));
+if ($weddingThreadRef !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $weddingThreadRef) === 1) {
+    $weddingPlanningQuery[] = 'ref=' . rawurlencode($weddingThreadRef);
+}
 $weddingPlanningLink = 'https://djmisha.com/wedding-planning/'
     . ($weddingPlanningQuery !== [] ? '?' . implode('&', $weddingPlanningQuery) : '');
 ?>

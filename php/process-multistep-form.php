@@ -20,6 +20,7 @@
  */
 
 require_once __DIR__ . '/mscf-fields.php';
+require_once __DIR__ . '/wedding-thread.php';
 
 // ── Suppress error display ──────────────────────────────────────────────────
 ini_set('display_errors', '0');
@@ -272,6 +273,11 @@ $data = [
     'wedding_addons_label' => $optionalLead['wedding_addons_label'],
 ];
 
+$ownerThread = wtPrepareOwnerThread($email);
+if (is_array($ownerThread)) {
+    $data['wedding_thread_ref'] = $ownerThread['ref'];
+}
+
 // ── 9. Send emails ──────────────────────────────────────────────────────────
 
 /**
@@ -301,6 +307,12 @@ $verizonHtml     = renderTemplate(__DIR__ . '/templates/mscf-verizon-notificatio
 $ownerSubject = $EMAIL_SUBJECT . ' - ' . $data['name'];
 $ownerHeaders  = "From: " . $FROM_NAME . " <" . $FROM_EMAIL . ">\r\n";
 $ownerHeaders .= "Reply-To: " . $data['email'] . "\r\n";
+if (is_array($ownerThread)) {
+    $ownerMessageId = wtSafeMessageIdHeader($ownerThread['message_id']);
+    if ($ownerMessageId !== null) {
+        $ownerHeaders .= "Message-ID: " . $ownerMessageId . "\r\n";
+    }
+}
 $ownerHeaders .= "MIME-Version: 1.0\r\n";
 $ownerHeaders .= "Content-Type: text/html; charset=UTF-8\r\n";
 
