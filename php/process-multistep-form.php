@@ -43,7 +43,7 @@ $EMAIL_SUBJECT      = 'Contact from djmisha.com';
 
 // Optional secondary lead notification for the Verizon SMS/email gateway.
 // Set to true to enable the extra notification without changing the existing flow.
-$ENABLE_VERIZON_LEAD_EMAIL = true;
+$ENABLE_VERIZON_LEAD_EMAIL = false;
 $VERIZON_TO_EMAIL          = '5306801525@vzwpix.com';
 $VERIZON_FROM_EMAIL        = 'info@djmisha.com';
 $VERIZON_FROM_NAME         = 'djmisha.com';
