@@ -119,7 +119,6 @@ button {
 }
 
 .pf-step-label,
-.pf-eyebrow,
 .pf-section-kicker,
 .pf-field-label {
   letter-spacing: 0.08em;
@@ -128,7 +127,6 @@ button {
 }
 
 .pf-step-label,
-.pf-eyebrow,
 .pf-field-label {
   color: var(--pf-text-soft);
 }
@@ -279,6 +277,7 @@ h2 {
   height: 120px;
   margin: 0 0 1.25rem;
   object-fit: cover;
+  border-radius: 50%;
 }
 
 .pf-lead {

@@ -114,6 +114,7 @@ describe('wedding planning questionnaire page', () => {
       "I'll look through everything and text you with the details.",
     );
     expect(source).toContain('Think of something else? Text me.');
+    expect($('.pf-step[data-step="0"] .pf-eyebrow')).toHaveLength(0);
     expect($('.pf-welcome-photo').attr('src')).toBe(
       '/images/djmisha-chat.webp',
     );
@@ -222,6 +223,9 @@ describe('wedding planning questionnaire page', () => {
     expect(script).not.toContain('separate_sound');
     expect(script).not.toContain('wedding_priorities');
     expect(styles).toContain('.pf-welcome-photo');
+    expect(styles).toMatch(/\.pf-welcome-photo\s*\{[^}]*border-radius:\s*50%/);
+    expect(styles).not.toContain('.pf-eyebrow');
+    expect(styles).not.toMatch(/\*\s*\{[^}]*border-radius/);
     expect(styles).not.toContain('.pf-budget-');
   });
 });
