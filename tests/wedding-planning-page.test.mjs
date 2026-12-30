@@ -29,68 +29,123 @@ describe('wedding planning questionnaire page', () => {
     ),
   ];
 
-  it('renders a welcome screen plus 14 numbered steps', () => {
+  it('renders a welcome screen plus 10 numbered steps in the new order', () => {
     expect($('.pf-step[data-step="0"]')).toHaveLength(1);
-    expect(numberedSteps).toEqual([
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+    expect(numberedSteps).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect($('#pf-step-label').text()).toBe('Step 1 of 10');
+    expect(
+      $('.pf-step')
+        .map((_, el) => $(el).find('h2, h1').first().text().replace(/\s+/g, ' ').trim())
+        .get(),
+    ).toEqual([
+      'Welcome.',
+      'What do you want to hear on the dance floor?',
+      'Who are your must-play artists?',
+      "Any songs or artists you'd rather not hear?",
+      'Who will be on the dance floor?',
+      'Which parts of your day would you like me involved in?',
+      'Roughly when does each part happen?',
+      'Which moments would you like music for?',
+      'How involved should I be on the mic?',
+      "Who's coordinating your day?",
+      "Let's talk through your night.",
     ]);
-    expect($('#pf-step-label').text()).toBe('Step 1 of 14');
     expect(source).toContain('name="tier"');
     expect(source).toContain('name="ref"');
-    expect($('meta[name="description"]').attr('content')).not.toMatch(
-      /lighting/i,
-    );
+    expect($('link[href="/wedding-planning/pf.css?v=5"]')).toHaveLength(1);
+    expect($('script[src="/wedding-planning/pf.js?v=5"]')).toHaveLength(1);
   });
 
-  it('uses the approved welcome, stay-away, call, and success copy', () => {
-    expect($('.pf-step[data-step="0"]').text().replace(/\s+/g, ' ')).toContain(
-      'A few quick details so our creative call is all about your night.',
+  it('uses the approved welcome, skip, call, invite, and success copy', () => {
+    const collapsed = source.replace(/\s+/g, ' ');
+    expect(source).toContain('Welcome.');
+    expect(collapsed).toContain(
+      'A few details about your day, so I can bring ideas for your music to our creative call.',
+    );
+    expect(script).toContain(
+      'A few details about your day, so I can put together ideas for your music.',
+    );
+    expect(collapsed).toContain(
+      'It takes a few minutes, and rough answers are fine.',
+    );
+    expect(source).toContain('Begin');
+    expect(source).toContain("Who are your must-play artists?");
+    expect(collapsed).toContain(
+      "Already told me what you're into? Add a few favorites or paste a playlist link.",
+    );
+    expect(source).toContain("Any songs or artists you'd rather not hear?");
+    expect(source).toContain('Mostly our friends');
+    expect(source).toContain('Afterparty (after the reception)');
+    expect(source).toContain('Adjust the times as needed. Estimates are fine.');
+    expect(source).toContain('Bouquet or garter toss');
+    expect(source).toContain('Add more details');
+    expect(source).toContain('Anything else I should know?');
+    expect(source).toContain('Understated');
+    expect(source).toContain('High energy');
+    expect(source).toContain('Your call');
+    expect(source).toContain("Who's coordinating your day?");
+    expect(source).toContain("We're planning it ourselves");
+    expect(source).toContain('Still deciding');
+    expect(source).toContain("Let's talk through your night.");
+    expect(collapsed).toContain(
+      "A 20-minute Creative Direction Call over video, at 2:00 PM Pacific. Which day works best? I'll confirm the date with you.",
     );
     expect(source).toContain(
-      'It takes a few minutes, and ballpark answers are perfect.',
+      "Anything you'd like me to know before we talk?",
     );
-    expect(source).toContain('Any songs or artists you&apos;d rather not hear?');
-    expect(
-      $('.pf-step[data-step="11"] .pf-help').text().replace(/\s+/g, ' '),
-    ).toContain(
-      'Specific titles or artists help most. Leave blank if nothing comes to mind',
+    expect(source).toContain(
+      'What matters most to you, or any questions you have.',
     );
-    expect(source).toContain('Clean / radio-edit lyrics only');
-    expect(source).toContain('Any burning questions for DJ Misha?');
-    expect(source).toContain('Creative Direction Call with DJ Misha');
-    expect(source).toContain('2:00 PM Pacific');
-    expect($('#pf-success').text().replace(/\s+/g, ' ')).toContain(
-      "I'll review this before our call and come with tailored ideas",
+    expect(source).toContain('Send to Misha');
+    expect(source).toContain('This form is by invitation.');
+    expect(collapsed).toContain(
+      "Open it from the link I sent you. Can't find it?",
     );
+    expect(source).toContain('sms:+16197862664');
+    expect(source).toContain('Thank you.');
+    expect(script).toContain(
+      "I'll look through everything and text you to confirm our call.",
+    );
+    expect(script).toContain(
+      "I'll look through everything and be in touch soon.",
+    );
+    expect(script).toContain(
+      "I'll look through everything and text you with the details.",
+    );
+    expect(source).toContain('Think of something else? Text me.');
+    expect($('.pf-welcome-photo').attr('src')).toBe(
+      '/images/djmisha-chat.webp',
+    );
+    expect($('.pf-welcome-photo').attr('width')).toBe('120');
+    expect($('.pf-welcome-photo').attr('height')).toBe('120');
+    expect(source).not.toContain('70&apos;s');
+    expect(source).toContain('>70s<');
+    expect(source).not.toContain('💍');
+    expect(source).not.toContain('✍️');
   });
 
-  it('marks music genres as optional and drops removed screens', () => {
-    const genres = $('.pf-step[data-step="8"]');
-    expect(genres.find('.pf-help').text()).toMatch(/Optional/);
-    expect(source).not.toContain('name="lighting[]"');
-    expect(source).not.toContain('Which lighting services interest you?');
-    expect(source).not.toContain('Dance Floor Lighting');
-    expect(source).not.toContain('name="addons[]"');
-    expect(source).not.toContain('Live Saxophone');
-    expect(source).not.toContain('Vinyl Only');
-    expect(source).not.toContain('Live guitar');
-    expect(source).not.toContain('Portrait lounge');
-    expect(source).not.toContain('Basic dance floor lighting');
-    expect(source).not.toContain('music_involvement');
-    expect(source).not.toContain('planning_style');
-    expect(source).not.toContain('budget_min');
-    expect(source).not.toContain('spending_mindset');
-    expect(source).not.toContain('decision_stage');
-    expect(source).not.toContain('contact_method');
-    expect(source).not.toContain('songs_to_skip_categories');
-    expect(source).not.toContain('Overplayed Wedding Classics');
-    expect(source).not.toContain('Meet & Greet');
+  it('drops removed screens and leftover snapshot fields', () => {
+    expect(source).not.toContain('name="space_type[]"');
+    expect(source).not.toContain('name="separate_sound[]"');
+    expect(source).not.toContain('name="wedding_priorities"');
     expect(source).not.toContain(
-      'What would you need to hear from us to feel 100% confident booking?',
+      'Which of your spaces need their own sound system?',
     );
     expect(source).not.toContain(
-      'We&apos;ll present a package that best fits your details.',
+      'Tell us about the space(s) where the music will happen.',
     );
+    expect(source).not.toContain('Wedding priorities');
+    expect(source).not.toContain('Any burning questions for DJ Misha?');
+    expect(source).not.toContain('Google reviews');
+    expect(source).not.toContain('What happens next');
+    expect(processor).not.toContain('space_type');
+    expect(processor).not.toContain('separate_sound');
+    expect(processor).not.toContain('wedding_priorities');
+    expect(notification).not.toContain('LEAD SNAPSHOT');
+    expect(notification).not.toContain('Wedding Package / Tier');
+    expect(notification).not.toContain('Not provided');
+    expect(notification).not.toContain('(requested, not confirmed)');
+    expect(notification).not.toContain('(adjusted)');
   });
 
   it('keeps HTML, JS, PHP, and email fields in 1-to-1 parity', () => {
@@ -99,6 +154,11 @@ describe('wedding planning questionnaire page', () => {
       'website',
       'tier',
       'ref',
+      'music_styles',
+      'favorite_songs',
+      'songs_to_skip',
+      'clean_lyrics',
+      'dancers',
       'parts_of_day',
       'timeline_ceremony_start',
       'timeline_ceremony_end',
@@ -115,22 +175,13 @@ describe('wedding planning questionnaire page', () => {
       'timeline_afterparty_start',
       'timeline_afterparty_end',
       'timeline_afterparty_touched',
-      'space_type',
-      'space_type_other',
-      'separate_sound',
       'key_moments_other_enabled',
       'key_moments',
       'key_moments_other',
       'mc_style',
       'coordinator',
-      'music_styles',
-      'favorite_songs',
-      'dancers',
-      'songs_to_skip',
-      'clean_lyrics',
-      'wedding_priorities',
-      'anything_else',
       'meeting_day',
+      'anything_else',
     ];
     expect(fieldNames.sort()).toEqual([...expectedFields].sort());
 
@@ -139,46 +190,33 @@ describe('wedding planning questionnaire page', () => {
       expect(processor).toContain(`$_POST['${field}']`);
     }
 
-    expect(notification).toContain('Which parts of your day would you like us involved in?');
-    expect(notification).toContain('What does your event timeline look like?');
     expect(notification).toContain(
-      'Tell us about the space(s) where the music will happen.',
+      'What do you want to hear on the dance floor?',
     );
+    expect(notification).toContain('Who are your must-play artists?');
     expect(notification).toContain(
-      'Which of your spaces need their own sound system?',
-    );
-    expect(notification).toContain('Which key moments would you like to highlight?');
-    expect(notification).toContain('What kind of MC style fits your day?');
-    expect(notification).toContain(
-      'Do you have a wedding planner or day-of coordinator?',
-    );
-    expect(notification).toContain('What do you want to hear on the dance floor?');
-    expect(notification).toContain(
-      'Any songs or artists that make you lose it on the dance floor?',
+      "Any songs or artists you'd rather not hear?",
     );
     expect(notification).toContain('Who will be on the dance floor?');
-    expect(notification).toContain("Any songs or artists you\\'d rather not hear?");
-    expect(notification).toContain('Clean / radio-edit lyrics only');
     expect(notification).toContain(
-      'Tell us what is most important to you on your wedding day.',
+      'Which parts of your day would you like me involved in?',
     );
-    expect(notification).toContain('Any burning questions for DJ Misha?');
-    expect(notification).toContain('Creative Direction Call');
-    expect(notification).toContain('Wedding Package / Tier:');
+    expect(notification).toContain('Roughly when does each part happen?');
+    expect(notification).toContain('Which moments would you like music for?');
+    expect(notification).toContain('How involved should I be on the mic?');
+    expect(notification).toContain("Who's coordinating your day?");
+    expect(notification).toContain("Let's talk through your night.");
+    expect(notification).toContain('Additional notes');
   });
 
   it('keeps the standalone script and stylesheet free of removed-screen logic', () => {
-    expect(script).toContain("const STORAGE_KEY = 'pf-state-v4'");
+    expect(script).toContain("const STORAGE_KEY = 'pf-state-v5'");
     expect(script).toContain("params.get('tier')");
     expect(script).toContain("params.get('ref')");
-    expect(script).not.toContain('budget_min');
-    expect(script).not.toContain('addons[]');
-    expect(script).not.toContain('lighting[]');
-    expect(script).not.toContain('music_involvement');
-    expect(script).not.toContain('decision_stage');
-    expect(processor).not.toContain('lighting');
-    expect(notification).not.toContain('lighting');
+    expect(script).not.toContain('space_type');
+    expect(script).not.toContain('separate_sound');
+    expect(script).not.toContain('wedding_priorities');
+    expect(styles).toContain('.pf-welcome-photo');
     expect(styles).not.toContain('.pf-budget-');
-    expect(styles).not.toContain('.pf-no-go-grid');
   });
 });

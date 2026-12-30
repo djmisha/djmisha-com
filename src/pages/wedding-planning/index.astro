@@ -31,19 +31,16 @@
       crossorigin="anonymous"
     />
     <link rel="stylesheet" href="/css/fonts.css" />
-    <link rel="stylesheet" href="/wedding-planning/pf.css" />
+    <link rel="stylesheet" href="/wedding-planning/pf.css?v=5" />
   </head>
   <body class="pf-page">
     <main class="pf-shell" aria-live="polite">
       <div id="pf-access" class="pf-access" hidden>
         <div class="pf-card pf-card--narrow">
-          <p class="pf-eyebrow">Access required</p>
-          <h1>We need your personalized link</h1>
+          <h1>This form is by invitation.</h1>
           <p>
-            Please use the link DJ Misha sent you. This questionnaire is only
-            available to couples who arrived from that personalized invitation.
-            Can&apos;t find it? Reply to DJ Misha by text or email to request a
-            new link.
+            Open it from the link I sent you. Can't find it?
+            <a href="sms:+16197862664">Text me</a> and I'll send it again.
           </p>
         </div>
       </div>
@@ -67,7 +64,7 @@
 
           <div class="pf-header-row">
             <div class="pf-progress-meta">
-              <div id="pf-step-label" class="pf-step-label">Step 1 of 14</div>
+              <div id="pf-step-label" class="pf-step-label">Step 1 of 10</div>
             </div>
           </div>
         </header>
@@ -79,719 +76,28 @@
             data-section="welcome"
           >
             <div class="pf-screen-card">
+              <img
+                class="pf-welcome-photo"
+                src="/images/djmisha-chat.webp"
+                width="120"
+                height="120"
+                alt="DJ Misha mixing on turntables"
+              />
               <p class="pf-eyebrow">Welcome</p>
-              <h1 id="pf-welcome-name">Hi there!</h1>
-              <p class="pf-lead">
-                A few quick details so our creative call is all about your
-                night.
+              <h1 id="pf-welcome-name">Welcome.</h1>
+              <p class="pf-lead" id="pf-welcome-lead">
+                A few details about your day, so I can bring ideas for your
+                music to our creative call.
               </p>
               <p class="pf-lead">
-                It takes a few minutes, and ballpark answers are perfect.
+                It takes a few minutes, and rough answers are fine.
               </p>
             </div>
-          </section>
-
-          <section class="pf-step" data-step="1" data-section="Your day" hidden>
-            <p class="pf-section-kicker">Parts of your day</p>
-            <h2>Which parts of your day would you like us involved in?</h2>
-            <p class="pf-help">Select all that apply.</p>
-
-            <fieldset class="pf-choice-group pf-checkbox-group">
-              <label class="pf-choice">
-                <input type="checkbox" name="parts_of_day[]" value="ceremony" />
-                <span>Ceremony</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="parts_of_day[]"
-                  value="cocktail_hour"
-                />
-                <span>Cocktail hour</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="parts_of_day[]"
-                  value="reception"
-                />
-                <span>Reception</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="parts_of_day[]"
-                  value="afterparty"
-                />
-                <span>Afterparty</span>
-              </label>
-            </fieldset>
-            <p class="pf-error" data-error-for="parts_of_day"></p>
-          </section>
-
-          <section class="pf-step" data-step="2" data-section="Your day" hidden>
-            <p class="pf-section-kicker">Your timeline</p>
-            <h2>What does your event timeline look like?</h2>
-            <p class="pf-help">
-              Tap the buttons to tweak your estimated start and end times in
-              30-minute steps. ballpark estimates are perfect.
-            </p>
-            <div
-              class="pf-timeline-stepper"
-              data-timeline-section="ceremony"
-              hidden
-            >
-              <h3>💍 Ceremony</h3>
-              <div class="pf-time-row">
-                <span class="pf-time-label">Start</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_ceremony_start"
-                    data-direction="-1"
-                    aria-label="Earlier ceremony start time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_ceremony_start"
-                    for="timeline_ceremony_start">4:30 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_ceremony_start"
-                    data-direction="1"
-                    aria-label="Later ceremony start time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_ceremony_start"
-                  name="timeline_ceremony_start"
-                  value="16:30"
-                />
-              </div>
-              <div class="pf-time-row">
-                <span class="pf-time-label">End</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_ceremony_end"
-                    data-direction="-1"
-                    aria-label="Earlier ceremony end time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_ceremony_end"
-                    for="timeline_ceremony_end">5:30 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_ceremony_end"
-                    data-direction="1"
-                    aria-label="Later ceremony end time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_ceremony_end"
-                  name="timeline_ceremony_end"
-                  value="17:30"
-                />
-              </div>
-              <input
-                type="hidden"
-                name="timeline_ceremony_touched"
-                value="false"
-              />
-            </div>
-            <div
-              class="pf-timeline-stepper"
-              data-timeline-section="cocktail_hour"
-              hidden
-            >
-              <h3>🍸 Cocktail Hour</h3>
-              <div class="pf-time-row">
-                <span class="pf-time-label">Start</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_cocktail_hour_start"
-                    data-direction="-1"
-                    aria-label="Earlier cocktail hour start time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_cocktail_hour_start"
-                    for="timeline_cocktail_hour_start">5:30 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_cocktail_hour_start"
-                    data-direction="1"
-                    aria-label="Later cocktail hour start time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_cocktail_hour_start"
-                  name="timeline_cocktail_hour_start"
-                  value="17:30"
-                />
-              </div>
-              <div class="pf-time-row">
-                <span class="pf-time-label">End</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_cocktail_hour_end"
-                    data-direction="-1"
-                    aria-label="Earlier cocktail hour end time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_cocktail_hour_end"
-                    for="timeline_cocktail_hour_end">6:30 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_cocktail_hour_end"
-                    data-direction="1"
-                    aria-label="Later cocktail hour end time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_cocktail_hour_end"
-                  name="timeline_cocktail_hour_end"
-                  value="18:30"
-                />
-              </div>
-              <input
-                type="hidden"
-                name="timeline_cocktail_hour_touched"
-                value="false"
-              />
-            </div>
-            <div
-              class="pf-timeline-stepper"
-              data-timeline-section="reception_dinner"
-              hidden
-            >
-              <h3>🍽️ Reception &amp; Dinner</h3>
-              <div class="pf-time-row">
-                <span class="pf-time-label">Start</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_reception_dinner_start"
-                    data-direction="-1"
-                    aria-label="Earlier reception and dinner start time"
-                    >−</button
-                  >
-                  <output
-                    data-time-display="timeline_reception_dinner_start"
-                    for="timeline_reception_dinner_start">6:30 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_reception_dinner_start"
-                    data-direction="1"
-                    aria-label="Later reception and dinner start time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_reception_dinner_start"
-                  name="timeline_reception_dinner_start"
-                  value="18:30"
-                />
-              </div>
-              <div class="pf-time-row">
-                <span class="pf-time-label">End</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_reception_dinner_end"
-                    data-direction="-1"
-                    aria-label="Earlier reception and dinner end time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_reception_dinner_end"
-                    for="timeline_reception_dinner_end">8:00 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_reception_dinner_end"
-                    data-direction="1"
-                    aria-label="Later reception and dinner end time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_reception_dinner_end"
-                  name="timeline_reception_dinner_end"
-                  value="20:00"
-                />
-              </div>
-              <input
-                type="hidden"
-                name="timeline_reception_dinner_touched"
-                value="false"
-              />
-            </div>
-            <div
-              class="pf-timeline-stepper"
-              data-timeline-section="dance_party"
-              hidden
-            >
-              <h3>🪩 Dance Party</h3>
-              <div class="pf-time-row">
-                <span class="pf-time-label">Start</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_dance_party_start"
-                    data-direction="-1"
-                    aria-label="Earlier dance party start time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_dance_party_start"
-                    for="timeline_dance_party_start">8:00 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_dance_party_start"
-                    data-direction="1"
-                    aria-label="Later dance party start time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_dance_party_start"
-                  name="timeline_dance_party_start"
-                  value="20:00"
-                />
-              </div>
-              <div class="pf-time-row">
-                <span class="pf-time-label">End</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_dance_party_end"
-                    data-direction="-1"
-                    aria-label="Earlier dance party end time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_dance_party_end"
-                    for="timeline_dance_party_end">10:00 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_dance_party_end"
-                    data-direction="1"
-                    aria-label="Later dance party end time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_dance_party_end"
-                  name="timeline_dance_party_end"
-                  value="22:00"
-                />
-              </div>
-              <input
-                type="hidden"
-                name="timeline_dance_party_touched"
-                value="false"
-              />
-            </div>
-            <div
-              class="pf-timeline-stepper"
-              data-timeline-section="afterparty"
-              hidden
-            >
-              <h3>🎉 Afterparty</h3>
-              <div class="pf-time-row">
-                <span class="pf-time-label">Start</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_afterparty_start"
-                    data-direction="-1"
-                    aria-label="Earlier afterparty start time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_afterparty_start"
-                    for="timeline_afterparty_start">10:00 PM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_afterparty_start"
-                    data-direction="1"
-                    aria-label="Later afterparty start time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_afterparty_start"
-                  name="timeline_afterparty_start"
-                  value="22:00"
-                />
-              </div>
-              <div class="pf-time-row">
-                <span class="pf-time-label">End</span>
-                <div class="pf-time-control">
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_afterparty_end"
-                    data-direction="-1"
-                    aria-label="Earlier afterparty end time">−</button
-                  >
-                  <output
-                    data-time-display="timeline_afterparty_end"
-                    for="timeline_afterparty_end">12:00 AM</output
-                  >
-                  <button
-                    type="button"
-                    class="pf-time-adjust"
-                    data-time-field="timeline_afterparty_end"
-                    data-direction="1"
-                    aria-label="Later afterparty end time">+</button
-                  >
-                </div>
-                <input
-                  type="hidden"
-                  id="timeline_afterparty_end"
-                  name="timeline_afterparty_end"
-                  value="00:00"
-                />
-              </div>
-              <input
-                type="hidden"
-                name="timeline_afterparty_touched"
-                value="false"
-              />
-            </div>
-            <p class="pf-error" data-error-for="timeline"></p>
-          </section>
-
-          <section class="pf-step" data-step="3" data-section="Your day" hidden>
-            <p class="pf-section-kicker">Your spaces</p>
-            <h2>Tell us about the space(s) where the music will happen.</h2>
-            <p class="pf-help">
-              Select all that apply. A simple room is completely fine.
-            </p>
-
-            <fieldset class="pf-choice-group pf-checkbox-group">
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="space_type[]"
-                  value="indoor_event_space"
-                />
-                <span>Indoor Event Space</span>
-              </label>
-              <label class="pf-choice">
-                <input type="checkbox" name="space_type[]" value="ballroom" />
-                <span>Ballroom</span>
-              </label>
-              <label class="pf-choice">
-                <input type="checkbox" name="space_type[]" value="outdoors" />
-                <span>Outdoors</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="space_type[]"
-                  value="tent_or_marquee"
-                />
-                <span>Tent or marquee</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="space_type[]"
-                  value="inside_a_house"
-                />
-                <span>Inside a house</span>
-              </label>
-              <label class="pf-choice">
-                <input type="checkbox" name="space_type[]" value="backyard" />
-                <span>Backyard</span>
-              </label>
-              <label class="pf-choice pf-choice--other">
-                <input
-                  type="checkbox"
-                  name="space_type[]"
-                  value="other"
-                  data-other-toggle="space_type_other"
-                />
-                <span>Other</span>
-              </label>
-            </fieldset>
-
-            <div id="space_type_other_wrap" class="pf-inline-field" hidden>
-              <label class="pf-field-label" for="space_type_other"
-                >Other space type</label
-              >
-              <input
-                id="space_type_other"
-                name="space_type_other"
-                class="pf-input"
-                maxlength="150"
-                placeholder="Tell us more"
-              />
-            </div>
-            <p class="pf-error" data-error-for="space_type"></p>
           </section>
 
           <section
             class="pf-step"
-            data-step="4"
-            data-section="Your day"
-            data-conditional-step="sound"
-            hidden
-          >
-            <p class="pf-section-kicker">Sound</p>
-            <h2>Which of your spaces need their own sound system?</h2>
-            <p class="pf-help">
-              If a space is more than 50 feet away from the primary speakers or
-              in a different room it likely needs its own sound system. Keeping
-              sound in one room? Leave this blank and continue.
-            </p>
-            <fieldset class="pf-choice-group pf-checkbox-group">
-              <label class="pf-choice" data-sound-space="ceremony" hidden>
-                <input
-                  type="checkbox"
-                  name="separate_sound[]"
-                  value="ceremony"
-                />
-                <span>Ceremony — This space needs a separate sound system.</span
-                >
-              </label>
-              <label class="pf-choice" data-sound-space="cocktail_hour" hidden>
-                <input
-                  type="checkbox"
-                  name="separate_sound[]"
-                  value="cocktail_hour"
-                />
-                <span>
-                  Cocktail hour — This space needs a separate sound system.
-                </span>
-              </label>
-              <label class="pf-choice" data-sound-space="reception" hidden>
-                <input
-                  type="checkbox"
-                  name="separate_sound[]"
-                  value="reception"
-                />
-                <span
-                  >Reception — This space needs a separate sound system.</span
-                >
-              </label>
-              <label class="pf-choice" data-sound-space="afterparty" hidden>
-                <input
-                  type="checkbox"
-                  name="separate_sound[]"
-                  value="afterparty"
-                />
-                <span
-                  >Afterparty — This space needs a separate sound system.</span
-                >
-              </label>
-              <label class="pf-choice pf-choice--exclusive">
-                <input
-                  type="checkbox"
-                  name="separate_sound[]"
-                  value="not_sure"
-                  data-exclusive="separate_sound"
-                />
-                <span>I&apos;m not sure yet. Please advise.</span>
-              </label>
-            </fieldset>
-            <p class="pf-error" data-error-for="separate_sound"></p>
-          </section>
-
-          <section class="pf-step" data-step="5" data-section="Your day" hidden>
-            <p class="pf-section-kicker">Key moments</p>
-            <h2>Which key moments would you like to highlight?</h2>
-            <p class="pf-help">Select all that apply.</p>
-
-            <input type="hidden" name="key_moments_other_enabled" value="no" />
-            <fieldset class="pf-choice-group pf-checkbox-group">
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="grand_entrance"
-                />
-                <span>Grand entrance</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="first_dance"
-                />
-                <span>First dance</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="parent_dances"
-                />
-                <span>Parent dances</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="cake_cutting"
-                />
-                <span>Cake cutting</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="bouquet_garter"
-                />
-                <span>Bouquet/garter</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="last_dance"
-                />
-                <span>Last dance or send-off</span>
-              </label>
-              <label class="pf-choice pf-choice--exclusive">
-                <input
-                  type="checkbox"
-                  name="key_moments[]"
-                  value="not_sure_yet"
-                  data-exclusive="key_moments"
-                />
-                <span>I&apos;m not sure yet</span>
-              </label>
-              <button
-                type="button"
-                class="pf-chip pf-write-in-toggle"
-                data-other-toggle="key_moments_other"
-                aria-expanded="false"
-                aria-controls="key_moments_other_wrap"
-                >✍️ Add more details</button
-              >
-            </fieldset>
-            <div id="key_moments_other_wrap" class="pf-inline-field" hidden>
-              <label class="pf-field-label" for="key_moments_other">
-                Anything else we should know about?
-              </label>
-              <p class="pf-help">
-                Cultural traditions, surprises, special dances, or any other
-                moment you want music built around.
-              </p>
-              <textarea
-                id="key_moments_other"
-                name="key_moments_other"
-                class="pf-input pf-textarea"
-                rows="4"
-                maxlength="1000"></textarea>
-            </div>
-            <p class="pf-error" data-error-for="key_moments_other"></p>
-            <p class="pf-error" data-error-for="key_moments"></p>
-          </section>
-
-          <section class="pf-step" data-step="6" data-section="Your day" hidden>
-            <p class="pf-section-kicker">MC style</p>
-            <h2>What kind of MC style fits your day?</h2>
-            <fieldset class="pf-choice-group pf-radio-group">
-              <label class="pf-choice pf-card-choice">
-                <input
-                  type="radio"
-                  name="mc_style"
-                  value="light_professional"
-                />
-                <span class="pf-card-title">Light and professional</span>
-                <small>Keeps the event moving forward.</small>
-              </label>
-              <label class="pf-choice pf-card-choice">
-                <input type="radio" name="mc_style" value="front_and_center" />
-                <span class="pf-card-title">Front and center</span>
-                <small>Tells jokes, leads line dances, takes the stage.</small>
-              </label>
-              <label class="pf-choice pf-card-choice">
-                <input type="radio" name="mc_style" value="not_sure" />
-                <span class="pf-card-title">I&apos;m not sure yet</span>
-                <small>I&apos;d love your recommendation.</small>
-              </label>
-            </fieldset>
-            <p class="pf-error" data-error-for="mc_style"></p>
-          </section>
-
-          <section class="pf-step" data-step="7" data-section="Your day" hidden>
-            <p class="pf-section-kicker">Planner or coordinator</p>
-            <h2>Do you have a wedding planner or day-of coordinator?</h2>
-            <p class="pf-help">
-              These are different roles, so pick the one that fits best.
-            </p>
-
-            <fieldset
-              class="pf-choice-group pf-radio-group"
-              id="coordinator-group"
-            >
-              <label class="pf-choice">
-                <input
-                  type="radio"
-                  name="coordinator"
-                  value="wedding_planner"
-                />
-                <span>Wedding Planner</span>
-              </label>
-              <label class="pf-choice">
-                <input
-                  type="radio"
-                  name="coordinator"
-                  value="day_of_coordinator"
-                />
-                <span>Day-of Coordinator</span>
-              </label>
-              <label class="pf-choice">
-                <input type="radio" name="coordinator" value="both" />
-                <span>Both</span>
-              </label>
-              <label class="pf-choice">
-                <input type="radio" name="coordinator" value="diy" />
-                <span>I&apos;m DIY coordinating</span>
-              </label>
-              <label class="pf-choice">
-                <input type="radio" name="coordinator" value="not_sure" />
-                <span>I&apos;m not sure yet</span>
-              </label>
-            </fieldset>
-            <p class="pf-error" data-error-for="coordinator"></p>
-          </section>
-
-          <section
-            class="pf-step"
-            data-step="8"
+            data-step="1"
             data-section="Your music"
             hidden
           >
@@ -934,42 +240,42 @@
                   type="checkbox"
                   name="music_styles[]"
                   value="1970s"
-                /><span>70&apos;s</span></label
+                /><span>70s</span></label
               >
               <label class="pf-chip"
                 ><input
                   type="checkbox"
                   name="music_styles[]"
                   value="1980s"
-                /><span>80&apos;s</span></label
+                /><span>80s</span></label
               >
               <label class="pf-chip"
                 ><input
                   type="checkbox"
                   name="music_styles[]"
                   value="1990s"
-                /><span>90&apos;s</span></label
+                /><span>90s</span></label
               >
               <label class="pf-chip"
                 ><input
                   type="checkbox"
                   name="music_styles[]"
                   value="2000s"
-                /><span>2000&apos;s</span></label
+                /><span>2000s</span></label
               >
               <label class="pf-chip"
                 ><input
                   type="checkbox"
                   name="music_styles[]"
                   value="2010s"
-                /><span>2010&apos;s</span></label
+                /><span>2010s</span></label
               >
               <label class="pf-chip"
                 ><input
                   type="checkbox"
                   name="music_styles[]"
                   value="2020s"
-                /><span>2020&apos;s</span></label
+                /><span>2020s</span></label
               >
             </fieldset>
             <p class="pf-error" data-error-for="music_styles"></p>
@@ -977,15 +283,16 @@
 
           <section
             class="pf-step"
-            data-step="9"
+            data-step="2"
             data-section="Your music"
             hidden
           >
             <p class="pf-section-kicker">Your favorites</p>
-            <h2>
-              Any songs or artists that make you lose it on the dance floor?
-            </h2>
-            <p class="pf-help">Feel free to paste a playlist link.</p>
+            <h2>Who are your must-play artists?</h2>
+            <p class="pf-help">
+              Already told me what you're into? Add a few favorites or paste a
+              playlist link.
+            </p>
             <textarea
               id="favorite_songs"
               name="favorite_songs"
@@ -997,7 +304,38 @@
 
           <section
             class="pf-step"
-            data-step="10"
+            data-step="3"
+            data-section="Your music"
+            hidden
+          >
+            <p class="pf-section-kicker">Music preferences</p>
+            <h2>Any songs or artists you'd rather not hear?</h2>
+            <p class="pf-help">
+              Specific titles or artists help most. Leave blank if nothing comes
+              to mind — I'll read the room and keep the night feeling like you.
+            </p>
+            <label class="pf-field-label" for="songs_to_skip">
+              Songs or artists to skip (optional)
+            </label>
+            <textarea
+              id="songs_to_skip"
+              name="songs_to_skip"
+              class="pf-input pf-textarea"
+              rows="4"
+              maxlength="1500"
+              placeholder="Song titles or artists"></textarea>
+            <fieldset class="pf-choice-group pf-checkbox-group pf-inline-field">
+              <label class="pf-choice">
+                <input type="checkbox" name="clean_lyrics" value="yes" />
+                <span>Clean / radio-edit lyrics only</span>
+              </label>
+            </fieldset>
+            <p class="pf-error" data-error-for="songs_to_skip"></p>
+          </section>
+
+          <section
+            class="pf-step"
+            data-step="4"
             data-section="Your music"
             hidden
           >
@@ -1011,7 +349,7 @@
                   name="dancers[]"
                   value="friends_my_age"
                 />
-                <span>Friends in my age group</span>
+                <span>Mostly our friends</span>
               </label>
               <label class="pf-chip">
                 <input
@@ -1037,95 +375,581 @@
             <p class="pf-error" data-error-for="dancers"></p>
           </section>
 
-          <section
-            class="pf-step"
-            data-step="11"
-            data-section="Your music"
-            hidden
-          >
-            <p class="pf-section-kicker">Music preferences</p>
-            <h2>Any songs or artists you&apos;d rather not hear?</h2>
-            <p class="pf-help">
-              Specific titles or artists help most. Leave blank if nothing comes
-              to mind — I&apos;ll read the room and keep the night feeling like
-              you.
-            </p>
-            <label class="pf-field-label" for="songs_to_skip">
-              Songs or artists to skip (optional)
-            </label>
-            <textarea
-              id="songs_to_skip"
-              name="songs_to_skip"
-              class="pf-input pf-textarea"
-              rows="4"
-              maxlength="1500"
-              placeholder="Song titles or artists"></textarea>
-            <fieldset class="pf-choice-group pf-checkbox-group pf-inline-field">
+          <section class="pf-step" data-step="5" data-section="Your day" hidden>
+            <p class="pf-section-kicker">Parts of your day</p>
+            <h2>Which parts of your day would you like me involved in?</h2>
+            <p class="pf-help">Select all that apply.</p>
+
+            <fieldset class="pf-choice-group pf-checkbox-group">
               <label class="pf-choice">
-                <input type="checkbox" name="clean_lyrics" value="yes" />
-                <span>Clean / radio-edit lyrics only</span>
+                <input type="checkbox" name="parts_of_day[]" value="ceremony" />
+                <span>Ceremony</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="parts_of_day[]"
+                  value="cocktail_hour"
+                />
+                <span>Cocktail hour</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="parts_of_day[]"
+                  value="reception"
+                />
+                <span>Reception</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="parts_of_day[]"
+                  value="afterparty"
+                />
+                <span>Afterparty (after the reception)</span>
               </label>
             </fieldset>
-            <p class="pf-error" data-error-for="songs_to_skip"></p>
+            <p class="pf-error" data-error-for="parts_of_day"></p>
           </section>
 
-          <section
-            class="pf-step"
-            data-step="12"
-            data-section="Priorities"
-            hidden
-          >
-            <p class="pf-section-kicker">Wedding priorities</p>
-            <h2>Tell us what is most important to you on your wedding day.</h2>
+          <section class="pf-step" data-step="6" data-section="Your day" hidden>
+            <p class="pf-section-kicker">Your timeline</p>
+            <h2>Roughly when does each part happen?</h2>
             <p class="pf-help">
-              The more detail you share, the better we can understand what
-              matters to you and how to help make your day feel right.
+              Adjust the times as needed. Estimates are fine.
             </p>
-            <textarea
-              id="wedding_priorities"
-              name="wedding_priorities"
-              class="pf-input pf-textarea"
-              rows="5"
-              maxlength="1000"
-              placeholder="e.g., everyone on the dancefloor, a smooth flow so we can enjoy the day, a favorite party we want to recreate..."
-            ></textarea>
-            <p class="pf-error" data-error-for="wedding_priorities"></p>
+            <div
+              class="pf-timeline-stepper"
+              data-timeline-section="ceremony"
+              hidden
+            >
+              <h3>Ceremony</h3>
+              <div class="pf-time-row">
+                <span class="pf-time-label">Start</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_ceremony_start"
+                    data-direction="-1"
+                    aria-label="Earlier ceremony start time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_ceremony_start"
+                    for="timeline_ceremony_start">4:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_ceremony_start"
+                    data-direction="1"
+                    aria-label="Later ceremony start time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_ceremony_start"
+                  name="timeline_ceremony_start"
+                  value="16:30"
+                />
+              </div>
+              <div class="pf-time-row">
+                <span class="pf-time-label">End</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_ceremony_end"
+                    data-direction="-1"
+                    aria-label="Earlier ceremony end time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_ceremony_end"
+                    for="timeline_ceremony_end">5:00 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_ceremony_end"
+                    data-direction="1"
+                    aria-label="Later ceremony end time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_ceremony_end"
+                  name="timeline_ceremony_end"
+                  value="17:00"
+                />
+              </div>
+              <input
+                type="hidden"
+                name="timeline_ceremony_touched"
+                value="false"
+              />
+            </div>
+            <div
+              class="pf-timeline-stepper"
+              data-timeline-section="cocktail_hour"
+              hidden
+            >
+              <h3>Cocktail Hour</h3>
+              <div class="pf-time-row">
+                <span class="pf-time-label">Start</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_cocktail_hour_start"
+                    data-direction="-1"
+                    aria-label="Earlier cocktail hour start time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_cocktail_hour_start"
+                    for="timeline_cocktail_hour_start">5:00 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_cocktail_hour_start"
+                    data-direction="1"
+                    aria-label="Later cocktail hour start time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_cocktail_hour_start"
+                  name="timeline_cocktail_hour_start"
+                  value="17:00"
+                />
+              </div>
+              <div class="pf-time-row">
+                <span class="pf-time-label">End</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_cocktail_hour_end"
+                    data-direction="-1"
+                    aria-label="Earlier cocktail hour end time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_cocktail_hour_end"
+                    for="timeline_cocktail_hour_end">6:00 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_cocktail_hour_end"
+                    data-direction="1"
+                    aria-label="Later cocktail hour end time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_cocktail_hour_end"
+                  name="timeline_cocktail_hour_end"
+                  value="18:00"
+                />
+              </div>
+              <input
+                type="hidden"
+                name="timeline_cocktail_hour_touched"
+                value="false"
+              />
+            </div>
+            <div
+              class="pf-timeline-stepper"
+              data-timeline-section="reception_dinner"
+              hidden
+            >
+              <h3>Dinner</h3>
+              <div class="pf-time-row">
+                <span class="pf-time-label">Start</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_reception_dinner_start"
+                    data-direction="-1"
+                    aria-label="Earlier dinner start time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_reception_dinner_start"
+                    for="timeline_reception_dinner_start">6:00 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_reception_dinner_start"
+                    data-direction="1"
+                    aria-label="Later dinner start time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_reception_dinner_start"
+                  name="timeline_reception_dinner_start"
+                  value="18:00"
+                />
+              </div>
+              <div class="pf-time-row">
+                <span class="pf-time-label">End</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_reception_dinner_end"
+                    data-direction="-1"
+                    aria-label="Earlier dinner end time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_reception_dinner_end"
+                    for="timeline_reception_dinner_end">7:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_reception_dinner_end"
+                    data-direction="1"
+                    aria-label="Later dinner end time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_reception_dinner_end"
+                  name="timeline_reception_dinner_end"
+                  value="19:30"
+                />
+              </div>
+              <input
+                type="hidden"
+                name="timeline_reception_dinner_touched"
+                value="false"
+              />
+            </div>
+            <div
+              class="pf-timeline-stepper"
+              data-timeline-section="dance_party"
+              hidden
+            >
+              <h3>Dancing</h3>
+              <div class="pf-time-row">
+                <span class="pf-time-label">Start</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_dance_party_start"
+                    data-direction="-1"
+                    aria-label="Earlier dancing start time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_dance_party_start"
+                    for="timeline_dance_party_start">7:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_dance_party_start"
+                    data-direction="1"
+                    aria-label="Later dancing start time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_dance_party_start"
+                  name="timeline_dance_party_start"
+                  value="19:30"
+                />
+              </div>
+              <div class="pf-time-row">
+                <span class="pf-time-label">End</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_dance_party_end"
+                    data-direction="-1"
+                    aria-label="Earlier dancing end time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_dance_party_end"
+                    for="timeline_dance_party_end">9:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_dance_party_end"
+                    data-direction="1"
+                    aria-label="Later dancing end time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_dance_party_end"
+                  name="timeline_dance_party_end"
+                  value="21:30"
+                />
+              </div>
+              <input
+                type="hidden"
+                name="timeline_dance_party_touched"
+                value="false"
+              />
+            </div>
+            <div
+              class="pf-timeline-stepper"
+              data-timeline-section="afterparty"
+              hidden
+            >
+              <h3>Afterparty (after the reception)</h3>
+              <div class="pf-time-row">
+                <span class="pf-time-label">Start</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_afterparty_start"
+                    data-direction="-1"
+                    aria-label="Earlier afterparty start time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_afterparty_start"
+                    for="timeline_afterparty_start">9:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_afterparty_start"
+                    data-direction="1"
+                    aria-label="Later afterparty start time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_afterparty_start"
+                  name="timeline_afterparty_start"
+                  value="21:30"
+                />
+              </div>
+              <div class="pf-time-row">
+                <span class="pf-time-label">End</span>
+                <div class="pf-time-control">
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_afterparty_end"
+                    data-direction="-1"
+                    aria-label="Earlier afterparty end time">−</button
+                  >
+                  <output
+                    data-time-display="timeline_afterparty_end"
+                    for="timeline_afterparty_end">11:30 PM</output
+                  >
+                  <button
+                    type="button"
+                    class="pf-time-adjust"
+                    data-time-field="timeline_afterparty_end"
+                    data-direction="1"
+                    aria-label="Later afterparty end time">+</button
+                  >
+                </div>
+                <input
+                  type="hidden"
+                  id="timeline_afterparty_end"
+                  name="timeline_afterparty_end"
+                  value="23:30"
+                />
+              </div>
+              <input
+                type="hidden"
+                name="timeline_afterparty_touched"
+                value="false"
+              />
+            </div>
+            <p class="pf-error" data-error-for="timeline"></p>
           </section>
 
-          <section
-            class="pf-step"
-            data-step="13"
-            data-section="Anything else"
-            hidden
-          >
-            <p class="pf-section-kicker">Anything else</p>
-            <h2>Any burning questions for DJ Misha?</h2>
-            <textarea
-              id="anything_else"
-              name="anything_else"
-              class="pf-input pf-textarea"
-              rows="6"
-              maxlength="2000"></textarea>
-            <p class="pf-error" data-error-for="anything_else"></p>
+          <section class="pf-step" data-step="7" data-section="Your day" hidden>
+            <p class="pf-section-kicker">Key moments</p>
+            <h2>Which moments would you like music for?</h2>
+            <p class="pf-help">Select all that apply.</p>
+
+            <input type="hidden" name="key_moments_other_enabled" value="no" />
+            <fieldset class="pf-choice-group pf-checkbox-group">
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="grand_entrance"
+                />
+                <span>Grand entrance</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="first_dance"
+                />
+                <span>First dance</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="parent_dances"
+                />
+                <span>Parent dances</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="cake_cutting"
+                />
+                <span>Cake cutting</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="bouquet_garter"
+                />
+                <span>Bouquet or garter toss</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="last_dance"
+                />
+                <span>Last dance or send-off</span>
+              </label>
+              <label class="pf-choice pf-choice--exclusive">
+                <input
+                  type="checkbox"
+                  name="key_moments[]"
+                  value="not_sure_yet"
+                  data-exclusive="key_moments"
+                />
+                <span>I'm not sure yet</span>
+              </label>
+              <button
+                type="button"
+                class="pf-chip pf-write-in-toggle"
+                data-other-toggle="key_moments_other"
+                aria-expanded="false"
+                aria-controls="key_moments_other_wrap">Add more details</button
+              >
+            </fieldset>
+            <div id="key_moments_other_wrap" class="pf-inline-field" hidden>
+              <label class="pf-field-label" for="key_moments_other">
+                Anything else I should know?
+              </label>
+              <p class="pf-help">
+                Cultural traditions, surprises, special dances, or any other
+                moment you want music built around.
+              </p>
+              <textarea
+                id="key_moments_other"
+                name="key_moments_other"
+                class="pf-input pf-textarea"
+                rows="4"
+                maxlength="1000"></textarea>
+            </div>
+            <p class="pf-error" data-error-for="key_moments_other"></p>
+            <p class="pf-error" data-error-for="key_moments"></p>
           </section>
 
-          <section
-            class="pf-step"
-            data-step="14"
-            data-section="Creative Direction Call"
-            hidden
-          >
-            <p class="pf-section-kicker">Let&apos;s talk it through.</p>
-            <h2>Creative Direction Call with DJ Misha</h2>
-            <p class="pf-help">
-              DJ Misha personally meets with couples. Pick the weekday that
-              works best for a video call at <strong>2:00 PM Pacific</strong>.
-            </p>
-            <p class="pf-help pf-help--muted">
-              We&apos;ll confirm the exact date by email.
-            </p>
-
+          <section class="pf-step" data-step="8" data-section="Your day" hidden>
+            <p class="pf-section-kicker">MC style</p>
+            <h2>How involved should I be on the mic?</h2>
             <fieldset class="pf-choice-group pf-radio-group">
+              <label class="pf-choice pf-card-choice">
+                <input
+                  type="radio"
+                  name="mc_style"
+                  value="light_professional"
+                />
+                <span class="pf-card-title">Understated</span>
+                <small>Polished announcements that keep the day moving.</small>
+              </label>
+              <label class="pf-choice pf-card-choice">
+                <input type="radio" name="mc_style" value="front_and_center" />
+                <span class="pf-card-title">High energy</span>
+                <small>I lead the room and get everyone involved.</small>
+              </label>
+              <label class="pf-choice pf-card-choice">
+                <input type="radio" name="mc_style" value="not_sure" />
+                <span class="pf-card-title">Your call</span>
+                <small>I'd like your recommendation.</small>
+              </label>
+            </fieldset>
+            <p class="pf-error" data-error-for="mc_style"></p>
+          </section>
+
+          <section class="pf-step" data-step="9" data-section="Your day" hidden>
+            <p class="pf-section-kicker">Planner or coordinator</p>
+            <h2>Who's coordinating your day?</h2>
+
+            <fieldset
+              class="pf-choice-group pf-radio-group"
+              id="coordinator-group"
+            >
+              <label class="pf-choice">
+                <input
+                  type="radio"
+                  name="coordinator"
+                  value="wedding_planner"
+                />
+                <span>Wedding planner</span>
+              </label>
+              <label class="pf-choice">
+                <input
+                  type="radio"
+                  name="coordinator"
+                  value="day_of_coordinator"
+                />
+                <span>Day-of coordinator</span>
+              </label>
+              <label class="pf-choice">
+                <input type="radio" name="coordinator" value="both" />
+                <span>Both</span>
+              </label>
+              <label class="pf-choice">
+                <input type="radio" name="coordinator" value="diy" />
+                <span>We're planning it ourselves</span>
+              </label>
+              <label class="pf-choice">
+                <input type="radio" name="coordinator" value="not_sure" />
+                <span>Still deciding</span>
+              </label>
+            </fieldset>
+            <p class="pf-error" data-error-for="coordinator"></p>
+          </section>
+
+          <section
+            class="pf-step"
+            data-step="10"
+            data-section="Creative Direction Call"
+            data-call-step
+            hidden
+          >
+            <div data-call-copy>
+              <p class="pf-section-kicker">Creative Direction Call</p>
+              <h2 id="pf-call-heading">Let's talk through your night.</h2>
+              <p class="pf-help">
+                A 20-minute Creative Direction Call over video, at 2:00 PM
+                Pacific. Which day works best? I'll confirm the date with you.
+              </p>
+            </div>
+            <h2 id="pf-essentials-heading" hidden>
+              Anything you'd like me to know before we talk?
+            </h2>
+
+            <fieldset class="pf-choice-group pf-radio-group" data-call-picker>
               <label class="pf-choice"
                 ><input type="radio" name="meeting_day" value="monday" /><span
                   >Monday</span
@@ -1162,7 +986,26 @@
               >
             </fieldset>
 
+            <div class="pf-inline-field">
+              <label
+                class="pf-field-label"
+                id="pf-call-notes-label"
+                for="anything_else"
+              >
+                Anything you'd like me to know before we talk?
+              </label>
+              <textarea
+                id="anything_else"
+                name="anything_else"
+                class="pf-input pf-textarea"
+                rows="5"
+                maxlength="2000"
+                placeholder="What matters most to you, or any questions you have."
+              ></textarea>
+            </div>
+
             <p class="pf-error" data-error-for="meeting_day"></p>
+            <p class="pf-error" data-error-for="anything_else"></p>
           </section>
         </div>
 
@@ -1171,34 +1014,29 @@
             Back
           </button>
           <button type="button" id="pf-next" class="pf-primary-btn"
-            >Continue</button
+            >Begin</button
           >
           <button type="submit" id="pf-submit" class="pf-primary-btn" hidden>
-            Send to DJ Misha
+            Send to Misha
           </button>
         </div>
       </form>
 
       <div id="pf-success" class="pf-success" hidden>
         <div class="pf-card pf-card--narrow">
-          <p class="pf-eyebrow">Done</p>
-          <h1 id="pf-success-name">You&apos;re all set!</h1>
-          <h2>What happens next</h2>
-          <ol>
-            <li>DJ Misha will review your answers.</li>
-            <li>We&apos;ll be in touch.</li>
-            <li>
-              I&apos;ll review this before our call and come with tailored ideas
-              for your night.
-            </li>
-          </ol>
-          <a id="pf-success-link" target="_blank" rel="noopener" hidden
-            >While you wait, read DJ Misha&apos;s Google reviews →</a
-          >
+          <h1 id="pf-success-name">Thank you.</h1>
+          <p id="pf-success-copy">
+            I'll look through everything and be in touch soon.
+          </p>
+          <p>
+            <a id="pf-success-text" href="sms:+16197862664"
+              >Think of something else? Text me.</a
+            >
+          </p>
         </div>
       </div>
     </main>
 
-    <script src="/wedding-planning/pf.js" defer></script>
+    <script src="/wedding-planning/pf.js?v=5" defer></script>
   </body>
 </html>
