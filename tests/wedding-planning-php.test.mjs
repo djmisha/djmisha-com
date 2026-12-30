@@ -225,6 +225,11 @@ describe('wedding planning PHP processor and emails', () => {
         favoriteSongs: '',
       });
       expect(html).toContain('CONTACT DETAILS');
+      expect(html).toContain('YOUR MUSIC');
+      expect(html).toContain('YOUR DAY');
+      expect(html).toContain('CREATIVE DIRECTION CALL');
+      expect(html).toContain('Creative Direction Call');
+      expect(html).not.toContain('PRIORITIES');
       expect(html).toContain('Jane Doe');
       expect(html).toContain('Mostly our friends');
       expect(html).toContain('Bouquet or garter toss');
@@ -263,8 +268,12 @@ describe('wedding planning PHP processor and emails', () => {
         meetingDay: 'thursday',
         anythingElse: 'Please text the details.',
       });
+      expect(html).toContain('YOUR MUSIC');
+      expect(html).toContain('YOUR DAY');
       expect(html).toContain('Additional notes');
       expect(html).toContain('Please text the details.');
+      expect(html).not.toContain('CREATIVE DIRECTION CALL');
+      expect(html).not.toContain('Creative Direction Call');
       expect(html).not.toContain("Let's talk through your night.");
       expect(html).not.toContain('Thursday at 2:00 PM Pacific');
       expect(html).not.toContain('Wedding Package / Tier:');

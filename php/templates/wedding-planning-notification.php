@@ -23,70 +23,87 @@ $appendQuestion = static function (array &$blocks, string $question, string $ans
     $blocks[] = $questionHtml($question, $answer);
 };
 
+$appendSection = static function (array &$blocks, string $header, array $sectionBlocks): void {
+    if ($sectionBlocks === []) {
+        return;
+    }
+    $blocks[] = $header;
+    foreach ($sectionBlocks as $sectionBlock) {
+        $blocks[] = $sectionBlock;
+    }
+};
+
+$musicBlocks = [];
 $appendQuestion(
-    $bodyBlocks,
+    $musicBlocks,
     'What do you want to hear on the dance floor?',
     ($musicStyles ?? []) !== [] ? displayLines($musicStyles, $choiceLabels) : ''
 );
 $appendQuestion(
-    $bodyBlocks,
+    $musicBlocks,
     'Who are your must-play artists?',
     $favoriteSongs
 );
 $appendQuestion(
-    $bodyBlocks,
+    $musicBlocks,
     "Any songs or artists you'd rather not hear?",
     $songsToSkip
 );
 if (!empty($cleanLyrics)) {
-    $appendQuestion($bodyBlocks, 'Clean / radio-edit lyrics only', 'Yes');
+    $appendQuestion($musicBlocks, 'Clean / radio-edit lyrics only', 'Yes');
 }
 $appendQuestion(
-    $bodyBlocks,
+    $musicBlocks,
     'Who will be on the dance floor?',
     displayLines($dancers ?? [], $choiceLabels)
 );
+$appendSection($bodyBlocks, 'YOUR MUSIC', $musicBlocks);
+
+$dayBlocks = [];
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     'Which parts of your day would you like me involved in?',
     displayLines($partsOfDay ?? [], $choiceLabels)
 );
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     'Roughly when does each part happen?',
     $timelineLines !== [] ? implode("\n\n", $timelineLines) : ''
 );
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     'Which moments would you like music for?',
     displayLines($keyMoments ?? [], $choiceLabels)
 );
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     'Anything else I should know?',
     $keyMomentsOther
 );
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     'How involved should I be on the mic?',
-    $mcStyleLabels[$mcStyle] ?? ($choiceLabels[$mcStyle] ?? '')
+    $mcStyleLabels[$mcStyle] ?? ''
 );
 $appendQuestion(
-    $bodyBlocks,
+    $dayBlocks,
     "Who's coordinating your day?",
     $choiceLabels[$coordinator] ?? ''
 );
+$appendSection($bodyBlocks, 'YOUR DAY', $dayBlocks);
 
 if (($tier ?? '') !== 'essentials') {
+    $callBlocks = [];
     $callAnswer = $meetingDay === 'skip_for_now'
         ? 'Skipped'
         : (($choiceLabels[$meetingDay] ?? $meetingDay) . ' at 2:00 PM Pacific');
-    $appendQuestion($bodyBlocks, "Let's talk through your night.", $callAnswer);
+    $appendQuestion($callBlocks, 'Creative Direction Call', $callAnswer);
     $appendQuestion(
-        $bodyBlocks,
+        $callBlocks,
         "Anything you'd like me to know before we talk?",
         $anythingElse
     );
+    $appendSection($bodyBlocks, 'CREATIVE DIRECTION CALL', $callBlocks);
 } else {
     $appendQuestion($bodyBlocks, 'Additional notes', $anythingElse);
 }

@@ -121,13 +121,6 @@ $allowedCoordinatorValues = ['wedding_planner', 'day_of_coordinator', 'both', 'd
 $allowedMeetingOptions = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'skip_for_now'];
 $allowedMcStyles = ['light_professional', 'front_and_center', 'not_sure'];
 $allowedTiers = ['essentials', 'signature', 'luxury'];
-$timelineDefaults = [
-    'ceremony' => ['start' => '16:30', 'end' => '17:00'],
-    'cocktail_hour' => ['start' => '17:00', 'end' => '18:00'],
-    'reception_dinner' => ['start' => '18:00', 'end' => '19:30'],
-    'dance_party' => ['start' => '19:30', 'end' => '21:30'],
-    'afterparty' => ['start' => '21:30', 'end' => '23:30'],
-];
 
 // ── 4. Sanitize submitted values ───────────────────────────────────────────
 $name = trim(strip_tags(cleanText($_POST['name'] ?? '')));
@@ -223,9 +216,7 @@ foreach ($timelineSectionKeys as $sectionKey) {
         ? $section['touched'] === 'true'
         : false;
     if ($start === '' && $end === '') {
-        $start = $timelineDefaults[$sectionKey]['start'];
-        $end = $timelineDefaults[$sectionKey]['end'];
-        $touched = false;
+        continue;
     }
 
     if (
@@ -342,8 +333,6 @@ $choiceLabels = [
     '2000s' => '2000s',
     '2010s' => '2010s',
     '2020s' => '2020s',
-    'light_professional' => 'Understated',
-    'front_and_center' => 'High energy',
     'wedding_planner' => 'Wedding planner',
     'day_of_coordinator' => 'Day-of coordinator',
     'both' => 'Both',

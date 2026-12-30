@@ -205,7 +205,11 @@ describe('wedding planning questionnaire page', () => {
     expect(notification).toContain('Which moments would you like music for?');
     expect(notification).toContain('How involved should I be on the mic?');
     expect(notification).toContain("Who's coordinating your day?");
-    expect(notification).toContain("Let's talk through your night.");
+    expect(notification).toContain('YOUR MUSIC');
+    expect(notification).toContain('YOUR DAY');
+    expect(notification).toContain('CREATIVE DIRECTION CALL');
+    expect(notification).toContain('Creative Direction Call');
+    expect(notification).not.toContain('PRIORITIES');
     expect(notification).toContain('Additional notes');
   });
 

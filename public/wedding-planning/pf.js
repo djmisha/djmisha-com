@@ -612,10 +612,6 @@
     payload.set('website', '');
     payload.set('tier', state.tier);
     payload.set('ref', state.ref);
-    payload.set(
-      'anything_else',
-      safeTrim(form.querySelector('[name="anything_else"]').value),
-    );
     if (isEssentials()) {
       payload.delete('meeting_day');
     }
