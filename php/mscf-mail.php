@@ -3,17 +3,18 @@
  * Multi-step contact form mail helpers — php/mscf-mail.php
  *
  * Included by process-multistep-form.php. No side effects on include.
- * The plain-text confirmation is built from the form data so it matches
- * the HTML template's copy without being a tag-stripped version of that HTML.
+ * HTML and plain-text confirmations share the copy files in
+ * php/templates/confirmation/.
  */
 
 require_once __DIR__ . '/mscf-fields.php';
+require_once __DIR__ . '/templates/confirmation/signature.php';
+require_once __DIR__ . '/templates/confirmation/recap.php';
 
 /**
  * First name for the confirmation greeting.
  *
- * Same rule as the greeting in php/templates/mscf-user-confirmation.php:
- * the first whitespace-delimited token of the trimmed name, or the original
+ * The first whitespace-delimited token of the trimmed name, or the original
  * name when that token is empty.
  */
 function mscfFirstName(string $name): string
@@ -25,6 +26,115 @@ function mscfFirstName(string $name): string
 }
 
 /**
+ * Greeting name for HTML and plain-text confirmations.
+ *
+ * Uses the first name. When the submitted name contains "&" or a standalone
+ * "and", keeps both first names and the separator the client typed. If either
+ * side of that separator is empty, falls back to the first-name rule.
+ */
+function mscfGreetingName(string $name): string
+{
+    $trimmed = trim($name);
+    if ($trimmed === '') {
+        return mscfFirstName($name);
+    }
+
+    $amp = null;
+    if (preg_match('/^(.*?)(\s*&\s*)(.*)$/u', $trimmed, $ampMatch) === 1) {
+        $amp = $ampMatch;
+    }
+
+    $and = null;
+    if (preg_match('/^(.*?)(\s+and\s+)(.*)$/iu', $trimmed, $andMatch) === 1) {
+        $and = $andMatch;
+    }
+
+    $match = null;
+    if (is_array($amp) && is_array($and)) {
+        $match = strlen($amp[1]) <= strlen($and[1]) ? $amp : $and;
+    } elseif (is_array($amp)) {
+        $match = $amp;
+    } elseif (is_array($and)) {
+        $match = $and;
+    }
+
+    if (!is_array($match)) {
+        return mscfFirstName($name);
+    }
+
+    $left = trim((string) $match[1]);
+    $right = trim((string) $match[3]);
+    if ($left === '' || $right === '') {
+        return mscfFirstName($name);
+    }
+
+    return mscfFirstName($left) . $match[2] . mscfFirstName($right);
+}
+
+/**
+ * Load the allowlisted confirmation copy for one inquiry.
+ *
+ * @return array{greeting: string, paragraphs: string[], ps: string}
+ */
+function mscfConfirmationCopy(array $data): array
+{
+    $files = [
+        'wedding' => __DIR__ . '/templates/confirmation/wedding.php',
+        'corporate' => __DIR__ . '/templates/confirmation/corporate.php',
+        'private' => __DIR__ . '/templates/confirmation/private.php',
+        'destination' => __DIR__ . '/templates/confirmation/destination.php',
+        'fallback' => __DIR__ . '/templates/confirmation/fallback.php',
+    ];
+
+    $key = mscfConfirmationTemplateKey($data);
+    if (!isset($files[$key])) {
+        $key = 'fallback';
+    }
+
+    $copy = include $files[$key];
+    if (!is_array($copy)) {
+        $copy = include $files['fallback'];
+    }
+
+    $paragraphs = [];
+    if (isset($copy['paragraphs']) && is_array($copy['paragraphs'])) {
+        foreach ($copy['paragraphs'] as $paragraph) {
+            $paragraphs[] = (string) $paragraph;
+        }
+    }
+
+    return [
+        'greeting' => (string) ($copy['greeting'] ?? 'Hey'),
+        'paragraphs' => $paragraphs,
+        'ps' => (string) ($copy['ps'] ?? ''),
+    ];
+}
+
+/**
+ * Escape confirmation copy and turn the business number into an sms: link.
+ */
+function mscfConfirmationHtmlParagraph(string $text): string
+{
+    $escaped = htmlspecialchars($text, ENT_QUOTES, 'UTF-8');
+    $phone = '(619) 786-2664';
+    $link = '<a href="sms:+16197862664" style="color:#e44c65;">' . $phone . '</a>';
+
+    return str_replace($phone, $link, $escaped);
+}
+
+/**
+ * HTML client confirmation for one inquiry.
+ */
+function mscfRenderConfirmationHtml(array $data): string
+{
+    $copy = mscfConfirmationCopy($data);
+    ob_start();
+    include __DIR__ . '/templates/confirmation/layout.php';
+
+    return (string) ob_get_clean();
+}
+
+/**
  * Plain-text client confirmation for one inquiry.
  *
  * @param array $data Form fields: name, email, phone, venue, date_time,
@@ -32,82 +142,26 @@ function mscfFirstName(string $name): string
  */
 function mscfBuildConfirmationText(array $data): string
 {
+    $copy = mscfConfirmationCopy($data);
     $name = (string) ($data['name'] ?? '');
-    $email = (string) ($data['email'] ?? '');
-    $phone = (string) ($data['phone'] ?? '');
-    $dateTime = (string) ($data['date_time'] ?? '');
-    $attendance = (string) ($data['attendance'] ?? '');
-    $service = (string) ($data['service'] ?? '');
-    $message = (string) ($data['message'] ?? '');
-
-    $vibes = $data['vibes'] ?? [];
-    if (!is_array($vibes)) {
-        $vibes = [];
-    }
-    $vibesDisplay = implode(', ', array_map(function ($vibe) {
-        return (string) $vibe;
-    }, $vibes));
 
     $lines = [];
-    $lines[] = 'Hey ' . mscfFirstName($name) . ',';
+    $lines[] = $copy['greeting'] . ' ' . mscfGreetingName($name) . ',';
     $lines[] = '';
-    $lines[] = "Thanks for getting in touch — I've got your details, and I'd love to provide the music for your event!";
+    foreach ($copy['paragraphs'] as $paragraph) {
+        $lines[] = $paragraph;
+        $lines[] = '';
+    }
+    foreach (mscfConfirmationSignatureTextLines() as $line) {
+        $lines[] = $line;
+    }
     $lines[] = '';
-    $lines[] = 'Texting is the quickest way to reach me, so look for my text soon, and feel free to text me directly at (619) 786-2664.';
-    $lines[] = '';
-    $lines[] = "In the meantime, I'd love to hear your musical vision. What songs, artists and vibes get you excited, and is there anything else on your mind about the music?";
-    $lines[] = '';
-    $lines[] = "Also, in case it's helpful: I travel for events across the US and internationally, and I can bring a live saxophonist to any event.";
-    $lines[] = '';
-    $lines[] = 'xoxo,';
-    $lines[] = 'DJ Misha and Team';
-    $lines[] = '';
-    $lines[] = '🌐 https://djmisha.com';
-    $lines[] = '📸 @djmishasd https://www.instagram.com/djmishasd/';
-    $lines[] = '⭐ Reviews https://maps.google.com/?cid=4588623592185050136';
-    $lines[] = '';
-    $lines[] = 'Below is a copy of your inquiry:';
-    $lines[] = '';
-    $lines[] = 'Name: ' . $name;
-    $lines[] = 'Email Address: ' . $email;
-    $lines[] = 'Phone Number: ' . $phone;
-    if (!empty($data['venue'])) {
-        $lines[] = 'Venue / Location: ' . (string) $data['venue'];
+    if ($copy['ps'] !== '') {
+        $lines[] = $copy['ps'];
+        $lines[] = '';
     }
-    $lines[] = 'Event Date & Time: ' . $dateTime;
-    $lines[] = 'Expected Attendance: ' . $attendance;
-    if (!empty($data['event_type_label'])) {
-        $lines[] = 'Event Type: ' . (string) $data['event_type_label'];
-    }
-    $isWeddingPackage = mscfIsWeddingPackageLead($data);
-    $isWeddingEvent = mscfIsWeddingEvent($data);
-    $weddingPackage = mscfWeddingPackageDisplay($data);
-    $weddingAddons = mscfWeddingAddonsDisplay($data);
-    if ($isWeddingPackage && $weddingPackage !== '') {
-        $lines[] = 'Wedding Package: ' . $weddingPackage;
-    }
-    if ($isWeddingPackage && $weddingAddons !== '') {
-        $lines[] = 'Essentials add-ons: ' . $weddingAddons;
-    }
-    $performanceFormat = mscfPerformanceFormatDisplay($data);
-    if (!$isWeddingEvent && $performanceFormat !== '') {
-        $lines[] = 'Performance Format: ' . $performanceFormat;
-    }
-    if (!$isWeddingEvent && !empty($data['sound_label'])) {
-        $lines[] = 'Sound: ' . (string) $data['sound_label'];
-    }
-    if (!$isWeddingEvent && !empty($data['lighting_label'])) {
-        $lines[] = 'Lighting: ' . (string) $data['lighting_label'];
-    }
-    if (!$isWeddingEvent && !empty($data['uplighting_label'])) {
-        $lines[] = 'Architectural Uplighting: ' . (string) $data['uplighting_label'];
-    }
-    if (mscfShowLegacyServiceLine($data)) {
-        $lines[] = 'Select a service: ' . $service;
-    }
-    $lines[] = 'Vibes & mood: ' . $vibesDisplay;
-    if ($message !== '') {
-        $lines[] = 'Message: ' . $message;
+    foreach (mscfConfirmationRecapTextLines($data) as $line) {
+        $lines[] = $line;
     }
 
     return implode("\n", $lines) . "\n";

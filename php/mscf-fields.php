@@ -270,6 +270,55 @@ function mscfIsWeddingEvent(array $data): bool
     return $eventType === 'wedding' || $label === 'wedding';
 }
 
+/**
+ * Allowlisted confirmation template key for a lead.
+ *
+ * Unknown or missing event types use the fallback copy. Matching is
+ * case-insensitive, like the other field helpers.
+ */
+function mscfConfirmationTemplateKey(array $data): string
+{
+    $allowed = ['wedding', 'corporate', 'private', 'destination'];
+    foreach (['event_type', 'event_type_label'] as $field) {
+        $value = strtolower(trim((string) ($data[$field] ?? '')));
+        if (in_array($value, $allowed, true)) {
+            return $value;
+        }
+    }
+
+    return 'fallback';
+}
+
+/**
+ * True when the lead selected venue-provided sound.
+ */
+function mscfConfirmationHasVenueSound(array $data): bool
+{
+    $sound = strtolower(trim((string) ($data['sound'] ?? '')));
+    if ($sound === 'venue') {
+        return true;
+    }
+
+    $label = strtolower(trim((string) ($data['sound_label'] ?? '')));
+
+    return $label === 'venue provides sound';
+}
+
+/**
+ * True when the lead selected a Custom DJ Set.
+ */
+function mscfConfirmationIsCustomDj(array $data): bool
+{
+    $format = strtolower(trim((string) ($data['format'] ?? '')));
+    if ($format === 'custom-dj') {
+        return true;
+    }
+
+    $label = strtolower(trim((string) ($data['format_label'] ?? '')));
+
+    return $label === 'custom dj set' || strpos($label, 'custom dj set') === 0;
+}
+
 function mscfIsWeddingPackageLead(array $data): bool
 {
     $package = trim((string) ($data['wedding_package'] ?? ''));

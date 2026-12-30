@@ -262,7 +262,8 @@ describe('mscf confirmation mail', () => {
       expect(parsed.text).toContain(
         "Also, in case it's helpful: I travel for events across the US and internationally, and I can bring a live saxophonist to any event.",
       );
-      expect(parsed.text).toContain('xoxo,\nDJ Misha and Team');
+      expect(parsed.text).toContain('xoxo,\nDJ Misha\n');
+      expect(parsed.text).not.toContain('DJ Misha and Team');
       expect(parsed.text).toContain('\u{1F310} https://djmisha.com');
       expect(parsed.text).toContain(
         '\u{1F4F8} @djmishasd https://www.instagram.com/djmishasd/',
@@ -270,7 +271,9 @@ describe('mscf confirmation mail', () => {
       expect(parsed.text).toContain(
         '\u2B50 Reviews https://maps.google.com/?cid=4588623592185050136',
       );
-      expect(parsed.text).toContain('Below is a copy of your inquiry:');
+      expect(parsed.text).toContain("Here's what I have for your event so far:");
+      expect(parsed.html).toContain('href="sms:+16197862664"');
+      expect(parsed.html).not.toContain('href="tel:+16197862664"');
       expect(parsed.text).toContain('Name: Jane Doe');
       expect(parsed.text).toContain('Email Address: jane@example.com');
       expect(parsed.text).toContain('Phone Number: (619) 555-0100');
@@ -337,6 +340,14 @@ describe('mscf confirmation mail', () => {
       'php/mscf-mail.php',
       'php/process-multistep-form.php',
       'php/templates/mscf-user-confirmation.php',
+      'php/templates/confirmation/layout.php',
+      'php/templates/confirmation/signature.php',
+      'php/templates/confirmation/recap.php',
+      'php/templates/confirmation/wedding.php',
+      'php/templates/confirmation/corporate.php',
+      'php/templates/confirmation/private.php',
+      'php/templates/confirmation/destination.php',
+      'php/templates/confirmation/fallback.php',
     ]) {
       const output = execFileSync('php', ['-l', path.join(root, file)], {
         encoding: 'utf8',
