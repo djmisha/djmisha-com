@@ -88,6 +88,7 @@ describe('wedding planning PHP processor and emails', () => {
       'php/process-wedding-planning.php',
       'php/templates/wedding-planning-notification.php',
       'php/templates/mscf-owner-notification.php',
+      'php/wedding-thread.php',
     ]) {
       const output = execFileSync('php', ['-l', path.join(root, file)], {
         encoding: 'utf8',

@@ -7,6 +7,7 @@
     currentStep: 0,
     name: '',
     tier: '',
+    ref: '',
     data: {},
     valid: false,
   };
@@ -40,23 +41,32 @@
     return ALLOWED_TIERS.includes(cleaned) ? cleaned : '';
   }
 
+  function normalizeRef(raw) {
+    const cleaned = safeTrim(String(raw || ''));
+    return /^[A-Za-z0-9_-]{16,512}$/.test(cleaned) ? cleaned : '';
+  }
+
   function applyHiddenFields() {
     const hiddenName = form.querySelector('[name="name"]');
     const hiddenWebsite = form.querySelector('[name="website"]');
     const hiddenTier = form.querySelector('[name="tier"]');
+    const hiddenRef = form.querySelector('[name="ref"]');
     if (hiddenName) hiddenName.value = state.name;
     if (hiddenWebsite) hiddenWebsite.value = '';
     if (hiddenTier) hiddenTier.value = state.tier;
+    if (hiddenRef) hiddenRef.value = state.ref;
   }
 
   function getInitialState() {
     const params = new URLSearchParams(window.location.search);
     const name = normalizeName(params.get('name'));
     const tier = normalizeTier(params.get('tier'));
+    const ref = normalizeRef(params.get('ref'));
 
     if (name) {
       state.name = name;
       state.tier = tier;
+      state.ref = ref;
       window.history.replaceState({}, '', window.location.pathname);
       return true;
     }
@@ -65,6 +75,7 @@
     if (saved && saved.name) {
       state.name = saved.name;
       state.tier = normalizeTier(saved.tier);
+      state.ref = normalizeRef(saved.ref);
       return true;
     }
 
@@ -101,6 +112,7 @@
       const payload = {
         name: state.name,
         tier: state.tier,
+        ref: state.ref,
         currentStep: state.currentStep,
         data: state.data,
         savedAt: Date.now(),
@@ -644,6 +656,7 @@
       name: state.name,
       website: '',
       tier: state.tier,
+      ref: state.ref,
     };
     applyHiddenFields();
     saveState();
@@ -658,6 +671,7 @@
     payload.set('name', state.name);
     payload.set('website', '');
     payload.set('tier', state.tier);
+    payload.set('ref', state.ref);
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';

@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
 
+require_once __DIR__ . '/wedding-thread.php';
+
 // ── JSON response and input helpers ────────────────────────────────────────
 function jsonResponse(bool $ok, array $payload = [], int $status = 200): void
 {
@@ -132,6 +134,10 @@ $name = trim(strip_tags(cleanText($_POST['name'] ?? '')));
 $tier = strtolower(cleanText($_POST['tier'] ?? ''));
 if (!in_array($tier, $allowedTiers, true)) {
     $tier = '';
+}
+$threadRef = '';
+if (isset($_POST['ref']) && is_scalar($_POST['ref'])) {
+    $threadRef = trim((string) $_POST['ref']);
 }
 $timelineValues = [
     'ceremony' => [
@@ -424,12 +430,28 @@ require __DIR__ . '/templates/wedding-planning-notification.php';
 $body = ob_get_clean();
 
 // ── 8. Send the notification email ─────────────────────────────────────────
+$replyTo = 'info@djmisha.com';
+$thread = wtResolveThreadRef($threadRef);
+$inReplyTo = null;
+if (is_array($thread)) {
+    $safeMessageId = wtSafeMessageIdHeader((string) ($thread['message_id'] ?? ''));
+    $safeEmail = (string) ($thread['email'] ?? '');
+    if ($safeMessageId !== null && wtIsSafeEmail($safeEmail)) {
+        $replyTo = $safeEmail;
+        $inReplyTo = $safeMessageId;
+    }
+}
+
 $headers = [
     'From: ' . $fromName . ' <' . $fromEmail . '>',
-    'Reply-To: info@djmisha.com',
-    'MIME-Version: 1.0',
-    'Content-Type: text/html; charset=UTF-8'
+    'Reply-To: ' . $replyTo,
 ];
+if ($inReplyTo !== null) {
+    $headers[] = 'In-Reply-To: ' . $inReplyTo;
+    $headers[] = 'References: ' . $inReplyTo;
+}
+$headers[] = 'MIME-Version: 1.0';
+$headers[] = 'Content-Type: text/html; charset=UTF-8';
 
 $sent = mail($to, $subject, $body, implode("\r\n", $headers), '-f ' . $fromEmail);
 if (!$sent) {
