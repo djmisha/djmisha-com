@@ -108,7 +108,9 @@ describe('Astro-managed application scripts', () => {
   it('keeps the standalone wedding-planning script isolated', () => {
     const $ = load(readPage('wedding-planning/index.html'));
 
-    expect($('script[src="/wedding-planning/pf.js"][defer]')).toHaveLength(1);
+    expect($('script[src="/wedding-planning/pf.js?v=5"][defer]')).toHaveLength(
+      1,
+    );
     expect($('script[type="module"]')).toHaveLength(0);
   });
 });

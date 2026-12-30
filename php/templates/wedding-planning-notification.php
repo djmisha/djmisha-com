@@ -1,7 +1,7 @@
 <?php
 $escapeHtml = static fn(string $text): string => htmlspecialchars(
     $text,
-    ENT_QUOTES | ENT_SUBSTITUTE,
+    ENT_NOQUOTES | ENT_SUBSTITUTE,
     'UTF-8'
 );
 $answerHtml = static fn(string $answer): string => '<strong>'
@@ -11,78 +11,101 @@ $questionHtml = static fn(string $question, string $answer): string => $escapeHt
     . '<br>'
     . $answerHtml($answer);
 
-$timelineAnswer = $timelineLines !== [] ? implode("\n\n", $timelineLines) : 'Not provided';
-$soundAnswer = in_array('not_sure', $separateSound ?? [], true)
-    ? $separateSoundLabels['not_sure']
-    : displayLines($separateSound ?? [], $separateSoundLabels);
-$spaceAnswer = $answerHtml(displayLines($spaceType ?? [], $choiceLabels))
-    . ($spaceTypeOther !== ''
-        ? '<br>Other space type:<br>' . $answerHtml($spaceTypeOther)
-        : '');
-$contactLines = "CONTACT DETAILS\nName: " . $name;
-if (($tier ?? '') !== '') {
-    $contactLines .= "\nWedding Package / Tier: " . ($tierLabels[$tier] ?? $tier);
-}
-$contactLines .= "\nSubmitted: " . $timestamp;
+$contactLines = "CONTACT DETAILS\nName: " . $name . "\nSubmitted: " . $timestamp;
 $bodyBlocks = [
-    nl2br($escapeHtml("LEAD SNAPSHOT\n" . $leadSnapshot), false),
     nl2br($escapeHtml($contactLines), false),
-    'YOUR DAY',
-    $questionHtml(
-        'Which parts of your day would you like us involved in?',
-        displayLines($partsOfDay ?? [], $choiceLabels)
-    ),
-    $questionHtml('What does your event timeline look like?', $timelineAnswer),
-    $escapeHtml('Tell us about the space(s) where the music will happen.')
-        . '<br>' . $spaceAnswer,
-    $questionHtml('Which of your spaces need their own sound system?', $soundAnswer),
-    $questionHtml(
-        'Which key moments would you like to highlight?',
-        displayLines($keyMoments ?? [], $choiceLabels)
-    ),
-    $questionHtml(
-        'Anything else we should know about?',
-        $keyMomentsOther !== '' ? $keyMomentsOther : 'Not provided'
-    ),
-    $questionHtml('What kind of MC style fits your day?', $choiceLabels[$mcStyle]),
-    $questionHtml(
-        'Do you have a wedding planner or day-of coordinator?',
-        $choiceLabels[$coordinator]
-    ),
-    'YOUR MUSIC',
-    $questionHtml(
-        'What do you want to hear on the dance floor?',
-        displayLines($musicStyles ?? [], $choiceLabels)
-    ),
-    $questionHtml(
-        'Any songs or artists that make you lose it on the dance floor?',
-        $favoriteSongs !== '' ? $favoriteSongs : 'Not provided'
-    ),
-    $questionHtml('Who will be on the dance floor?', displayLines($dancers ?? [], $choiceLabels)),
-    $questionHtml(
-        'Any songs or artists you\'d rather not hear?',
-        $songsToSkip !== '' ? $songsToSkip : 'Not provided'
-    ),
-    $questionHtml(
-        'Clean / radio-edit lyrics only',
-        !empty($cleanLyrics) ? 'Yes' : 'No'
-    ),
-    'PRIORITIES',
-    $questionHtml(
-        'Tell us what is most important to you on your wedding day.',
-        $weddingPriorities !== '' ? $weddingPriorities : 'Not provided'
-    ),
-    $questionHtml(
-        'Any burning questions for DJ Misha?',
-        $anythingElse !== '' ? $anythingElse : 'Not provided'
-    ),
-    'CREATIVE DIRECTION CALL',
-    $questionHtml(
-        'Creative Direction Call',
-        $meetingDay === 'skip_for_now'
-            ? 'Skipped'
-            : $choiceLabels[$meetingDay] . ' at 2:00 PM Pacific (requested, not confirmed)'
-    ),
 ];
+
+$appendQuestion = static function (array &$blocks, string $question, string $answer) use ($questionHtml): void {
+    if ($answer === '') {
+        return;
+    }
+    $blocks[] = $questionHtml($question, $answer);
+};
+
+$appendSection = static function (array &$blocks, string $header, array $sectionBlocks): void {
+    if ($sectionBlocks === []) {
+        return;
+    }
+    $blocks[] = $header;
+    foreach ($sectionBlocks as $sectionBlock) {
+        $blocks[] = $sectionBlock;
+    }
+};
+
+$musicBlocks = [];
+$appendQuestion(
+    $musicBlocks,
+    'What do you want to hear on the dance floor?',
+    ($musicStyles ?? []) !== [] ? displayLines($musicStyles, $choiceLabels) : ''
+);
+$appendQuestion(
+    $musicBlocks,
+    'Who are your must-play artists?',
+    $favoriteSongs
+);
+$appendQuestion(
+    $musicBlocks,
+    "Any songs or artists you'd rather not hear?",
+    $songsToSkip
+);
+if (!empty($cleanLyrics)) {
+    $appendQuestion($musicBlocks, 'Clean / radio-edit lyrics only', 'Yes');
+}
+$appendQuestion(
+    $musicBlocks,
+    'Who will be on the dance floor?',
+    displayLines($dancers ?? [], $choiceLabels)
+);
+$appendSection($bodyBlocks, 'YOUR MUSIC', $musicBlocks);
+
+$dayBlocks = [];
+$appendQuestion(
+    $dayBlocks,
+    'Which parts of your day would you like me involved in?',
+    displayLines($partsOfDay ?? [], $choiceLabels)
+);
+$appendQuestion(
+    $dayBlocks,
+    'Roughly when does each part happen?',
+    $timelineLines !== [] ? implode("\n\n", $timelineLines) : ''
+);
+$appendQuestion(
+    $dayBlocks,
+    'Which moments would you like music for?',
+    displayLines($keyMoments ?? [], $choiceLabels)
+);
+$appendQuestion(
+    $dayBlocks,
+    'Anything else I should know?',
+    $keyMomentsOther
+);
+$appendQuestion(
+    $dayBlocks,
+    'How involved should I be on the mic?',
+    $mcStyleLabels[$mcStyle] ?? ''
+);
+$appendQuestion(
+    $dayBlocks,
+    "Who's coordinating your day?",
+    $choiceLabels[$coordinator] ?? ''
+);
+$appendSection($bodyBlocks, 'YOUR DAY', $dayBlocks);
+
+if (($tier ?? '') !== 'essentials') {
+    $callBlocks = [];
+    $callAnswer = $meetingDay === 'skip_for_now'
+        ? 'Skipped'
+        : (($choiceLabels[$meetingDay] ?? $meetingDay) . ' at 2:00 PM Pacific');
+    $appendQuestion($callBlocks, 'Creative Direction Call', $callAnswer);
+    $appendQuestion(
+        $callBlocks,
+        "Anything you'd like me to know before we talk?",
+        $anythingElse
+    );
+    $appendSection($bodyBlocks, 'CREATIVE DIRECTION CALL', $callBlocks);
+} else {
+    $appendQuestion($bodyBlocks, 'Additional notes', $anythingElse);
+}
 
 echo implode('<br><br>', $bodyBlocks);

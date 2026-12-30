@@ -114,8 +114,6 @@ if ($honeypot !== '') {
 
 // ── 3. Define accepted form values ─────────────────────────────────────────
 $allowedParts = ['ceremony', 'cocktail_hour', 'reception', 'afterparty'];
-$allowedSpaces = ['indoor_event_space', 'ballroom', 'outdoors', 'tent_or_marquee', 'inside_a_house', 'backyard', 'other'];
-$allowedSeparateSound = ['ceremony', 'cocktail_hour', 'reception', 'afterparty', 'not_sure'];
 $allowedMoments = ['grand_entrance', 'first_dance', 'parent_dances', 'cake_cutting', 'bouquet_garter', 'last_dance', 'not_sure_yet'];
 $allowedMusicStyles = ['dance', 'pop', 'disco', 'funk', 'edm', 'house', 'tech_house', 'hip_hop', 'rnb', 'sing_alongs', 'rock', 'country', 'latin', 'reggaeton', 'reggae', 'dancehall', 'soul', 'indie', '1970s', '1980s', '1990s', '2000s', '2010s', '2020s'];
 $allowedDancers = ['friends_my_age', 'mixed_generations', 'older_relatives', 'kids'];
@@ -123,11 +121,6 @@ $allowedCoordinatorValues = ['wedding_planner', 'day_of_coordinator', 'both', 'd
 $allowedMeetingOptions = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'skip_for_now'];
 $allowedMcStyles = ['light_professional', 'front_and_center', 'not_sure'];
 $allowedTiers = ['essentials', 'signature', 'luxury'];
-$tierLabels = [
-    'essentials' => 'Essentials',
-    'signature' => 'Signature',
-    'luxury' => 'Luxury',
-];
 
 // ── 4. Sanitize submitted values ───────────────────────────────────────────
 $name = trim(strip_tags(cleanText($_POST['name'] ?? '')));
@@ -147,32 +140,30 @@ $timelineValues = [
         'touched' => cleanText($_POST['timeline_ceremony_touched'] ?? 'false'),
     ],
     'cocktail_hour' => [
-        'label' => 'Cocktail hour',
+        'label' => 'Cocktail Hour',
         'start' => cleanText($_POST['timeline_cocktail_hour_start'] ?? ''),
         'end' => cleanText($_POST['timeline_cocktail_hour_end'] ?? ''),
         'touched' => cleanText($_POST['timeline_cocktail_hour_touched'] ?? 'false'),
     ],
     'reception_dinner' => [
-        'label' => 'Reception & Dinner',
+        'label' => 'Dinner',
         'start' => cleanText($_POST['timeline_reception_dinner_start'] ?? ''),
         'end' => cleanText($_POST['timeline_reception_dinner_end'] ?? ''),
         'touched' => cleanText($_POST['timeline_reception_dinner_touched'] ?? 'false'),
     ],
     'dance_party' => [
-        'label' => 'Dance party',
+        'label' => 'Dancing',
         'start' => cleanText($_POST['timeline_dance_party_start'] ?? ''),
         'end' => cleanText($_POST['timeline_dance_party_end'] ?? ''),
         'touched' => cleanText($_POST['timeline_dance_party_touched'] ?? 'false'),
     ],
     'afterparty' => [
-        'label' => 'Afterparty',
+        'label' => 'Afterparty (after the reception)',
         'start' => cleanText($_POST['timeline_afterparty_start'] ?? ''),
         'end' => cleanText($_POST['timeline_afterparty_end'] ?? ''),
         'touched' => cleanText($_POST['timeline_afterparty_touched'] ?? 'false'),
     ],
 ];
-$spaceTypeOther = cleanText($_POST['space_type_other'] ?? '');
-$weddingPriorities = cleanMultilineText($_POST['wedding_priorities'] ?? '');
 $anythingElse = cleanMultilineText($_POST['anything_else'] ?? '');
 $keyMomentsOther = cleanMultilineText($_POST['key_moments_other'] ?? '');
 $keyMomentsOtherEnabled = cleanText($_POST['key_moments_other_enabled'] ?? 'no');
@@ -180,6 +171,10 @@ $favoriteSongs = cleanMultilineText($_POST['favorite_songs'] ?? '');
 $meetingDay = cleanText($_POST['meeting_day'] ?? '');
 $songsToSkip = cleanMultilineText($_POST['songs_to_skip'] ?? '');
 $cleanLyrics = cleanCheckboxFlag($_POST['clean_lyrics'] ?? '');
+
+if ($tier === 'essentials') {
+    $meetingDay = '';
+}
 
 // ── 5. Validate submitted values ───────────────────────────────────────────
 $errors = [];
@@ -236,24 +231,7 @@ foreach ($timelineSectionKeys as $sectionKey) {
         . DateTimeImmutable::createFromFormat('!H:i', $start)->format('g:i A')
         . ' - '
         . DateTimeImmutable::createFromFormat('!H:i', $end)->format('g:i A')
-        . ($touched ? ' (adjusted)' : ' (default, not adjusted)');
-}
-
-$spaceType = cleanArrayValues($_POST['space_type'] ?? [], $allowedSpaces, ['barn']);
-if (is_array($spaceType) && count($spaceType) < 1) {
-    $errors['space_type'] = 'Please tell us where the music will happen.';
-} elseif ($spaceType === null) {
-    $errors['space_type'] = 'Please select a valid space type.';
-}
-
-if (is_array($spaceType) && in_array('other', $spaceType, true)) {
-    if (textLength($spaceTypeOther) > 150) {
-        $errors['space_type'] = 'Please keep the other space description to 150 characters or fewer.';
-    } elseif ($spaceTypeOther === '') {
-        $errors['space_type'] = 'Please tell us more about the other space type.';
-    }
-} else {
-    $spaceTypeOther = '';
+        . ($touched ? '' : ' (default, not adjusted)');
 }
 
 $keyMoments = cleanArrayValues($_POST['key_moments'] ?? [], $allowedMoments);
@@ -263,21 +241,6 @@ if (is_array($keyMoments) && count($keyMoments) < 1) {
     $errors['key_moments'] = 'Please choose a valid key moment.';
 } elseif (in_array('not_sure_yet', $keyMoments, true) && count($keyMoments) > 1) {
     $errors['key_moments'] = 'Please choose either specific key moments or not sure yet.';
-}
-
-$separateSound = cleanArrayValues($_POST['separate_sound'] ?? [], $allowedSeparateSound);
-if ($separateSound === null) {
-    $errors['separate_sound'] = 'Please choose valid sound system options.';
-} else {
-    $partsForSound = $partsOfDay ?? [];
-    $separateSound = array_values(array_filter(
-        $separateSound,
-        static fn(string $value): bool => $value === 'not_sure'
-            || in_array($value, $partsForSound, true)
-    ));
-    if (in_array('not_sure', $separateSound, true) && count($separateSound) > 1) {
-        $errors['separate_sound'] = 'Please choose either specific spaces or not sure yet.';
-    }
 }
 
 $dancers = cleanArrayValues($_POST['dancers'] ?? [], $allowedDancers);
@@ -297,16 +260,12 @@ if (in_array($coordinator, ['yes', 'no'], true)) {
     $coordinator = 'not_sure';
 }
 if ($coordinator === '' || !in_array($coordinator, $allowedCoordinatorValues, true)) {
-    $errors['coordinator'] = 'Please tell us whether you have a planner or coordinator.';
+    $errors['coordinator'] = 'Please tell me whether you have a planner or coordinator.';
 }
 
 $musicStyles = cleanArrayValues($_POST['music_styles'] ?? [], $allowedMusicStyles);
 if ($musicStyles === null) {
     $errors['music_styles'] = 'Please select valid music styles.';
-}
-
-if (textLength($weddingPriorities) > 1000) {
-    $errors['wedding_priorities'] = 'Please keep your wedding priorities to 1,000 characters or fewer.';
 }
 
 if (!in_array($keyMomentsOtherEnabled, ['yes', 'no'], true)) {
@@ -329,7 +288,7 @@ if (textLength($anythingElse) > 2000) {
     $errors['anything_else'] = 'Please keep your note to 2,000 characters or fewer.';
 }
 
-if (!in_array($meetingDay, $allowedMeetingOptions, true)) {
+if ($tier !== 'essentials' && !in_array($meetingDay, $allowedMeetingOptions, true)) {
     $errors['meeting_day'] = 'Please select a weekday or skip for now.';
 }
 
@@ -342,19 +301,12 @@ $choiceLabels = [
     'ceremony' => 'Ceremony',
     'cocktail_hour' => 'Cocktail hour',
     'reception' => 'Reception',
-    'afterparty' => 'Afterparty',
-    'indoor_event_space' => 'Indoor Event Space',
-    'ballroom' => 'Ballroom',
-    'tent_or_marquee' => 'Tent or marquee',
-    'outdoors' => 'Outdoors',
-    'inside_a_house' => 'Inside a house',
-    'other' => 'Other',
-    'backyard' => 'Backyard',
+    'afterparty' => 'Afterparty (after the reception)',
     'grand_entrance' => 'Grand entrance',
     'first_dance' => 'First dance',
     'parent_dances' => 'Parent dances',
     'cake_cutting' => 'Cake cutting',
-    'bouquet_garter' => 'Bouquet/garter',
+    'bouquet_garter' => 'Bouquet or garter toss',
     'last_dance' => 'Last dance or send-off',
     'not_sure_yet' => "I'm not sure yet",
     'pop' => 'Pop',
@@ -375,20 +327,18 @@ $choiceLabels = [
     'dancehall' => 'Dancehall',
     'soul' => 'Soul',
     'indie' => 'Indie',
-    '1970s' => "70's",
-    '1980s' => "80's",
-    '1990s' => "90's",
-    '2000s' => "2000's",
-    '2010s' => "2010's",
-    '2020s' => "2020's",
-    'light_professional' => 'Light and professional',
-    'front_and_center' => 'Front and center',
-    'wedding_planner' => 'Wedding Planner',
-    'day_of_coordinator' => 'Day-of Coordinator',
+    '1970s' => '70s',
+    '1980s' => '80s',
+    '1990s' => '90s',
+    '2000s' => '2000s',
+    '2010s' => '2010s',
+    '2020s' => '2020s',
+    'wedding_planner' => 'Wedding planner',
+    'day_of_coordinator' => 'Day-of coordinator',
     'both' => 'Both',
-    'diy' => "I'm DIY coordinating",
-    'not_sure' => "I'm not sure yet",
-    'friends_my_age' => 'Friends in my age group',
+    'diy' => "We're planning it ourselves",
+    'not_sure' => 'Still deciding',
+    'friends_my_age' => 'Mostly our friends',
     'mixed_generations' => 'Mixed generations',
     'older_relatives' => 'Lots of older relatives',
     'kids' => 'Lots of kids',
@@ -399,12 +349,10 @@ $choiceLabels = [
     'friday' => 'Friday',
     'skip_for_now' => 'Skip for now',
 ];
-$separateSoundLabels = [
-    'ceremony' => 'Ceremony',
-    'cocktail_hour' => 'Cocktail hour',
-    'reception' => 'Reception',
-    'afterparty' => 'Afterparty',
-    'not_sure' => "I'm not sure yet. Please advise.",
+$mcStyleLabels = [
+    'light_professional' => 'Understated',
+    'front_and_center' => 'High energy',
+    'not_sure' => 'Your call',
 ];
 // info@ already forwards each lead, so it is the only owner recipient.
 $to = 'info@djmisha.com';
@@ -413,16 +361,6 @@ $fromName = 'djmisha.com';
 $subject = 'Contact from djmisha.com - ' . $name;
 $timestamp = (new DateTimeImmutable('now', new DateTimeZone('America/Los_Angeles')))
     ->format('M j, Y g:i A T');
-
-$meetingSnapshot = $meetingDay === 'skip_for_now'
-    ? 'Skipped'
-    : $choiceLabels[$meetingDay];
-$leadSnapshotParts = [];
-if ($tier !== '') {
-    $leadSnapshotParts[] = 'Tier: ' . $tierLabels[$tier];
-}
-$leadSnapshotParts[] = 'Call: ' . $meetingSnapshot;
-$leadSnapshot = implode(' · ', $leadSnapshotParts);
 
 // ── 7. Render the HTML notification template ───────────────────────────────
 ob_start();
@@ -456,7 +394,7 @@ $headers[] = 'Content-Type: text/html; charset=UTF-8';
 $sent = mail($to, $subject, $body, implode("\r\n", $headers), '-f ' . $fromEmail);
 if (!$sent) {
     error_log('Failed to send wedding planning form email.');
-    jsonResponse(false, ['errors' => ['form' => 'We could not send your answers. Please try again.']], 500);
+    jsonResponse(false, ['errors' => ['form' => 'I could not send your answers. Please try again.']], 500);
 }
 
 // ── 9. Return success response ─────────────────────────────────────────────

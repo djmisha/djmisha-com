@@ -119,7 +119,6 @@ button {
 }
 
 .pf-step-label,
-.pf-eyebrow,
 .pf-section-kicker,
 .pf-field-label {
   letter-spacing: 0.08em;
@@ -128,7 +127,6 @@ button {
 }
 
 .pf-step-label,
-.pf-eyebrow,
 .pf-field-label {
   color: var(--pf-text-soft);
 }
@@ -170,7 +168,8 @@ button {
 
 .pf-step[hidden],
 .pf-access[hidden],
-.pf-success[hidden] {
+.pf-success[hidden],
+.pf-form [hidden] {
   display: none !important;
 }
 
@@ -272,6 +271,15 @@ h2 {
   outline-offset: 2px;
 }
 
+.pf-welcome-photo {
+  display: block;
+  width: 120px;
+  height: 120px;
+  margin: 0 0 1.25rem;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
 .pf-lead {
   color: var(--pf-text);
   font-size: 1.05rem;
@@ -321,16 +329,19 @@ h2 {
   cursor: not-allowed;
 }
 
-.pf-success #pf-success-link {
+.pf-access a,
+.pf-success a {
   color: var(--pf-accent);
   transition: color var(--pf-transition);
 }
 
-.pf-success #pf-success-link:hover {
+.pf-access a:hover,
+.pf-success a:hover {
   color: var(--pf-accent-hover);
 }
 
-.pf-success #pf-success-link:active {
+.pf-access a:active,
+.pf-success a:active {
   color: var(--pf-accent-active);
 }
 

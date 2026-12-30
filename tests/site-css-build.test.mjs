@@ -106,6 +106,6 @@ describe('site stylesheet build output', () => {
       .filter((href) => href?.startsWith('/_astro/') && href.endsWith('.css'));
 
     expect(bundledStylesheets).toHaveLength(0);
-    expect($('link[href="/wedding-planning/pf.css"]')).toHaveLength(1);
+    expect($('link[href="/wedding-planning/pf.css?v=5"]')).toHaveLength(1);
   });
 });

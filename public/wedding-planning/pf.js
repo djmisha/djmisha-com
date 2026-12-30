@@ -1,7 +1,10 @@
 (function () {
-  const STORAGE_KEY = 'pf-state-v4';
-  const PF_SUCCESS_REVIEWS_URL = 'https://maps.app.goo.gl/fSnwh5hcqzUykNnV9';
+  const STORAGE_KEY = 'pf-state-v5';
   const ALLOWED_TIERS = ['essentials', 'signature', 'luxury'];
+  const SIGNATURE_WELCOME_LEAD =
+    'A few details about your day, so I can bring ideas for your music to our creative call.';
+  const ESSENTIALS_WELCOME_LEAD =
+    'A few details about your day, so I can put together ideas for your music.';
 
   const state = {
     currentStep: 0,
@@ -21,8 +24,12 @@
   const nextBtn = document.getElementById('pf-next');
   const submitBtn = document.getElementById('pf-submit');
   const welcomeName = document.getElementById('pf-welcome-name');
+  const welcomeLead = document.getElementById('pf-welcome-lead');
   const successName = document.getElementById('pf-success-name');
-  const successLink = document.getElementById('pf-success-link');
+  const successCopy = document.getElementById('pf-success-copy');
+  const callHeading = document.getElementById('pf-call-heading');
+  const essentialsHeading = document.getElementById('pf-essentials-heading');
+  const callNotesLabel = document.getElementById('pf-call-notes-label');
 
   function safeTrim(value) {
     return (value || '')
@@ -36,6 +43,13 @@
     return cleaned.length > 100 ? cleaned.slice(0, 100) : cleaned;
   }
 
+  function firstNameFrom(name) {
+    const cleaned = normalizeName(name);
+    if (!cleaned) return '';
+    const beforeAmp = cleaned.split('&')[0].trim();
+    return beforeAmp.split(/\s+/)[0] || '';
+  }
+
   function normalizeTier(raw) {
     const cleaned = safeTrim(String(raw || '')).toLowerCase();
     return ALLOWED_TIERS.includes(cleaned) ? cleaned : '';
@@ -44,6 +58,10 @@
   function normalizeRef(raw) {
     const cleaned = safeTrim(String(raw || ''));
     return /^[A-Za-z0-9_-]{16,512}$/.test(cleaned) ? cleaned : '';
+  }
+
+  function isEssentials() {
+    return state.tier === 'essentials';
   }
 
   function applyHiddenFields() {
@@ -142,6 +160,7 @@
         : `Step ${state.currentStep} of ${maxSteps}`;
     backBtn.hidden = state.currentStep <= 0;
     nextBtn.hidden = state.currentStep >= maxSteps;
+    nextBtn.textContent = state.currentStep === 0 ? 'Begin' : 'Continue';
     submitBtn.hidden = state.currentStep < maxSteps;
   }
 
@@ -151,37 +170,33 @@
     ).length;
   }
 
-  function reindexSteps() {
-    let index = 0;
-    const soundRowsVisible = Array.from(
-      form.querySelectorAll('[data-sound-space]'),
-    ).some((row) => !row.hidden);
-    const hasSelectedParts = form.querySelector(
-      'input[name="parts_of_day[]"]:checked',
-    );
-
-    document.querySelectorAll('.pf-step').forEach((step) => {
-      if (
-        step.dataset.conditionalStep === 'sound' &&
-        hasSelectedParts &&
-        !soundRowsVisible
-      ) {
-        step.dataset.step = '';
-        step.hidden = true;
-        return;
-      }
-      step.dataset.step = String(index);
-      index += 1;
-    });
-
-    state.currentStep = Math.min(state.currentStep, getMaxSteps());
-    updateProgress();
+  function applyWelcomeText() {
+    const firstName = firstNameFrom(state.name);
+    welcomeName.textContent = firstName ? `Welcome, ${firstName}.` : 'Welcome.';
+    successName.textContent = firstName
+      ? `Thank you, ${firstName}.`
+      : 'Thank you.';
+    if (welcomeLead) {
+      welcomeLead.textContent = isEssentials()
+        ? ESSENTIALS_WELCOME_LEAD
+        : SIGNATURE_WELCOME_LEAD;
+    }
   }
 
-  function applyWelcomeText() {
-    const firstName = state.name ? state.name.split(' ')[0] : 'there';
-    welcomeName.textContent = `Hi ${firstName}!`;
-    successName.textContent = `You’re all set, ${firstName}!`;
+  function applyTierUi() {
+    const essentials = isEssentials();
+    const callCopy = form.querySelector('[data-call-copy]');
+    const callPicker = form.querySelector('[data-call-picker]');
+    if (callCopy) callCopy.hidden = essentials;
+    if (callPicker) callPicker.hidden = essentials;
+    if (essentialsHeading) essentialsHeading.hidden = !essentials;
+    if (callHeading) callHeading.hidden = essentials;
+    if (callNotesLabel) callNotesLabel.hidden = essentials;
+    form.querySelectorAll('input[name="meeting_day"]').forEach((input) => {
+      input.disabled = essentials;
+      if (essentials) input.checked = false;
+    });
+    applyWelcomeText();
   }
 
   function goToStep(step) {
@@ -208,7 +223,7 @@
     });
 
     const firstFocusable = document.querySelector(
-      `.pf-step:not([hidden]) input, .pf-step:not([hidden]) textarea, .pf-step:not([hidden]) button`,
+      `.pf-step:not([hidden]) input:not([disabled]), .pf-step:not([hidden]) textarea, .pf-step:not([hidden]) button`,
     );
     if (firstFocusable) {
       firstFocusable.focus({ preventScroll: true });
@@ -309,18 +324,6 @@
   }
 
   function toggleSubFields() {
-    const toggles = form.querySelectorAll('[data-toggle-target]');
-    toggles.forEach((radio) => {
-      const target = document.getElementById(radio.dataset.toggleTarget);
-      if (!target) return;
-      const shouldShow =
-        radio.checked &&
-        (radio.value === 'yes' ||
-          radio.value === 'text' ||
-          radio.value === 'phone_call');
-      target.hidden = !shouldShow;
-    });
-
     const otherToggles = form.querySelectorAll('[data-other-toggle]');
     otherToggles.forEach((input) => {
       const target = document.getElementById(
@@ -378,39 +381,6 @@
         display.textContent = formatTimelineTime(input.value);
       }
     });
-  }
-
-  function updateSoundRows() {
-    const selectedParts = new Set(
-      Array.from(
-        form.querySelectorAll('input[name="parts_of_day[]"]:checked'),
-        (input) => input.value,
-      ),
-    );
-    const soundParts = {
-      ceremony: selectedParts.has('ceremony'),
-      cocktail_hour: selectedParts.has('cocktail_hour'),
-      reception: selectedParts.has('reception'),
-      afterparty: selectedParts.has('afterparty'),
-    };
-    let clearedSelection = false;
-
-    Object.entries(soundParts).forEach(([part, visible]) => {
-      const row = form.querySelector(`[data-sound-space="${part}"]`);
-      if (!row) return;
-      row.hidden = !visible;
-      const checkbox = row.querySelector('input');
-      if (!visible && checkbox.checked) {
-        checkbox.checked = false;
-        clearedSelection = true;
-      }
-    });
-
-    reindexSteps();
-    if (clearedSelection) {
-      syncFormDataFromInputs();
-      saveState();
-    }
   }
 
   function adjustTimelineTime(button) {
@@ -473,10 +443,8 @@
     );
     if (overLimitField) {
       const fieldName = overLimitField.name.replace(/\[\]$/, '');
-      const errorName =
-        fieldName === 'space_type_other' ? 'space_type' : fieldName;
       showError(
-        errorName,
+        fieldName,
         `Please keep this answer to ${overLimitField.maxLength} characters or fewer.`,
       );
       return false;
@@ -535,27 +503,6 @@
       return true;
     }
 
-    if (activeStep?.querySelector('input[name="space_type[]"]')) {
-      const selected = form.querySelectorAll(
-        'input[name="space_type[]"]:checked',
-      );
-      if (selected.length < 1) {
-        showError('space_type', 'Please tell us where the music will happen.');
-        return false;
-      }
-
-      const otherSelected = form.querySelector(
-        'input[name="space_type[]"][value="other"]:checked',
-      );
-      const otherValue = safeTrim(
-        form.querySelector('[name="space_type_other"]').value,
-      );
-      if (otherSelected && !otherValue) {
-        showError('space_type', 'Please tell us more about the other space.');
-        return false;
-      }
-    }
-
     if (activeStep?.querySelector('input[name="key_moments[]"]')) {
       const selected = form.querySelectorAll(
         'input[name="key_moments[]"]:checked',
@@ -605,25 +552,7 @@
       if (!selected) {
         showError(
           'coordinator',
-          'Please tell us whether you have a planner or coordinator.',
-        );
-        return false;
-      }
-    }
-
-    if (activeStep?.querySelector('input[name="separate_sound[]"]')) {
-      const selected = form.querySelectorAll(
-        'input[name="separate_sound[]"]:checked',
-      );
-      if (
-        selected.length > 1 &&
-        form.querySelector(
-          'input[name="separate_sound[]"][value="not_sure"]:checked',
-        )
-      ) {
-        showError(
-          'separate_sound',
-          'Please choose either specific spaces or not sure yet.',
+          'Please tell me whether you have a planner or coordinator.',
         );
         return false;
       }
@@ -637,8 +566,10 @@
       }
     }
 
-    if (activeStep?.querySelector('input[name="meeting_day"]')) {
-      const selected = form.querySelector('input[name="meeting_day"]:checked');
+    if (activeStep?.hasAttribute('data-call-step') && !isEssentials()) {
+      const selected = form.querySelector(
+        'input[name="meeting_day"]:checked:not([disabled])',
+      );
       if (!selected) {
         showError('meeting_day', 'Please select a weekday or skip for now.');
         return false;
@@ -663,6 +594,15 @@
     return state.data;
   }
 
+  function selectedMeetingDay() {
+    if (isEssentials()) return '';
+    return (
+      form.querySelector('input[name="meeting_day"]:checked')?.value ||
+      state.data.meeting_day ||
+      ''
+    );
+  }
+
   async function submitForm() {
     if (!validateCurrentStep()) return;
     collectFormState();
@@ -672,6 +612,9 @@
     payload.set('website', '');
     payload.set('tier', state.tier);
     payload.set('ref', state.ref);
+    if (isEssentials()) {
+      payload.delete('meeting_day');
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Sending...';
@@ -689,11 +632,11 @@
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.ok) {
         const errors = result.errors || {
-          form: 'We could not send your answers. Please try again.',
+          form: 'I could not send your answers. Please try again.',
         };
         const [firstField, message] = Object.entries(errors)[0] || [
           'form',
-          'We could not send your answers. Please try again.',
+          'I could not send your answers. Please try again.',
         ];
         const errorNode = Array.from(
           document.querySelectorAll('.pf-error'),
@@ -713,11 +656,11 @@
       showSuccess();
     } catch (error) {
       window.alert(
-        'We could not send your answers right now. Please try again in a moment.',
+        'I could not send your answers right now. Please try again in a moment.',
       );
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Send to DJ Misha';
+      submitBtn.textContent = 'Send to Misha';
     }
   }
 
@@ -758,24 +701,19 @@
 
     document
       .querySelectorAll(
-        'input[name="parts_of_day[]"], input[name="separate_sound[]"], input[name="key_moments[]"], input[data-exclusive], input[data-other-toggle]',
+        'input[name="parts_of_day[]"], input[name="key_moments[]"], input[data-exclusive], input[data-other-toggle]',
       )
       .forEach((input) => {
         input.addEventListener('change', () => {
           handleExclusiveSelection(input);
           if (input.name === 'parts_of_day[]') {
             updateTimelineSections();
-            updateSoundRows();
           }
         });
       });
 
     form.querySelectorAll('.pf-time-adjust').forEach((button) => {
       button.addEventListener('click', () => adjustTimelineTime(button));
-    });
-
-    document.querySelectorAll('[data-toggle-target]').forEach((toggle) => {
-      toggle.addEventListener('change', toggleSubFields);
     });
 
     document.querySelectorAll('[data-other-toggle]').forEach((toggle) => {
@@ -800,9 +738,16 @@
   function showSuccess() {
     form.hidden = true;
     success.hidden = false;
-    if (PF_SUCCESS_REVIEWS_URL) {
-      successLink.href = PF_SUCCESS_REVIEWS_URL;
-      successLink.hidden = false;
+    const meetingDay = selectedMeetingDay();
+    if (isEssentials()) {
+      successCopy.textContent =
+        "I'll look through everything and text you with the details.";
+    } else if (meetingDay && meetingDay !== 'skip_for_now') {
+      successCopy.textContent =
+        "I'll look through everything and text you to confirm our call.";
+    } else {
+      successCopy.textContent =
+        "I'll look through everything and be in touch soon.";
     }
     clearSavedState();
   }
@@ -811,8 +756,8 @@
     const ready = getInitialState();
     if (!ready) return;
 
-    applyWelcomeText();
     applyHiddenFields();
+    applyTierUi();
     bindEvents();
     const saved = readSavedState();
     if (saved && saved.name === state.name && saved.currentStep) {
@@ -824,8 +769,8 @@
       state.currentStep = 0;
     }
     applyHiddenFields();
+    applyTierUi();
     updateTimelineSections();
-    updateSoundRows();
     goToStep(state.currentStep);
     toggleSubFields();
   }
