@@ -429,25 +429,149 @@ const strobe = strobeDots(0, 0, 54.9, 90);
       ];
     };
 
-    const isInBottomZone = () => {
+    const bottomZoneTop = () => {
       const els = bottomZoneElements();
-      if (!els.length) return false;
-      const top = Math.min(...els.map((el) => el.getBoundingClientRect().top));
-      return top < window.innerHeight;
+      if (!els.length) return Infinity;
+      return Math.min(...els.map((el) => el.getBoundingClientRect().top));
     };
 
-    const syncFlyoutVisibility = () => {
+    const isInBottomZone = () => bottomZoneTop() < window.innerHeight;
+
+    const RESHOW_DISTANCE = 150;
+    let hiddenInBottomZone = false;
+    let lastScrollY = window.scrollY;
+
+    const hasFaqSection = () =>
+      Boolean(document.querySelector('.faq-section[data-flyout-hide-trigger]'));
+
+    // Only input associated with scrolling up may reveal a hidden flyout.
+    let upwardIntent = false;
+    let scrollbarDragging = false;
+
+    const syncFlyoutVisibility = (event?: Event) => {
       if (!flownIn) return;
-      flyout.classList.toggle('fly-out', !isInBottomZone());
+
+      if (!hasFaqSection()) {
+        flyout.classList.toggle('fly-out', !isInBottomZone());
+        return;
+      }
+
+      const currentY = window.scrollY;
+      const isScroll = event?.type === 'scroll';
+      const scrolledUp =
+        isScroll &&
+        currentY < lastScrollY &&
+        (upwardIntent || scrollbarDragging);
+      if (isScroll) lastScrollY = currentY;
+
+      const top = bottomZoneTop();
+      if (!hiddenInBottomZone) {
+        if (top < window.innerHeight) {
+          hiddenInBottomZone = true;
+          flyout.classList.remove('fly-out');
+        }
+        return;
+      }
+
+      if (scrolledUp && top > window.innerHeight + RESHOW_DISTANCE) {
+        hiddenInBottomZone = false;
+        flyout.classList.add('fly-out');
+      }
+    };
+
+    const watchUpwardScrollIntent = () => {
+      window.addEventListener(
+        'wheel',
+        (event: WheelEvent) => {
+          if (event.deltaY !== 0) upwardIntent = event.deltaY < 0;
+        },
+        { passive: true },
+      );
+
+      let touchY = 0;
+      window.addEventListener(
+        'touchstart',
+        (event: TouchEvent) => {
+          touchY = event.touches[0]?.clientY ?? 0;
+          upwardIntent = false;
+        },
+        { passive: true },
+      );
+      window.addEventListener(
+        'touchmove',
+        (event: TouchEvent) => {
+          const y = event.touches[0]?.clientY;
+          if (y === undefined) return;
+          if (y !== touchY) upwardIntent = y > touchY;
+          touchY = y;
+        },
+        { passive: true },
+      );
+
+      window.addEventListener('keydown', (event: KeyboardEvent) => {
+        const target = event.target;
+        if (
+          target instanceof Element &&
+          target.closest('.faq-section .faq-question') &&
+          (event.key === 'Enter' || event.key === ' ')
+        ) {
+          upwardIntent = false;
+          return;
+        }
+        if (
+          event.key === 'ArrowUp' ||
+          event.key === 'PageUp' ||
+          event.key === 'Home' ||
+          (event.key === ' ' && event.shiftKey)
+        ) {
+          upwardIntent = true;
+        } else if (['ArrowDown', 'PageDown', 'End', ' '].includes(event.key)) {
+          upwardIntent = false;
+        }
+      });
+
+      window.addEventListener('pointerdown', (event: PointerEvent) => {
+        // A press on the document scrollbar targets the root element.
+        scrollbarDragging =
+          event.target === document.documentElement &&
+          event.clientX >= document.documentElement.clientWidth;
+        upwardIntent = false;
+      });
+      const endScrollbarDrag = () => {
+        if (scrollbarDragging) {
+          // Let the final scroll event from this drag run first.
+          window.setTimeout(() => {
+            scrollbarDragging = false;
+          }, 100);
+        }
+      };
+      window.addEventListener('pointerup', endScrollbarDrag);
+      window.addEventListener('pointercancel', endScrollbarDrag);
+
+      document.addEventListener(
+        'click',
+        (event: MouseEvent) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('.faq-section .faq-question')
+          ) {
+            upwardIntent = false;
+            scrollbarDragging = false;
+          }
+        },
+        true,
+      );
     };
 
     const watchBottom = () => {
       const els = bottomZoneElements();
+      lastScrollY = window.scrollY;
       syncFlyoutVisibility();
       window.addEventListener('scroll', syncFlyoutVisibility, {
         passive: true,
       });
       window.addEventListener('resize', syncFlyoutVisibility);
+      if (hasFaqSection()) watchUpwardScrollIntent();
       if (!els.length || typeof IntersectionObserver !== 'function') return;
       const observer = new IntersectionObserver(() => {
         syncFlyoutVisibility();

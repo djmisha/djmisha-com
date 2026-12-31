@@ -194,6 +194,24 @@ export function resolvePreselection({
   };
 }
 
+/** @type {Record<string, string>} */
+const SERVICE_CONTACT_HREFS = {
+  '/services/wedding-dj-in-san-diego/': '/contact/?event=wedding',
+  '/services/destination-wedding-dj/': '/contact/?event=destination',
+  '/services/corporate-event-dj-in-san-diego/': '/contact/?event=corporate',
+  '/services/party-birthday-dj-in-san-diego/': '/contact/?event=private',
+  '/services/vinyl-dj-san-diego/': '/contact/?format=vinyl',
+  '/dj-saxophone/': '/contact/?format=dj-sax',
+};
+
+/** @param {string} pathname */
+export function getContactHref(pathname) {
+  const path = pathname.endsWith('/') ? pathname : pathname + '/';
+  return Object.prototype.hasOwnProperty.call(SERVICE_CONTACT_HREFS, path)
+    ? SERVICE_CONTACT_HREFS[path]
+    : '/contact/';
+}
+
 export const WEDDING_TIERS = ['essentials', 'signature', 'luxury'];
 
 export const WEDDING_TIER_PRESETS = {

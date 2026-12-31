@@ -7,11 +7,13 @@ import {
 } from '../data/footer-descriptions';
 import Icon from './Icon.astro';
 import reviews from '../data/reviews.json';
+import { getContactHref } from '../scripts/mscf-form-rules.js';
 
 const reviewCount = reviews.totalReviews;
 const reviewRating = reviews.totalRating;
 
 const pathname = Astro.url.pathname;
+const contactHref = getContactHref(pathname);
 const footerDescription =
   footerDescriptions[pathname] || DEFAULT_FOOTER_DESCRIPTION;
 ---
@@ -65,7 +67,10 @@ const footerDescription =
         </li>
         <li>
           <a
-            href="/contact/"
+            href={contactHref}
+            data-track-target={contactHref !== '/contact/'
+              ? '/contact/'
+              : undefined}
             title="Contact San Diego DJ for Availably, Pricing and Bookings"
             aria-label="Contact: Book Your Date, Let's Connect"
             data-track-event="cta_click"

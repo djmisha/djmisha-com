@@ -232,6 +232,8 @@ import {
       state.uplighting = false;
       state.weddingPackageManual = false;
       state.weddingAddons = [];
+      state.event_type = '';
+      clearWeddingPackageState();
     }
     state.pageKey = pageKey;
 
@@ -1368,6 +1370,23 @@ import {
 
     // Recalculate slider bubble position on window resize
     window.addEventListener('resize', updateSliderBubble);
+
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      var saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null');
+      } catch (e) {
+        /* ignore */
+      }
+      if (!saved || !saved.pageKey || saved.pageKey === currentPageKey()) {
+        return;
+      }
+      loadState();
+      applyPreselection();
+      setPillSelection('event_type', state.event_type);
+      renderStep4();
+    });
   }
 
   // ── Boot ─────────────────────────────────────────────────────────────────
