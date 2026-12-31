@@ -15,7 +15,7 @@ const hasContent = html && html.trim().length > 0;
 
 {
   hasContent && (
-    <section id={id} class="faq-section">
+    <section id={id} class="faq-section" data-flyout-hide-trigger>
       {heading && <SectionHeading eyebrow={eyebrow} title={heading} />}
       <slot />
     </section>

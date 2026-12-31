@@ -1308,7 +1308,8 @@ describe('adversarial form edge cases', () => {
         pageKey: '/services/party-birthday-dj-in-san-diego/',
       },
     });
-    expect(checkedValue('event_type')).toBe('private');
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
 
     await setup({
       search: '?eventType=Corporate&format=DJ-SAX',
@@ -1609,5 +1610,159 @@ describe('Book Your Date flyout opener', () => {
         .classList.contains('mscf-modal--open'),
     ).toBe(true);
     expect(checkedValue('mscf-format')).toBe('vinyl');
+  });
+});
+
+describe('page-aware contact preselection', () => {
+  it('applies /contact/ query params from each service mapping', async () => {
+    await setup({ search: '?event=wedding' });
+    expect(checkedValue('event_type')).toBe('wedding');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+
+    await setup({ search: '?event=destination' });
+    expect(checkedValue('event_type')).toBe('destination');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+
+    await setup({ search: '?event=corporate' });
+    expect(checkedValue('event_type')).toBe('corporate');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+
+    await setup({ search: '?event=private' });
+    expect(checkedValue('event_type')).toBe('private');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+
+    await setup({ search: '?format=vinyl' });
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('vinyl');
+
+    await setup({ search: '?format=dj-sax' });
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('dj-sax');
+
+    await setup({ search: '?event=corporate&format=dj-sax' });
+    expect(checkedValue('event_type')).toBe('corporate');
+    expect(checkedValue('mscf-format')).toBe('dj-sax');
+  });
+
+  it('clears a leftover wedding tier when opening /contact/ from a later page', async () => {
+    await setup({
+      pathname: '/services/wedding-dj-in-san-diego/',
+      eventType: 'wedding',
+      savedState: {
+        event_type: 'wedding',
+        eventTypeManual: false,
+        format: 'dj-sax',
+        formatManual: false,
+        weddingPackage: 'signature',
+        weddingPackageManual: true,
+        tierPreset: 'signature',
+        pageKey: '/services/wedding-dj-in-san-diego/',
+        attendance: '100',
+        step: 1,
+      },
+    });
+    expect(checkedValue('mscf-wedding-package')).toBe('signature');
+    const saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/about/',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+
+    await setup({
+      pathname: '/contact/',
+      search: '?event=wedding',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('wedding');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+    expect(checkedValue('mscf-wedding-package')).toBe('essentials');
+  });
+
+  it('clears stale event type and format across vinyl, corporate, and saxophone pages', async () => {
+    await setup({
+      pathname: '/services/vinyl-dj-san-diego/',
+      format: 'vinyl',
+    });
+    expect(checkedValue('mscf-format')).toBe('vinyl');
+    let saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/services/corporate-event-dj-in-san-diego/',
+      eventType: 'corporate',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('corporate');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
+    saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/contact/',
+      search: '?format=vinyl',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('vinyl');
+    saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/contact/',
+      search: '?format=dj-sax',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('dj-sax');
+  });
+
+  it('keeps a manual event type when the form is closed and reopened on the same page', async () => {
+    await setup({ pathname: '/contact/' });
+    selectRadio('event_type', 'private');
+    expect(checkedValue('event_type')).toBe('private');
+    dom.window.document.getElementById('mscf-trigger-btn').click();
+    dom.window.document.getElementById('mscf-back-btn').click();
+    const saved = JSON.parse(dom.window.sessionStorage.getItem('mscf_state'));
+
+    await setup({
+      pathname: '/contact/',
+      savedState: saved,
+    });
+    expect(checkedValue('event_type')).toBe('private');
+  });
+
+  it('reapplies preselection after a persisted pageshow from another page', async () => {
+    await setup({
+      pathname: '/about/',
+    });
+    expect(checkedValue('event_type')).toBe('');
+
+    dom.window.sessionStorage.setItem(
+      'mscf_state',
+      JSON.stringify({
+        event_type: 'wedding',
+        eventTypeManual: false,
+        format: 'dj-sax',
+        formatManual: false,
+        weddingPackage: 'signature',
+        weddingPackageManual: true,
+        tierPreset: 'signature',
+        pageKey: '/services/wedding-dj-in-san-diego/',
+        attendance: '100',
+        step: 1,
+      }),
+    );
+
+    const ignored = new dom.window.Event('pageshow');
+    Object.defineProperty(ignored, 'persisted', { value: false });
+    dom.window.dispatchEvent(ignored);
+    expect(checkedValue('event_type')).toBe('');
+
+    const restored = new dom.window.Event('pageshow');
+    Object.defineProperty(restored, 'persisted', { value: true });
+    dom.window.dispatchEvent(restored);
+    expect(checkedValue('event_type')).toBe('');
+    expect(checkedValue('mscf-format')).toBe('custom-dj');
   });
 });

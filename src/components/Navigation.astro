@@ -1,8 +1,11 @@
 ---
+import { getContactHref } from '../scripts/mscf-form-rules.js';
+
 export interface Props {
   isHome?: boolean;
 }
 const { isHome = false } = Astro.props;
+const contactHref = getContactHref(Astro.url.pathname);
 ---
 
 <a href="#skiptomaincontent" class="skip-link">Skip to main content</a>
@@ -136,7 +139,10 @@ const { isHome = false } = Astro.props;
       </li>
       <li class="button secondary">
         <a
-          href="/contact/"
+          href={contactHref}
+          data-track-target={contactHref !== '/contact/'
+            ? '/contact/'
+            : undefined}
           title="Contact"
           aria-label="Contact: Book Your Date, Let's Connect"
           data-track-event="cta_click"

@@ -10,6 +10,7 @@ import {
   normalizeFormat,
   parseContactQuery,
   resolvePreselection,
+  getContactHref,
   showsVenueSound,
   soundDefaultForGuests,
   normalizeWeddingTier,
@@ -216,5 +217,33 @@ describe('mscf form rules', () => {
       eventType: 'corporate',
       format: 'vinyl',
     });
+  });
+
+  it('maps service pages onto contact query links and leaves other pages unchanged', () => {
+    expect(getContactHref('/services/wedding-dj-in-san-diego/')).toBe(
+      '/contact/?event=wedding',
+    );
+    expect(getContactHref('/services/destination-wedding-dj/')).toBe(
+      '/contact/?event=destination',
+    );
+    expect(getContactHref('/services/corporate-event-dj-in-san-diego/')).toBe(
+      '/contact/?event=corporate',
+    );
+    expect(getContactHref('/services/party-birthday-dj-in-san-diego/')).toBe(
+      '/contact/?event=private',
+    );
+    expect(getContactHref('/services/vinyl-dj-san-diego/')).toBe(
+      '/contact/?format=vinyl',
+    );
+    expect(getContactHref('/dj-saxophone/')).toBe('/contact/?format=dj-sax');
+    expect(getContactHref('/services/wedding-dj-in-san-diego')).toBe(
+      '/contact/?event=wedding',
+    );
+    expect(getContactHref('/')).toBe('/contact/');
+    expect(getContactHref('/about/')).toBe('/contact/');
+    expect(getContactHref('/services/')).toBe('/contact/');
+    expect(getContactHref('/contact/')).toBe('/contact/');
+    expect(getContactHref('/music/')).toBe('/contact/');
+    expect(getContactHref('/blog/')).toBe('/contact/');
   });
 });
