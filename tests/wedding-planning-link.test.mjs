@@ -248,6 +248,50 @@ echo json_encode([
   );
 
   it.skipIf(!hasPhp())(
+    'keeps the SQL reference schema in sync with the shared create statement',
+    () => {
+      const phpSchema = runPhp(`<?php
+require ${JSON.stringify(helper)};
+echo WPL_CREATE_TABLE_SQL;
+`);
+      const sql = fs.readFileSync(sqlFile, 'utf8');
+      expect(sql).toContain(phpSchema.trim());
+      expect(phpSchema).toContain('PRIMARY KEY (slug)');
+      expect(phpSchema).not.toContain('UNIQUE KEY');
+      expect(sql).not.toContain('UNIQUE KEY');
+    },
+  );
+
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'creates the missing table on SQLSTATE 42S02 and then inserts the slug',
+    () => {
+      mysql('DROP TABLE IF EXISTS wedding_planning_links');
+      const dir = makeTempDir();
+      const configPath = writeConfig(dir);
+      const output = runPhp(
+        `<?php
+require ${JSON.stringify(helper)};
+$slug = wplStoreLead([
+  'name' => 'Jane Doe',
+  'tier' => 'signature',
+  'message_id' => '<aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@djmisha.com>',
+  'email' => 'jane@example.com',
+]);
+echo json_encode([
+  'slug' => $slug,
+  'lookup' => wplLookupPublic('jane-doe'),
+], JSON_UNESCAPED_SLASHES);
+`,
+        { env: { CLIENT_EVENTS_CONFIG: configPath } },
+      );
+      expect(JSON.parse(output)).toEqual({
+        slug: 'jane-doe',
+        lookup: { name: 'Jane Doe', tier: 'signature' },
+      });
+    },
+  );
+
+  it.skipIf(!hasPhp())(
     'returns null from store when config or the table is missing',
     () => {
       const missing = path.join(

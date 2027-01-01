@@ -21,6 +21,17 @@ const WPL_SUFFIX_ATTEMPTS = 25;
 const WPL_RANDOM_ATTEMPTS = 8;
 const WPL_ALLOWED_TIERS = ['essentials', 'signature', 'luxury'];
 const WPL_TABLE = 'wedding_planning_links';
+const WPL_CREATE_TABLE_SQL = <<<'SQL'
+CREATE TABLE IF NOT EXISTS wedding_planning_links (
+  slug VARCHAR(40) NOT NULL,
+  name VARCHAR(100) NOT NULL,
+  tier VARCHAR(16) NULL,
+  message_id VARCHAR(64) NULL,
+  email VARCHAR(254) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+SQL;
 
 function wplIsValidSlug($raw): bool
 {
@@ -179,6 +190,28 @@ function wplIsDuplicateKey(Throwable $e): bool
     return $sqlState === '23000' || $driverCode === 1062 || (string) $e->getCode() === '23000';
 }
 
+function wplIsMissingTable(Throwable $e): bool
+{
+    if (!$e instanceof PDOException) {
+        return false;
+    }
+
+    $sqlState = (string) ($e->errorInfo[0] ?? '');
+    $driverCode = (int) ($e->errorInfo[1] ?? 0);
+
+    return $sqlState === '42S02' || $driverCode === 1146;
+}
+
+function wplCreateTable(PDO $pdo): bool
+{
+    try {
+        $pdo->exec(WPL_CREATE_TABLE_SQL);
+        return true;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
 /**
  * @param array{name: string, tier: ?string, message_id: ?string, email: ?string} $lead
  */
@@ -224,6 +257,7 @@ function wplTryStoreLead(PDO $pdo, array $lead): ?string
         }
     }
 
+    $createdMissingTable = false;
     foreach ($candidates as $slug) {
         try {
             wplInsertSlug($pdo, $slug, $lead);
@@ -231,6 +265,21 @@ function wplTryStoreLead(PDO $pdo, array $lead): ?string
         } catch (Throwable $e) {
             if (wplIsDuplicateKey($e)) {
                 continue;
+            }
+            if (!$createdMissingTable && wplIsMissingTable($e)) {
+                $createdMissingTable = true;
+                if (!wplCreateTable($pdo)) {
+                    return null;
+                }
+                try {
+                    wplInsertSlug($pdo, $slug, $lead);
+                    return $slug;
+                } catch (Throwable $retryError) {
+                    if (wplIsDuplicateKey($retryError)) {
+                        continue;
+                    }
+                    return null;
+                }
             }
             return null;
         }

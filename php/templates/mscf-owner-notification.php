@@ -32,6 +32,7 @@ $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
 $isWeddingEvent = mscfIsWeddingEvent($data);
+$isPlanningLead = $isWeddingEvent || $isWeddingPackage;
 $weddingPlanningSlug = strtolower(trim((string) ($data['wedding_planning_slug'] ?? '')));
 $weddingPlanningLink = '';
 if (
@@ -93,6 +94,7 @@ if (
 <?php endif; ?>
 </p>
 
+<?php if ($isPlanningLead): ?>
 <p style="margin-top:24px;">
   <b>Wedding planning form link:</b><br>
 <?php if ($weddingPlanningLink !== ''): ?>
@@ -103,6 +105,7 @@ if (
   planning link couldn't be created, text me the form manually
 <?php endif; ?>
 </p>
+<?php endif; ?>
 
 </body>
 </html>

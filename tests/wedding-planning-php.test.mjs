@@ -358,10 +358,12 @@ echo json_encode([
         "planning link couldn't be created, text me the form manually";
       expect(parsed.withTier).toContain(failureLine);
       expect(parsed.encodedName).toContain(failureLine);
-      expect(parsed.nameOnly).toContain(failureLine);
       expect(parsed.unknownPackage).toContain(failureLine);
       expect(parsed.tierOnly).toContain(failureLine);
-      expect(parsed.neither).toContain(failureLine);
+      expect(parsed.nameOnly).not.toContain('Wedding planning form link');
+      expect(parsed.nameOnly).not.toContain(failureLine);
+      expect(parsed.neither).not.toContain('Wedding planning form link');
+      expect(parsed.neither).not.toContain(failureLine);
       expect(parsed.withTier).not.toContain('wedding-planning/?');
       expect(parsed.withTier).not.toContain(
         'https://djmisha.com/wedding-planning/"',

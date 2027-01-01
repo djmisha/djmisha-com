@@ -275,22 +275,25 @@ $data = [
 ];
 
 $ownerThread = wtPrepareOwnerThread($email);
-$planningTier = null;
-if (mscfIsWeddingPackageLead($data)) {
-    $planningTier = wplNormalizeTier(mscfWeddingPackageKey($data));
-}
-try {
-    $planningSlug = wplStoreLead([
-        'name' => $name,
-        'tier' => $planningTier,
-        'message_id' => is_array($ownerThread) ? ($ownerThread['message_id'] ?? null) : null,
-        'email' => $email,
-    ]);
-    if (is_string($planningSlug) && wplIsValidSlug($planningSlug)) {
-        $data['wedding_planning_slug'] = $planningSlug;
+$isPlanningLead = mscfIsWeddingEvent($data) || mscfIsWeddingPackageLead($data);
+if ($isPlanningLead) {
+    $planningTier = null;
+    if (mscfIsWeddingPackageLead($data)) {
+        $planningTier = wplNormalizeTier(mscfWeddingPackageKey($data));
     }
-} catch (Throwable $e) {
-    // Keep the owner notification on the failure line if slug storage breaks.
+    try {
+        $planningSlug = wplStoreLead([
+            'name' => $name,
+            'tier' => $planningTier,
+            'message_id' => is_array($ownerThread) ? ($ownerThread['message_id'] ?? null) : null,
+            'email' => $email,
+        ]);
+        if (is_string($planningSlug) && wplIsValidSlug($planningSlug)) {
+            $data['wedding_planning_slug'] = $planningSlug;
+        }
+    } catch (Throwable $e) {
+        // Keep the owner notification on the failure line if slug storage breaks.
+    }
 }
 
 // ── 9. Send emails ──────────────────────────────────────────────────────────

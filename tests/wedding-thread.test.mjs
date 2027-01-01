@@ -373,6 +373,100 @@ echo json_encode([
     },
   );
 
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'stores a planning row only for wedding leads and omits the link paragraph otherwise',
+    () => {
+      resetTable();
+      const dir = makeTempDir();
+      const configPath = writeConfig(dir);
+
+      const weddingMail = writeSendmailStub(makeTempDir());
+      const weddingOutput = postContact(
+        contactPayload({
+          event_type: 'wedding',
+          wedding_package: 'essentials',
+          service: 'Wedding',
+        }),
+        { configPath, sendmailPath: weddingMail.stubPath },
+      );
+      expect(JSON.parse(weddingOutput).success).toBe(true);
+      const weddingOwner = readCaptured(weddingMail.captureDir)[0];
+      expect(weddingOwner).toContain(
+        'https://djmisha.com/wedding-planning/jane-doe',
+      );
+
+      const packageMail = writeSendmailStub(makeTempDir());
+      const packageOutput = postContact(
+        contactPayload({
+          name: 'Morgan Manini',
+          event_type: 'wedding',
+          wedding_package: 'signature',
+        }),
+        { configPath, sendmailPath: packageMail.stubPath },
+      );
+      expect(JSON.parse(packageOutput).success).toBe(true);
+      expect(readCaptured(packageMail.captureDir)[0]).toContain(
+        'https://djmisha.com/wedding-planning/morgan-manini',
+      );
+
+      for (const eventType of ['corporate', 'private', 'destination']) {
+        const mail = writeSendmailStub(makeTempDir());
+        const output = postContact(
+          contactPayload({
+            name: `${eventType} Guest`,
+            event_type: eventType,
+            wedding_package: '',
+            service: eventType,
+          }),
+          { configPath, sendmailPath: mail.stubPath },
+        );
+        expect(JSON.parse(output).success).toBe(true);
+        const owner = readCaptured(mail.captureDir)[0];
+        expect(owner).not.toContain('Wedding planning form link');
+        expect(owner).not.toContain('wedding-planning/');
+        expect(owner).not.toContain(
+          "planning link couldn't be created, text me the form manually",
+        );
+        expect(headerValue(owner, 'Message-ID')).toMatch(
+          /^<[a-f0-9]{32}@djmisha\.com>$/,
+        );
+      }
+
+      const rows = mysql(
+        'SELECT slug FROM wedding_planning_links ORDER BY slug',
+      );
+      expect(rows).toContain('jane-doe');
+      expect(rows).toContain('morgan-manini');
+      expect(rows).not.toContain('corporate-guest');
+      expect(rows).not.toContain('private-guest');
+      expect(rows).not.toContain('destination-guest');
+    },
+  );
+
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'shows the manual-send line when table creation also fails',
+    () => {
+      mysql('DROP TABLE IF EXISTS wedding_planning_links');
+      const dir = makeTempDir();
+      const configPath = writeConfig(dir, {
+        db_user: 'djmisha_nocreate',
+        db_pass: 'test-db-pass',
+        db_name: 'djmisha_nocreate',
+      });
+      const mail = writeSendmailStub(dir);
+      const output = postContact(contactPayload(), {
+        configPath,
+        sendmailPath: mail.stubPath,
+      });
+      expect(JSON.parse(output).success).toBe(true);
+      const owner = readCaptured(mail.captureDir)[0];
+      expect(owner).toContain(
+        "planning link couldn't be created, text me the form manually",
+      );
+      expect(owner).not.toContain('https://djmisha.com/wedding-planning/');
+    },
+  );
+
   it.skipIf(!hasPhp())(
     'renders a stored slug on the owner planning link and ignores a bad slug',
     () => {

@@ -3,7 +3,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
 import { describe, expect, it } from 'vitest';
-import { PNG } from 'pngjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -21,17 +20,11 @@ describe('wedding planning link previews and slug routing', () => {
     expect($('meta[name="twitter:title"]').attr('content')).toBe(
       'Tell DJ Misha about your wedding',
     );
-    expect($('meta[property="og:description"]').attr('content')).toBe(
-      'A few quick questions so the creative call is all about your night.',
-    );
-    expect($('meta[property="og:description"]').attr('content')).not.toMatch(
-      /unforgettable|seamless|curated/i,
-    );
     expect($('meta[property="og:image"]').attr('content')).toBe(
-      'https://djmisha.com/images/wedding-planning-preview.png',
+      'https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg',
     );
     expect($('meta[name="twitter:image"]').attr('content')).toBe(
-      'https://djmisha.com/images/wedding-planning-preview.png',
+      'https://djmisha.com/images/Best-San-Diego-DJ-djmisha.com-12.jpg',
     );
     expect($('meta[property="og:url"]').attr('content')).toBe(
       'https://djmisha.com/wedding-planning/',
@@ -41,19 +34,24 @@ describe('wedding planning link previews and slug routing', () => {
     expect($('meta[name="twitter:card"]').attr('content')).toBe(
       'summary_large_image',
     );
-    expect(source).not.toContain('wedding-planning-preview.png" alt=');
-    expect($('img[src*="wedding-planning-preview"]')).toHaveLength(0);
+    expect($('meta[property="og:description"]').attr('content')).toBe(
+      'A few quick questions so our creative call is all about your night.',
+    );
+    expect($('meta[name="twitter:description"]').attr('content')).toBe(
+      'A few quick questions so our creative call is all about your night.',
+    );
+    expect($('meta[property="og:image:width"]')).toHaveLength(0);
+    expect($('meta[property="og:image:height"]')).toHaveLength(0);
+    expect($('meta[property="og:image:alt"]')).toHaveLength(0);
+    expect(source).not.toContain('wedding-planning-preview.png');
   });
 
-  it('commits a square 1200 PNG preview rendered from the favicon', () => {
-    const pngPath = path.join(
-      root,
-      'public/images/wedding-planning-preview.png',
-    );
-    const png = PNG.sync.read(fs.readFileSync(pngPath));
-    expect(png.width).toBe(1200);
-    expect(png.height).toBe(1200);
-    expect(fs.statSync(pngPath).size).toBeLessThan(200_000);
+  it('does not keep the retired turntable preview PNG', () => {
+    expect(
+      fs.existsSync(
+        path.join(root, 'public/images/wedding-planning-preview.png'),
+      ),
+    ).toBe(false);
   });
 
   it('rewrites only valid wedding-planning slugs and leaves assets alone', () => {
