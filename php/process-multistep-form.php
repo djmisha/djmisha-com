@@ -21,6 +21,7 @@
 
 require_once __DIR__ . '/mscf-fields.php';
 require_once __DIR__ . '/wedding-thread.php';
+require_once __DIR__ . '/wedding-planning-link.php';
 
 // ── Suppress error display ──────────────────────────────────────────────────
 ini_set('display_errors', '0');
@@ -274,8 +275,22 @@ $data = [
 ];
 
 $ownerThread = wtPrepareOwnerThread($email);
-if (is_array($ownerThread)) {
-    $data['wedding_thread_ref'] = $ownerThread['ref'];
+$planningTier = null;
+if (mscfIsWeddingPackageLead($data)) {
+    $planningTier = wplNormalizeTier(mscfWeddingPackageKey($data));
+}
+try {
+    $planningSlug = wplStoreLead([
+        'name' => $name,
+        'tier' => $planningTier,
+        'message_id' => is_array($ownerThread) ? ($ownerThread['message_id'] ?? null) : null,
+        'email' => $email,
+    ]);
+    if (is_string($planningSlug) && wplIsValidSlug($planningSlug)) {
+        $data['wedding_planning_slug'] = $planningSlug;
+    }
+} catch (Throwable $e) {
+    // Keep the owner notification on the failure line if slug storage breaks.
 }
 
 // ── 9. Send emails ──────────────────────────────────────────────────────────

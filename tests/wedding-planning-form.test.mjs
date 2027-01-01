@@ -29,21 +29,73 @@ function bindGlobals() {
   globalThis.localStorage = win.localStorage;
   globalThis.FormData = win.FormData;
   globalThis.URLSearchParams = win.URLSearchParams;
+  globalThis.fetch = win.fetch;
 }
 
-function setup(search = '?name=Jane%20Doe', savedState) {
+function defaultLookup(slug) {
+  if (slug === 'jane-doe') return { name: 'Jane Doe', tier: '' };
+  if (slug === 'jane-doe-signature') {
+    return { name: 'Jane Doe', tier: 'signature' };
+  }
+  if (slug === 'maya-sam') return { name: 'Maya & Sam', tier: '' };
+  if (slug === 'jane-doe-luxury') return { name: 'Jane Doe', tier: 'luxury' };
+  if (slug === 'jane-doe-essentials') {
+    return { name: 'Jane Doe', tier: 'essentials' };
+  }
+  return { name: '', tier: '' };
+}
+
+async function setup(
+  pathName = '/jane-doe',
+  savedState,
+  lookup = defaultLookup,
+) {
+  const url = pathName.startsWith('http')
+    ? pathName
+    : `https://djmisha.com/wedding-planning${pathName === '/' ? '/' : pathName}`;
   dom = new JSDOM(pageHtml, {
-    url: `https://djmisha.com/wedding-planning/${search}`,
+    url,
     pretendToBeVisual: true,
     runScripts: 'outside-only',
   });
   dom.window.matchMedia = () => ({ matches: true });
   dom.window.scrollTo = () => {};
   if (savedState) {
-    dom.window.localStorage.setItem('pf-state-v5', JSON.stringify(savedState));
+    dom.window.localStorage.setItem('pf-state-v6', JSON.stringify(savedState));
   }
+  const fetchMock = vi.fn(async (input, options) => {
+    const href = String(input);
+    if (href.includes('wedding-planning-lookup.php')) {
+      const slug = new URL(href, 'https://djmisha.com').searchParams.get(
+        'slug',
+      );
+      const payload =
+        typeof lookup === 'function' ? lookup(slug) : lookup || {};
+      return {
+        ok: true,
+        json: async () => payload,
+      };
+    }
+    if (typeof options?.body?.get === 'function') {
+      return {
+        ok: true,
+        json: async () => ({ ok: true }),
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({ ok: true }),
+    };
+  });
+  dom.window.fetch = fetchMock;
   bindGlobals();
+  globalThis.fetch = fetchMock;
   dom.window.eval(scriptSource);
+  await vi.waitFor(() => {
+    expect(
+      dom.window.document.documentElement.getAttribute('data-pf-ready'),
+    ).toBe('1');
+  });
   return dom.window;
 }
 
@@ -97,48 +149,57 @@ afterEach(() => {
 });
 
 describe('wedding planning 10-step form', () => {
-  it('blocks visitors who arrive without a personalized name', () => {
-    setup('');
+  it('blocks visitors who arrive without a personalized slug', async () => {
+    await setup('/');
     expect($('#pf-form').hidden).toBe(true);
     expect($('#pf-access').hidden).toBe(false);
     expect($('#pf-access').textContent).toContain('This form is by invitation.');
   });
 
-  it('uses only the first name, including names joined with &', () => {
-    setup('?name=Maya%26Sam');
+  it('ignores leftover query params and keeps the invitation screen', async () => {
+    await setup('/?name=Jane%20Doe&tier=signature&ref=abcDEF1234567890_-xyz');
+    expect($('#pf-form').hidden).toBe(true);
+    expect($('#pf-access').hidden).toBe(false);
+    expect($('#pf-welcome-name').textContent).toBe('Welcome.');
+  });
+
+  it('lets a path slug win over ignored query params', async () => {
+    await setup(
+      '/jane-doe-signature?name=Other%20Person&tier=luxury&ref=abcDEF1234567890_-xyz',
+    );
+    expect($('#pf-form').hidden).toBe(false);
+    expect($('#pf-welcome-name').textContent).toBe('Welcome, Jane.');
+    expect($('input[name="tier"]').value).toBe('signature');
+    expect($('input[name="slug"]').value).toBe('jane-doe-signature');
+  });
+
+  it('shows the invitation screen for an unknown or invalid slug', async () => {
+    await setup('/not-a-real-lead');
+    expect($('#pf-form').hidden).toBe(true);
+    expect($('#pf-access').hidden).toBe(false);
+
+    await setup('/JaneDoe');
+    expect($('#pf-form').hidden).toBe(true);
+    expect($('#pf-access').hidden).toBe(false);
+  });
+
+  it('uses only the first name, including names joined with &', async () => {
+    await setup('/maya-sam');
     expect($('#pf-welcome-name').textContent).toBe('Welcome, Maya.');
-    setup('?name=Maya%20%26%20Sam');
-    expect($('#pf-welcome-name').textContent).toBe('Welcome, Maya.');
-    setup('?name=Jane%20Doe');
+    await setup('/jane-doe');
     expect($('#pf-welcome-name').textContent).toBe('Welcome, Jane.');
   });
 
-  it('reads and stores a sanitized tier from the personalized link', () => {
-    setup('?name=Jane%20Doe&tier=Signature');
+  it('reads name and tier from the slug lookup and cleans the address bar', async () => {
+    await setup('/jane-doe-signature');
     expect($('input[name="tier"]').value).toBe('signature');
+    expect($('input[name="slug"]').value).toBe('jane-doe-signature');
+    expect(dom.window.location.pathname).toBe('/wedding-planning/');
     expect(dom.window.location.search).toBe('');
   });
 
-  it('reads and stores a thread reference from the personalized link', () => {
-    setup('?name=Jane%20Doe&tier=Signature&ref=abcDEF1234567890_-xyz');
-    expect($('input[name="ref"]').value).toBe('abcDEF1234567890_-xyz');
-    expect(dom.window.location.search).toBe('');
-  });
-
-  it('ignores a malformed thread reference and still opens the form', () => {
-    setup('?name=Jane%20Doe&ref=not%20valid');
-    expect($('input[name="ref"]').value).toBe('');
-    expect($('#pf-form').hidden).toBe(false);
-  });
-
-  it('ignores unknown tier values and still opens with a name-only link', () => {
-    setup('?name=Jane%20Doe&tier=gold');
-    expect($('input[name="tier"]').value).toBe('');
-    expect($('#pf-form').hidden).toBe(false);
-  });
-
-  it('shows the essentials welcome line and last-step notes only', () => {
-    setup('?name=Jane%20Doe&tier=essentials');
+  it('shows the essentials welcome line and last-step notes only', async () => {
+    await setup('/jane-doe-essentials');
     expect($('#pf-welcome-lead').textContent).toContain(
       'so I can put together ideas for your music.',
     );
@@ -153,8 +214,8 @@ describe('wedding planning 10-step form', () => {
     );
   });
 
-  it('restores saved answers, tier, and step after the query string is cleared', () => {
-    setup('?name=Jane%20Doe&tier=luxury');
+  it('restores saved answers, tier, and step after the slug is cleared', async () => {
+    await setup('/jane-doe-luxury');
     continueIfValid();
     continueIfValid();
     continueIfValid();
@@ -163,10 +224,12 @@ describe('wedding planning 10-step form', () => {
     continueIfValid();
     expect(visibleStep().dataset.step).toBe('5');
 
-    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v5'));
-    setup('', saved);
+    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v6'));
+    expect(saved.slug).toBe('jane-doe-luxury');
+    await setup('/', saved);
     expect($('#pf-form').hidden).toBe(false);
     expect($('input[name="tier"]').value).toBe('luxury');
+    expect($('input[name="slug"]').value).toBe('jane-doe-luxury');
     expect(
       $('input[name="dancers[]"][value="mixed_generations"]').checked,
     ).toBe(true);
@@ -174,27 +237,20 @@ describe('wedding planning 10-step form', () => {
     expect($('#pf-step-label').textContent).toBe('Step 5 of 10');
   });
 
-  it('restores the saved thread reference after the query string is cleared', () => {
-    setup('?name=Jane%20Doe&ref=abcDEF1234567890_-xyz');
+  it('does not attach a stale saved slug to a different personalized link', async () => {
+    await setup('/jane-doe-signature');
     continueIfValid();
-    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v5'));
-    expect(saved.ref).toBe('abcDEF1234567890_-xyz');
-    setup('', saved);
-    expect($('input[name="ref"]').value).toBe('abcDEF1234567890_-xyz');
+    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v6'));
+    await setup('/jane-doe', saved);
+    expect($('input[name="slug"]').value).toBe('jane-doe');
+    expect(visibleStep().dataset.step).toBe('0');
+    await setup('/jane-doe-luxury', saved);
+    expect($('input[name="slug"]').value).toBe('jane-doe-luxury');
+    expect($('input[name="tier"]').value).toBe('luxury');
   });
 
-  it('does not attach a stale saved reference to a different personalized link', () => {
-    setup('?name=Jane%20Doe&ref=abcDEF1234567890_-xyz');
-    continueIfValid();
-    const saved = JSON.parse(dom.window.localStorage.getItem('pf-state-v5'));
-    setup('?name=Jane%20Doe', saved);
-    expect($('input[name="ref"]').value).toBe('');
-    setup('?name=Jane%20Doe&ref=zzzzYYYY1234567890abcd', saved);
-    expect($('input[name="ref"]').value).toBe('zzzzYYYY1234567890abcd');
-  });
-
-  it('requires answers on mandatory screens and lets optional screens skip blank', () => {
-    setup();
+  it('requires answers on mandatory screens and lets optional screens skip blank', async () => {
+    await setup();
     expect($('#pf-step-label').textContent).toBe('Step 1 of 10');
     expect($('#pf-next').textContent).toBe('Begin');
 
@@ -225,8 +281,8 @@ describe('wedding planning 10-step form', () => {
     );
   });
 
-  it('submits skip-for-now with the optional notes and the hidden tier', async () => {
-    setup('?name=Jane%20Doe&tier=luxury&ref=abcDEF1234567890_-xyz');
+  it('submits skip-for-now with the optional notes and the hidden slug', async () => {
+    await setup('/jane-doe-luxury');
     fillRequiredThroughCall();
     check('input[name="meeting_day"][value="skip_for_now"]');
     $('#anything_else').value = 'Please keep the first dance quiet.';
@@ -235,7 +291,8 @@ describe('wedding planning 10-step form', () => {
       const payload = options.body;
       expect(payload.get('name')).toBe('Jane Doe');
       expect(payload.get('tier')).toBe('luxury');
-      expect(payload.get('ref')).toBe('abcDEF1234567890_-xyz');
+      expect(payload.get('slug')).toBe('jane-doe-luxury');
+      expect(payload.get('ref')).toBeNull();
       expect(payload.getAll('music_styles[]')).toEqual([]);
       expect(payload.get('meeting_day')).toBe('skip_for_now');
       expect(payload.get('anything_else')).toBe(
@@ -249,6 +306,7 @@ describe('wedding planning 10-step form', () => {
       };
     });
     dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
 
     expect(visibleStep().dataset.step).toBe('10');
     expect($('#pf-step-label').textContent).toBe('Step 10 of 10');
@@ -264,7 +322,7 @@ describe('wedding planning 10-step form', () => {
   });
 
   it('submits a signature call day and shows the confirm-call thank-you', async () => {
-    setup('?name=Jane%20Doe&tier=signature');
+    await setup('/jane-doe-signature');
     fillRequiredThroughCall();
     check('input[name="meeting_day"][value="thursday"]');
     const fetchMock = vi.fn(async () => ({
@@ -272,6 +330,7 @@ describe('wedding planning 10-step form', () => {
       json: async () => ({ ok: true }),
     }));
     dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
     click('#pf-submit');
     await vi.waitFor(() => {
       expect($('#pf-success-copy').textContent).toBe(
@@ -281,7 +340,7 @@ describe('wedding planning 10-step form', () => {
   });
 
   it('lets essentials submit notes without a call day', async () => {
-    setup('?name=Jane%20Doe&tier=essentials');
+    await setup('/jane-doe-essentials');
     fillRequiredThroughCall();
     $('#anything_else').value = 'We care most about dinner music.';
     const fetchMock = vi.fn(async (_url, options) => {
@@ -296,6 +355,7 @@ describe('wedding planning 10-step form', () => {
       };
     });
     dom.window.fetch = fetchMock;
+    globalThis.fetch = fetchMock;
     click('#pf-submit');
     await vi.waitFor(() => {
       expect(fetchMock).toHaveBeenCalledTimes(1);

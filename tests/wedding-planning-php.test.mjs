@@ -156,6 +156,9 @@ describe('wedding planning PHP processor and emails', () => {
       'php/templates/wedding-planning-notification.php',
       'php/templates/mscf-owner-notification.php',
       'php/wedding-thread.php',
+      'php/wedding-planning-link.php',
+      'php/wedding-planning-lookup.php',
+      'php/process-multistep-form.php',
     ]) {
       const output = execFileSync('php', ['-l', path.join(root, file)], {
         encoding: 'utf8',
@@ -351,24 +354,16 @@ echo json_encode([
 ], JSON_UNESCAPED_SLASHES);
 `);
       const parsed = JSON.parse(output);
-      expect(parsed.withTier).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe&amp;tier=signature',
-      );
-      expect(parsed.encodedName).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20%26%20John&amp;tier=essentials',
-      );
-      expect(parsed.nameOnly).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe',
-      );
-      expect(parsed.nameOnly).not.toContain('tier=');
-      expect(parsed.unknownPackage).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe',
-      );
-      expect(parsed.unknownPackage).not.toContain('tier=');
-      expect(parsed.tierOnly).toContain(
-        'https://djmisha.com/wedding-planning/?tier=luxury',
-      );
-      expect(parsed.neither).toContain(
+      const failureLine =
+        "planning link couldn't be created, text me the form manually";
+      expect(parsed.withTier).toContain(failureLine);
+      expect(parsed.encodedName).toContain(failureLine);
+      expect(parsed.nameOnly).toContain(failureLine);
+      expect(parsed.unknownPackage).toContain(failureLine);
+      expect(parsed.tierOnly).toContain(failureLine);
+      expect(parsed.neither).toContain(failureLine);
+      expect(parsed.withTier).not.toContain('wedding-planning/?');
+      expect(parsed.withTier).not.toContain(
         'https://djmisha.com/wedding-planning/"',
       );
     },

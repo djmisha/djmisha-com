@@ -51,9 +51,10 @@ describe('wedding planning questionnaire page', () => {
       "Let's talk through your night.",
     ]);
     expect(source).toContain('name="tier"');
-    expect(source).toContain('name="ref"');
+    expect(source).toContain('name="slug"');
+    expect(source).not.toContain('name="ref"');
     expect($('link[href="/wedding-planning/pf.css?v=5"]')).toHaveLength(1);
-    expect($('script[src="/wedding-planning/pf.js?v=5"]')).toHaveLength(1);
+    expect($('script[src="/wedding-planning/pf.js?v=6"]')).toHaveLength(1);
   });
 
   it('uses the approved welcome, skip, call, invite, and success copy', () => {
@@ -155,7 +156,7 @@ describe('wedding planning questionnaire page', () => {
       'name',
       'website',
       'tier',
-      'ref',
+      'slug',
       'music_styles',
       'favorite_songs',
       'songs_to_skip',
@@ -216,9 +217,11 @@ describe('wedding planning questionnaire page', () => {
   });
 
   it('keeps the standalone script and stylesheet free of removed-screen logic', () => {
-    expect(script).toContain("const STORAGE_KEY = 'pf-state-v5'");
-    expect(script).toContain("params.get('tier')");
-    expect(script).toContain("params.get('ref')");
+    expect(script).toContain("const STORAGE_KEY = 'pf-state-v6'");
+    expect(script).toContain('wedding-planning-lookup.php');
+    expect(script).not.toContain("params.get('name')");
+    expect(script).not.toContain("params.get('tier')");
+    expect(script).not.toContain("params.get('ref')");
     expect(script).not.toContain('space_type');
     expect(script).not.toContain('separate_sound');
     expect(script).not.toContain('wedding_priorities');

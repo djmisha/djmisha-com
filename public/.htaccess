@@ -57,6 +57,12 @@ RewriteCond %{REQUEST_URI} !^/client/event/?$
 RewriteCond %{REQUEST_URI} !^/client/event/index\.html$
 RewriteRule ^client/event/[a-z0-9-]+/?$ /client/event/index.html [L,E=CE_NOINDEX:1]
 RewriteRule ^client/event/?$ - [E=CE_NOINDEX:1]
+
+# Wedding planning name-slug links: /wedding-planning/<slug> → same static page
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} ^/wedding-planning/[a-z0-9]+(?:-[a-z0-9]+)*/?$
+RewriteCond %{REQUEST_URI} ^/wedding-planning/[^/]{1,40}/?$
+RewriteRule ^wedding-planning/[a-z0-9-]+/?$ /wedding-planning/index.html [L]
 <IfModule mod_headers.c>
   Header set X-Robots-Tag "noindex, nofollow" env=CE_NOINDEX
   Header always set X-Robots-Tag "noindex, nofollow" env=REDIRECT_CE_NOINDEX
