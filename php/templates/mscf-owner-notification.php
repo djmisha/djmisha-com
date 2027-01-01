@@ -32,21 +32,16 @@ $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
 $isWeddingEvent = mscfIsWeddingEvent($data);
-$weddingPlanningQuery = [];
-$planningName = trim((string) ($data['name'] ?? ''));
-if ($planningName !== '') {
-    $weddingPlanningQuery[] = 'name=' . rawurlencode($planningName);
+$isPlanningLead = mscfIsPlanningLinkLead($data);
+$weddingPlanningSlug = strtolower(trim((string) ($data['wedding_planning_slug'] ?? '')));
+$weddingPlanningLink = '';
+if (
+    $weddingPlanningSlug !== ''
+    && preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $weddingPlanningSlug) === 1
+    && strlen($weddingPlanningSlug) <= 40
+) {
+    $weddingPlanningLink = 'https://djmisha.com/wedding-planning/' . $weddingPlanningSlug;
 }
-$weddingTier = mscfWeddingPackageKey($data);
-if ($isWeddingPackage && in_array($weddingTier, ['essentials', 'signature', 'luxury'], true)) {
-    $weddingPlanningQuery[] = 'tier=' . rawurlencode($weddingTier);
-}
-$weddingThreadRef = trim((string) ($data['wedding_thread_ref'] ?? ''));
-if ($weddingThreadRef !== '' && preg_match('/^[A-Za-z0-9_-]+$/', $weddingThreadRef) === 1) {
-    $weddingPlanningQuery[] = 'ref=' . rawurlencode($weddingThreadRef);
-}
-$weddingPlanningLink = 'https://djmisha.com/wedding-planning/'
-    . ($weddingPlanningQuery !== [] ? '?' . implode('&', $weddingPlanningQuery) : '');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -99,12 +94,18 @@ $weddingPlanningLink = 'https://djmisha.com/wedding-planning/'
 <?php endif; ?>
 </p>
 
+<?php if ($isPlanningLead): ?>
 <p style="margin-top:24px;">
   <b>Wedding planning form link:</b><br>
+<?php if ($weddingPlanningLink !== ''): ?>
   <a href="<?= $e($weddingPlanningLink) ?>" style="color:#1a73e8; word-break:break-word; text-decoration:underline;">
     <?= $e($weddingPlanningLink) ?>
   </a>
+<?php else: ?>
+  planning link couldn't be created, text me the form manually
+<?php endif; ?>
 </p>
+<?php endif; ?>
 
 </body>
 </html>

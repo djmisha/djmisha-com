@@ -270,6 +270,25 @@ function mscfIsWeddingEvent(array $data): bool
     return $eventType === 'wedding' || $label === 'wedding';
 }
 
+function mscfIsDestinationEvent(array $data): bool
+{
+    $eventType = strtolower(trim((string) ($data['event_type'] ?? '')));
+    $label = strtolower(trim((string) ($data['event_type_label'] ?? '')));
+
+    return $eventType === 'destination' || $label === 'destination';
+}
+
+/**
+ * Wedding, wedding-package, and destination leads get a planning-form link
+ * in the owner email. Destination stays separate from mscfIsWeddingEvent.
+ */
+function mscfIsPlanningLinkLead(array $data): bool
+{
+    return mscfIsWeddingEvent($data)
+        || mscfIsWeddingPackageLead($data)
+        || mscfIsDestinationEvent($data);
+}
+
 /**
  * Allowlisted confirmation template key for a lead.
  *

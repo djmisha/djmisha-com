@@ -1,6 +1,8 @@
 (function () {
-  const STORAGE_KEY = 'pf-state-v5';
+  const STORAGE_KEY = 'pf-state-v6';
   const ALLOWED_TIERS = ['essentials', 'signature', 'luxury'];
+  const SLUG_MAX = 40;
+  const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
   const SIGNATURE_WELCOME_LEAD =
     'A few details about your day, so I can bring ideas for your music to our creative call.';
   const ESSENTIALS_WELCOME_LEAD =
@@ -10,7 +12,7 @@
     currentStep: 0,
     name: '',
     tier: '',
-    ref: '',
+    slug: '',
     data: {},
     valid: false,
   };
@@ -55,9 +57,17 @@
     return ALLOWED_TIERS.includes(cleaned) ? cleaned : '';
   }
 
-  function normalizeRef(raw) {
-    const cleaned = safeTrim(String(raw || ''));
-    return /^[A-Za-z0-9_-]{16,512}$/.test(cleaned) ? cleaned : '';
+  function normalizeSlug(raw) {
+    const cleaned = safeTrim(String(raw || '')).toLowerCase();
+    if (!cleaned || cleaned.length > SLUG_MAX) return '';
+    return SLUG_PATTERN.test(cleaned) ? cleaned : '';
+  }
+
+  function slugFromPath(pathname) {
+    const match = String(pathname || '').match(
+      /^\/wedding-planning\/([^/]+)\/?$/,
+    );
+    return match ? normalizeSlug(match[1]) : '';
   }
 
   function isEssentials() {
@@ -68,32 +78,55 @@
     const hiddenName = form.querySelector('[name="name"]');
     const hiddenWebsite = form.querySelector('[name="website"]');
     const hiddenTier = form.querySelector('[name="tier"]');
-    const hiddenRef = form.querySelector('[name="ref"]');
+    const hiddenSlug = form.querySelector('[name="slug"]');
     if (hiddenName) hiddenName.value = state.name;
     if (hiddenWebsite) hiddenWebsite.value = '';
     if (hiddenTier) hiddenTier.value = state.tier;
-    if (hiddenRef) hiddenRef.value = state.ref;
+    if (hiddenSlug) hiddenSlug.value = state.slug;
   }
 
-  function getInitialState() {
-    const params = new URLSearchParams(window.location.search);
-    const name = normalizeName(params.get('name'));
-    const tier = normalizeTier(params.get('tier'));
-    const ref = normalizeRef(params.get('ref'));
+  async function lookupSlug(slug) {
+    try {
+      const response = await fetch(
+        `/php/wedding-planning-lookup.php?slug=${encodeURIComponent(slug)}`,
+        {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          credentials: 'same-origin',
+        },
+      );
+      const result = await response.json().catch(() => ({}));
+      return {
+        name: normalizeName(result.name),
+        tier: normalizeTier(result.tier),
+      };
+    } catch (error) {
+      return { name: '', tier: '' };
+    }
+  }
 
-    if (name) {
-      state.name = name;
-      state.tier = tier;
-      state.ref = ref;
-      window.history.replaceState({}, '', window.location.pathname);
-      return true;
+  async function getInitialState() {
+    const pathSlug = slugFromPath(window.location.pathname);
+
+    if (pathSlug) {
+      const lookedUp = await lookupSlug(pathSlug);
+      if (lookedUp.name) {
+        state.name = lookedUp.name;
+        state.tier = lookedUp.tier;
+        state.slug = pathSlug;
+        window.history.replaceState({}, '', '/wedding-planning/');
+        return true;
+      }
+
+      showAccessMessage();
+      return false;
     }
 
     const saved = readSavedState();
     if (saved && saved.name) {
       state.name = saved.name;
       state.tier = normalizeTier(saved.tier);
-      state.ref = normalizeRef(saved.ref);
+      state.slug = normalizeSlug(saved.slug);
       return true;
     }
 
@@ -130,7 +163,7 @@
       const payload = {
         name: state.name,
         tier: state.tier,
-        ref: state.ref,
+        slug: state.slug,
         currentStep: state.currentStep,
         data: state.data,
         savedAt: Date.now(),
@@ -587,7 +620,7 @@
       name: state.name,
       website: '',
       tier: state.tier,
-      ref: state.ref,
+      slug: state.slug,
     };
     applyHiddenFields();
     saveState();
@@ -611,7 +644,7 @@
     payload.set('name', state.name);
     payload.set('website', '');
     payload.set('tier', state.tier);
-    payload.set('ref', state.ref);
+    payload.set('slug', state.slug);
     if (isEssentials()) {
       payload.delete('meeting_day');
     }
@@ -752,27 +785,36 @@
     clearSavedState();
   }
 
-  function initialize() {
-    const ready = getInitialState();
-    if (!ready) return;
+  async function initialize() {
+    try {
+      const pathSlug = slugFromPath(window.location.pathname);
+      const ready = await getInitialState();
+      if (!ready) return;
 
-    applyHiddenFields();
-    applyTierUi();
-    bindEvents();
-    const saved = readSavedState();
-    if (saved && saved.name === state.name && saved.currentStep) {
-      state.currentStep = Math.min(saved.currentStep, getMaxSteps());
-      state.data = saved.data || {};
-      restoreInputsFromState();
-    } else {
-      if (saved) clearSavedState();
-      state.currentStep = 0;
+      applyHiddenFields();
+      applyTierUi();
+      bindEvents();
+      const saved = readSavedState();
+      const savedSlug = saved ? normalizeSlug(saved.slug) : '';
+      const sameLink = pathSlug
+        ? savedSlug === pathSlug
+        : !savedSlug || savedSlug === state.slug;
+      if (saved && saved.name === state.name && saved.currentStep && sameLink) {
+        state.currentStep = Math.min(saved.currentStep, getMaxSteps());
+        state.data = saved.data || {};
+        restoreInputsFromState();
+      } else {
+        if (saved) clearSavedState();
+        state.currentStep = 0;
+      }
+      applyHiddenFields();
+      applyTierUi();
+      updateTimelineSections();
+      goToStep(state.currentStep);
+      toggleSubFields();
+    } finally {
+      document.documentElement.setAttribute('data-pf-ready', '1');
     }
-    applyHiddenFields();
-    applyTierUi();
-    updateTimelineSections();
-    goToStep(state.currentStep);
-    toggleSubFields();
   }
 
   initialize();

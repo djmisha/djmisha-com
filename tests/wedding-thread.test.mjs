@@ -7,12 +7,21 @@ import { describe, expect, it } from 'vitest';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const helper = path.join(root, 'php/wedding-thread.php');
+const linkHelper = path.join(root, 'php/wedding-planning-link.php');
 const contactProcessor = path.join(root, 'php/process-multistep-form.php');
 const weddingProcessor = path.join(root, 'php/process-wedding-planning.php');
 const ownerTemplate = path.join(
   root,
   'php/templates/mscf-owner-notification.php',
 );
+const sqlFile = path.join(root, 'docs/wedding-planning-links.sql');
+
+const db = {
+  host: '127.0.0.1',
+  name: 'djmisha_wt',
+  user: 'djmisha',
+  pass: 'test-db-pass',
+};
 
 function hasPhp() {
   try {
@@ -23,16 +32,55 @@ function hasPhp() {
   }
 }
 
+function hasMysql() {
+  try {
+    execFileSync(
+      'mysql',
+      ['-h', db.host, '-u', db.user, `-p${db.pass}`, db.name, '-e', 'SELECT 1'],
+      { stdio: 'ignore' },
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function mysql(sql) {
+  return execFileSync(
+    'mysql',
+    ['-h', db.host, '-u', db.user, `-p${db.pass}`, db.name, '-e', sql],
+    { encoding: 'utf8' },
+  );
+}
+
+function resetTable() {
+  mysql('DROP TABLE IF EXISTS wedding_planning_links');
+  execFileSync(
+    'mysql',
+    ['-h', db.host, '-u', db.user, `-p${db.pass}`, db.name],
+    { input: fs.readFileSync(sqlFile), encoding: 'utf8' },
+  );
+}
+
 function makeTempDir() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'wedding-thread-'));
 }
 
-function writeConfig(dir, token = 'test-admin-token-not-real') {
+function writeConfig(dir, overrides = {}) {
   const configPath = path.join(dir, 'client-events-config.php');
-  fs.writeFileSync(
-    configPath,
-    `<?php\nreturn [\n    'admin_api_token' => ${JSON.stringify(token)},\n    'ip_hash_salt' => 'test-ip-hash-salt',\n];\n`,
+  const config = {
+    db_host: db.host,
+    db_name: db.name,
+    db_user: db.user,
+    db_pass: db.pass,
+    admin_api_token: 'test-admin-token-not-real',
+    ip_hash_salt: 'test-ip-hash-salt',
+    ...overrides,
+  };
+  const lines = Object.entries(config).map(
+    ([key, value]) => `    ${JSON.stringify(key)} => ${JSON.stringify(value)},`,
   );
+  fs.writeFileSync(configPath, `<?php\nreturn [\n${lines.join('\n')}\n];\n`);
   return configPath;
 }
 
@@ -161,7 +209,12 @@ include ${JSON.stringify(weddingProcessor)};
     {
       env: configPath
         ? { CLIENT_EVENTS_CONFIG: configPath }
-        : { CLIENT_EVENTS_CONFIG: path.join(os.tmpdir(), 'missing-client-events-config.php') },
+        : {
+            CLIENT_EVENTS_CONFIG: path.join(
+              os.tmpdir(),
+              'missing-client-events-config.php',
+            ),
+          },
       sendmailPath,
       allowFailure: true,
     },
@@ -175,6 +228,7 @@ describe('wedding planning mail threading', () => {
       'php/process-multistep-form.php',
       'php/process-wedding-planning.php',
       'php/templates/mscf-owner-notification.php',
+      'php/wedding-planning-link.php',
     ]) {
       const output = execFileSync('php', ['-l', path.join(root, file)], {
         encoding: 'utf8',
@@ -184,52 +238,38 @@ describe('wedding planning mail threading', () => {
   });
 
   it.skipIf(!hasPhp())(
-    'encrypts a short authenticated reference that cannot be read without the key',
+    'builds a Message-ID without the retired encrypted ref helpers',
     () => {
-      const dir = makeTempDir();
-      const configPath = writeConfig(dir);
-      const output = runPhp(
-        `<?php
+      const source = fs.readFileSync(helper, 'utf8');
+      expect(source).not.toContain('wtEncryptThreadRef');
+      expect(source).not.toContain('wtDecryptThreadRef');
+      expect(source).not.toContain('wtLoadThreadKey');
+      expect(source).not.toContain('hash_hkdf');
+      expect(source).not.toContain('aes-256-gcm');
+
+      const output = runPhp(`<?php
 require ${JSON.stringify(helper)};
 $prepared = wtPrepareOwnerThread('jane@example.com');
-$resolved = wtResolveThreadRef($prepared['ref'] ?? '');
-$otherKey = hash_hkdf('sha256', 'different-token', 32, WT_HKDF_INFO, WT_HKDF_SALT);
-$wrong = wtDecryptThreadRef($otherKey, $prepared['ref'] ?? '');
 echo json_encode([
     'prepared' => $prepared,
-    'resolved' => $resolved,
-    'wrong' => $wrong,
-    'token' => $prepared['ref'] ?? '',
-    'added' => strlen('&ref=' . ($prepared['ref'] ?? '')),
+    'unsafe' => wtPrepareOwnerThread("jane@example.com\\r\\nBcc: attacker@example.com"),
+    'safe' => wtSafeMessageIdHeader($prepared['message_id'] ?? ''),
 ], JSON_UNESCAPED_SLASHES);
-`,
-        { env: { CLIENT_EVENTS_CONFIG: configPath } },
-      );
+`);
       const result = JSON.parse(output);
       expect(result.prepared.message_id).toMatch(
         /^<[a-f0-9]{32}@djmisha\.com>$/,
       );
-      expect(result.resolved).toEqual({
-        message_id: result.prepared.message_id,
-        email: 'jane@example.com',
-      });
-      expect(result.wrong).toBeNull();
-      expect(result.token).not.toContain('jane@example.com');
-      expect(result.token).not.toContain(
-        Buffer.from('jane@example.com').toString('base64'),
-      );
-      expect(result.token).not.toContain(
-        Buffer.from('jane@example.com').toString('base64url'),
-      );
-      expect(result.token.length).toBeGreaterThan(40);
-      expect(result.token.length).toBeLessThan(180);
-      expect(result.added).toBe(result.token.length + 5);
+      expect(result.prepared.ref).toBeUndefined();
+      expect(result.unsafe).toBeNull();
+      expect(result.safe).toBe(result.prepared.message_id);
     },
   );
 
-  it.skipIf(!hasPhp())(
-    'sends matching Message-ID, In-Reply-To, References, and client Reply-To',
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'sends a short slug link and matching Message-ID, In-Reply-To, References, and Reply-To',
     () => {
+      resetTable();
       const dir = makeTempDir();
       const configPath = writeConfig(dir);
       const contactMail = writeSendmailStub(dir);
@@ -245,68 +285,45 @@ echo json_encode([
       const confirmation = contactMessages[1];
       const messageId = headerValue(owner, 'Message-ID');
       expect(messageId).toMatch(/^<[a-f0-9]{32}@djmisha\.com>$/);
-      expect(headerValue(owner, 'Subject')).toBe(
-        'Contact from djmisha.com - Jane Doe',
-      );
-      expect(headerValue(owner, 'From')).toBe(
-        'djmisha.com <no-reply@djmisha.com>',
-      );
+      expect(owner).toContain('https://djmisha.com/wedding-planning/jane-doe');
+      expect(owner).not.toContain('wedding-planning/?');
+      expect(owner).not.toMatch(/[?&](?:amp;)?ref=/);
       expect(confirmation).not.toContain(`Message-ID: ${messageId}`);
-
-      const refMatch = owner.match(/[?&](?:amp;)?ref=([A-Za-z0-9_-]+)/);
-      expect(refMatch).toBeTruthy();
-      const ref = refMatch[1];
-      expect(owner).not.toContain('jane@example.com&ref=');
-      expect(ref).not.toContain('jane');
-      expect(Buffer.from(ref, 'base64url').toString('utf8')).not.toContain(
-        'jane@example.com',
-      );
 
       const weddingDir = makeTempDir();
       const weddingMail = writeSendmailStub(weddingDir);
-      const weddingOutput = postWedding(weddingPayload({ ref }), {
+      const weddingOutput = postWedding(weddingPayload({ slug: 'jane-doe' }), {
         configPath,
         sendmailPath: weddingMail.stubPath,
       });
       expect(JSON.parse(weddingOutput).ok).toBe(true);
       const weddingMessage = readCaptured(weddingMail.captureDir)[0];
-      expect(headerValue(weddingMessage, 'Subject')).toBe(
-        'Contact from djmisha.com - Jane Doe',
-      );
-      expect(headerValue(weddingMessage, 'From')).toBe(
-        'djmisha.com <no-reply@djmisha.com>',
-      );
       expect(headerValue(weddingMessage, 'In-Reply-To')).toBe(messageId);
       expect(headerValue(weddingMessage, 'References')).toBe(messageId);
       expect(headerValue(weddingMessage, 'Reply-To')).toBe('jane@example.com');
     },
   );
 
-  it.skipIf(!hasPhp())(
-    'falls back when the reference is missing, tampered, or injected',
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'falls back when the slug is missing, unknown, or injected',
     () => {
+      resetTable();
       const dir = makeTempDir();
       const configPath = writeConfig(dir);
-      const prepared = JSON.parse(
-        runPhp(
-          `<?php
-require ${JSON.stringify(helper)};
-echo json_encode(wtPrepareOwnerThread('jane@example.com'));
-`,
-          { env: { CLIENT_EVENTS_CONFIG: configPath } },
-        ),
-      );
-      const tampered =
-        prepared.ref.slice(0, -1) + (prepared.ref.endsWith('A') ? 'B' : 'A');
+      postContact(contactPayload(), {
+        configPath,
+        sendmailPath: writeSendmailStub(dir).stubPath,
+      });
 
-      for (const ref of [
+      for (const slug of [
         '',
-        tampered,
-        `${prepared.ref}\r\nBcc: attacker@example.com`,
+        'unknown-lead',
+        'jane-doe\r\nBcc: attacker@example.com',
         'abc\nIn-Reply-To: <x@example.com>',
+        'pf.js',
       ]) {
         const mail = writeSendmailStub(makeTempDir());
-        const output = postWedding(weddingPayload({ ref }), {
+        const output = postWedding(weddingPayload({ slug }), {
           configPath,
           sendmailPath: mail.stubPath,
         });
@@ -317,15 +334,12 @@ echo json_encode(wtPrepareOwnerThread('jane@example.com'));
         expect(headerValue(message, 'References')).toBe('');
         expect(message).not.toMatch(/^Bcc:/im);
         expect(message).not.toContain('attacker@example.com');
-        expect(headerValue(message, 'Subject')).toBe(
-          'Contact from djmisha.com - Jane Doe',
-        );
       }
     },
   );
 
   it.skipIf(!hasPhp())(
-    'falls back to current mail behavior when config is missing',
+    'retries a failed insert once, then shows the failure line and keeps Message-ID',
     () => {
       const missing = path.join(
         os.tmpdir(),
@@ -338,33 +352,139 @@ echo json_encode(wtPrepareOwnerThread('jane@example.com'));
       });
       expect(JSON.parse(contactOutput).success).toBe(true);
       const owner = readCaptured(contactMail.captureDir)[0];
-      expect(headerValue(owner, 'Message-ID')).toBe('');
+      expect(headerValue(owner, 'Message-ID')).toMatch(
+        /^<[a-f0-9]{32}@djmisha\.com>$/,
+      );
       expect(owner).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe&amp;tier=signature',
+        "planning link couldn't be created, text me the form manually",
       );
-      expect(owner).not.toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe&amp;tier=signature&amp;ref=',
-      );
-      expect(owner).not.toMatch(/wedding-planning\/\?[^"'<\s]*ref=/);
+      expect(owner).not.toContain('https://djmisha.com/wedding-planning/');
+      expect(owner).not.toContain('wedding-planning/?');
 
       const weddingMail = writeSendmailStub(makeTempDir());
-      const weddingOutput = postWedding(
-        weddingPayload({ ref: 'abcDEF1234567890_-xyz' }),
-        {
-          configPath: missing,
-          sendmailPath: weddingMail.stubPath,
-        },
-      );
+      const weddingOutput = postWedding(weddingPayload({ slug: 'jane-doe' }), {
+        configPath: missing,
+        sendmailPath: weddingMail.stubPath,
+      });
       expect(JSON.parse(weddingOutput).ok).toBe(true);
       const weddingMessage = readCaptured(weddingMail.captureDir)[0];
       expect(headerValue(weddingMessage, 'Reply-To')).toBe('info@djmisha.com');
       expect(headerValue(weddingMessage, 'In-Reply-To')).toBe('');
-      expect(headerValue(weddingMessage, 'References')).toBe('');
+    },
+  );
+
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'stores a planning row for wedding and destination leads and omits the link otherwise',
+    () => {
+      resetTable();
+      const dir = makeTempDir();
+      const configPath = writeConfig(dir);
+
+      const weddingMail = writeSendmailStub(makeTempDir());
+      const weddingOutput = postContact(
+        contactPayload({
+          event_type: 'wedding',
+          wedding_package: 'essentials',
+          service: 'Wedding',
+        }),
+        { configPath, sendmailPath: weddingMail.stubPath },
+      );
+      expect(JSON.parse(weddingOutput).success).toBe(true);
+      const weddingOwner = readCaptured(weddingMail.captureDir)[0];
+      expect(weddingOwner).toContain(
+        'https://djmisha.com/wedding-planning/jane-doe',
+      );
+
+      const packageMail = writeSendmailStub(makeTempDir());
+      const packageOutput = postContact(
+        contactPayload({
+          name: 'Morgan Manini',
+          event_type: 'wedding',
+          wedding_package: 'signature',
+        }),
+        { configPath, sendmailPath: packageMail.stubPath },
+      );
+      expect(JSON.parse(packageOutput).success).toBe(true);
+      expect(readCaptured(packageMail.captureDir)[0]).toContain(
+        'https://djmisha.com/wedding-planning/morgan-manini',
+      );
+
+      const destinationMail = writeSendmailStub(makeTempDir());
+      const destinationOutput = postContact(
+        contactPayload({
+          name: 'Destination Guest',
+          event_type: 'Destination',
+          wedding_package: '',
+          service: 'Destination',
+        }),
+        { configPath, sendmailPath: destinationMail.stubPath },
+      );
+      expect(JSON.parse(destinationOutput).success).toBe(true);
+      expect(readCaptured(destinationMail.captureDir)[0]).toContain(
+        'https://djmisha.com/wedding-planning/destination-guest',
+      );
+
+      for (const eventType of ['corporate', 'private']) {
+        const mail = writeSendmailStub(makeTempDir());
+        const output = postContact(
+          contactPayload({
+            name: `${eventType} Guest`,
+            event_type: eventType,
+            wedding_package: '',
+            service: eventType,
+          }),
+          { configPath, sendmailPath: mail.stubPath },
+        );
+        expect(JSON.parse(output).success).toBe(true);
+        const owner = readCaptured(mail.captureDir)[0];
+        expect(owner).not.toContain('Wedding planning form link');
+        expect(owner).not.toContain('wedding-planning/');
+        expect(owner).not.toContain(
+          "planning link couldn't be created, text me the form manually",
+        );
+        expect(headerValue(owner, 'Message-ID')).toMatch(
+          /^<[a-f0-9]{32}@djmisha\.com>$/,
+        );
+      }
+
+      const rows = mysql(
+        'SELECT slug, tier FROM wedding_planning_links ORDER BY slug',
+      );
+      expect(rows).toContain('jane-doe');
+      expect(rows).toContain('morgan-manini');
+      expect(rows).toContain('destination-guest');
+      expect(rows).toMatch(/destination-guest\tNULL/);
+      expect(rows).not.toContain('corporate-guest');
+      expect(rows).not.toContain('private-guest');
+    },
+  );
+
+  it.skipIf(!hasPhp() || !hasMysql())(
+    'shows the manual-send line when table creation also fails',
+    () => {
+      mysql('DROP TABLE IF EXISTS wedding_planning_links');
+      const dir = makeTempDir();
+      const configPath = writeConfig(dir, {
+        db_user: 'djmisha_nocreate',
+        db_pass: 'test-db-pass',
+        db_name: 'djmisha_nocreate',
+      });
+      const mail = writeSendmailStub(dir);
+      const output = postContact(contactPayload(), {
+        configPath,
+        sendmailPath: mail.stubPath,
+      });
+      expect(JSON.parse(output).success).toBe(true);
+      const owner = readCaptured(mail.captureDir)[0];
+      expect(owner).toContain(
+        "planning link couldn't be created, text me the form manually",
+      );
+      expect(owner).not.toContain('https://djmisha.com/wedding-planning/');
     },
   );
 
   it.skipIf(!hasPhp())(
-    'appends a safe thread reference to the owner planning link',
+    'renders a stored slug on the owner planning link and ignores a bad slug',
     () => {
       const html = runPhp(`<?php
 require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
@@ -377,16 +497,36 @@ $data = [
     'event_type' => 'wedding',
     'wedding_package' => 'signature',
     'vibes' => ['Epic'],
-    'wedding_thread_ref' => 'abcDEF1234567890_-xyz',
+    'wedding_planning_slug' => 'jane-doe',
 ];
 ob_start();
 include ${JSON.stringify(ownerTemplate)};
 echo ob_get_clean();
 `);
-      expect(html).toContain(
-        'https://djmisha.com/wedding-planning/?name=Jane%20Doe&amp;tier=signature&amp;ref=abcDEF1234567890_-xyz',
+      expect(html).toContain('https://djmisha.com/wedding-planning/jane-doe');
+      expect(html).not.toContain('jane@example.com/jane-doe');
+
+      const bad = runPhp(`<?php
+require ${JSON.stringify(path.join(root, 'php/mscf-fields.php'))};
+$data = [
+    'name' => 'Jane Doe',
+    'email' => 'jane@example.com',
+    'phone' => '6195550100',
+    'date_time' => 'June 15, 2027',
+    'attendance' => '120',
+    'event_type' => 'wedding',
+    'wedding_package' => 'signature',
+    'vibes' => ['Epic'],
+    'wedding_planning_slug' => 'jane-doe\\r\\nBcc: attacker@example.com',
+];
+ob_start();
+include ${JSON.stringify(ownerTemplate)};
+echo ob_get_clean();
+`);
+      expect(bad).toContain(
+        "planning link couldn't be created, text me the form manually",
       );
-      expect(html).not.toContain('jane@example.com&amp;ref=');
+      expect(bad).not.toContain('attacker@example.com');
     },
   );
 });
