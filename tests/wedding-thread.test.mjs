@@ -374,7 +374,7 @@ echo json_encode([
   );
 
   it.skipIf(!hasPhp() || !hasMysql())(
-    'stores a planning row only for wedding leads and omits the link paragraph otherwise',
+    'stores a planning row for wedding and destination leads and omits the link otherwise',
     () => {
       resetTable();
       const dir = makeTempDir();
@@ -409,7 +409,22 @@ echo json_encode([
         'https://djmisha.com/wedding-planning/morgan-manini',
       );
 
-      for (const eventType of ['corporate', 'private', 'destination']) {
+      const destinationMail = writeSendmailStub(makeTempDir());
+      const destinationOutput = postContact(
+        contactPayload({
+          name: 'Destination Guest',
+          event_type: 'Destination',
+          wedding_package: '',
+          service: 'Destination',
+        }),
+        { configPath, sendmailPath: destinationMail.stubPath },
+      );
+      expect(JSON.parse(destinationOutput).success).toBe(true);
+      expect(readCaptured(destinationMail.captureDir)[0]).toContain(
+        'https://djmisha.com/wedding-planning/destination-guest',
+      );
+
+      for (const eventType of ['corporate', 'private']) {
         const mail = writeSendmailStub(makeTempDir());
         const output = postContact(
           contactPayload({
@@ -433,13 +448,14 @@ echo json_encode([
       }
 
       const rows = mysql(
-        'SELECT slug FROM wedding_planning_links ORDER BY slug',
+        'SELECT slug, tier FROM wedding_planning_links ORDER BY slug',
       );
       expect(rows).toContain('jane-doe');
       expect(rows).toContain('morgan-manini');
+      expect(rows).toContain('destination-guest');
+      expect(rows).toMatch(/destination-guest\tNULL/);
       expect(rows).not.toContain('corporate-guest');
       expect(rows).not.toContain('private-guest');
-      expect(rows).not.toContain('destination-guest');
     },
   );
 

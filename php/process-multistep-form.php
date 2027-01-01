@@ -275,12 +275,9 @@ $data = [
 ];
 
 $ownerThread = wtPrepareOwnerThread($email);
-$isPlanningLead = mscfIsWeddingEvent($data) || mscfIsWeddingPackageLead($data);
+$isPlanningLead = mscfIsPlanningLinkLead($data);
 if ($isPlanningLead) {
-    $planningTier = null;
-    if (mscfIsWeddingPackageLead($data)) {
-        $planningTier = wplNormalizeTier(mscfWeddingPackageKey($data));
-    }
+    $planningTier = wplNormalizeTier(mscfWeddingPackageKey($data));
     try {
         $planningSlug = wplStoreLead([
             'name' => $name,

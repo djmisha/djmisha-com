@@ -32,7 +32,7 @@ $weddingPackage = mscfWeddingPackageDisplay($data);
 $weddingAddons = mscfWeddingAddonsDisplay($data);
 $isWeddingPackage = mscfIsWeddingPackageLead($data);
 $isWeddingEvent = mscfIsWeddingEvent($data);
-$isPlanningLead = $isWeddingEvent || $isWeddingPackage;
+$isPlanningLead = mscfIsPlanningLinkLead($data);
 $weddingPlanningSlug = strtolower(trim((string) ($data['wedding_planning_slug'] ?? '')));
 $weddingPlanningLink = '';
 if (
